@@ -114,7 +114,9 @@ These four schemas are the concrete targets for the `PIN` mutant operator and fo
 
 ### Tasks
 
-- [x] Pin the Dogwood commit in `VERSIONS.md`: v1.2.0, `8ffd2106`. The Local Engine crate pin is still to do.
+- [x] Pin the Dogwood commit in `VERSIONS.md`: v1.2.0, `8ffd2106`. Local Engine 1.1.2 (it resolves `dogwood-language` 1.2.0).
+- [x] Out-of-contract timestamps: the CLI accepts equal and decreasing timestamps silently. The Local Engine cannot produce them, because it stamps events itself.
+- [x] Local Engine with real concurrency (`phase0/local-engine`, 800 runs): the lock serializes submissions and all three smoke faults recur. Write-ups are in `phase0/findings/F1–F3`.
 - [x] Toolchain. The official CLI is built from source in Docker (`dogwood-cli:v1.2.0`, with `experimental-arithmetic`) and is the **reference engine**. `dogwood-py` 0.0.12 is a third-party binding, used only as a fast second adapter.
 - [x] **Harness conformance check.** Official CLI 56/56; `dogwood-py` 38/56 (all core examples pass). See `phase0/engine-contract.md` §4.
 - [x] Re-confirm the table with hand-written traces: closed windows, self-inclusion, denied requests kept and the default pin are confirmed (`phase0/bundles/sem_window_and_history`, smoke 1). Verdict finality and the Local Engine lock are documented only.

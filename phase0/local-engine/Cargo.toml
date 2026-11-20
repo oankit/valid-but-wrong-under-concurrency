@@ -1,0 +1,11 @@
+[package]
+name = "le-race"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Phase 0: drive the official Dogwood Local Engine with truly concurrent
+# submissions (threads racing for the caller-held mutex) and record verdicts.
+[dependencies]
+dogwood-local-engine = "=1.1.2"
+dogwood-language = { version = "=1.2.0", features = ["experimental-arithmetic"] }

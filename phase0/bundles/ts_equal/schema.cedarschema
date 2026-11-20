@@ -1,0 +1,45 @@
+namespace Sem {
+  type PingInput = {
+    ok: Bool
+  };
+
+  type LoginInput = {
+    user: String
+  };
+
+  type LoginOutput = {
+    success: Bool
+  };
+
+  type ReadInput = {
+    doc: String
+  };
+
+  type SystemContext = {
+    now: datetime
+  };
+
+  entity Gateway;
+
+  entity User = {
+    id: String
+  };
+
+  action "Ping" appliesTo {
+    principal: [User],
+    resource: [Gateway],
+    context: { input: PingInput, system: SystemContext }
+  };
+
+  action "Login" appliesTo {
+    principal: [User],
+    resource: [Gateway],
+    context: { input: LoginInput, output?: LoginOutput, system: SystemContext }
+  };
+
+  action "Read" appliesTo {
+    principal: [User],
+    resource: [Gateway],
+    context: { input: ReadInput, system: SystemContext }
+  };
+}

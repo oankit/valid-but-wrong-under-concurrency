@@ -9,6 +9,7 @@ Recorded at Phase 0 (2026-11-20). Change a pin only with a note here and a rerun
 |---|---|---|
 | Dogwood (language + CLI) | tag `v1.2.0`, commit `8ffd2106daf08cc3350a45b36866d75b41234ca3` (2026-11-18) | Cloned to `external/dogwood` (git-ignored). `main` was at `c7124710a8ba6dc748b11c00ed3b662c4438161a` (2026-11-19) when cloned; not used |
 | `dogwood` CLI reference build | Docker image `dogwood-cli:v1.2.0`, built from `phase0/Dockerfile.dogwood`, `--features experimental-arithmetic` | v1.2.0 ships no `Cargo.lock`; the resolved lock file is saved as `phase0/Cargo.lock.v1.2.0`. Rust toolchain: `rustc 1.100.0 (0ef1bc386 2026-11-09)` from `rust:1-bookworm`. Image ID `sha256:632eb1ac680aa31b11710ee73749ce6f81e698c1374ef5e4fe30561f641c76ef`. `dogwood --version` prints `dogwood 1.2.0` |
+| `dogwood-local-engine` | 1.1.2 (crates.io), with `dogwood-language` =1.2.0 and `experimental-arithmetic` | Race harness in `phase0/local-engine` (lock file committed). Built and run in `rust:1-bookworm` via Docker |
 | Event schemas | `phase0/schemas/{pinned,session-pinned,unpinned}.dwschema`, copied from `dogwood-language/configuration/event-schemas/` at v1.2.0 | |
 
 ## Secondary engine binding
