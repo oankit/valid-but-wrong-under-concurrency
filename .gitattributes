@@ -1,0 +1,3 @@
+# Keep LF everywhere: traces, policies and schemas are replayed by the Linux
+# dogwood CLI in Docker, and byte-identical inputs keep runs reproducible.
+* text=auto eol=lf

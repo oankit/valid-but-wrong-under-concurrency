@@ -1,0 +1,24 @@
+// (a) Closed windows: a Read is permitted only if a successful Login response
+// occurred within the last 60 seconds. A witness exactly 60s back should count.
+@id("read_after_recent_login")
+permit (principal, action == Sem::Action::"Read", resource)
+when temporal {
+    formerly within 60s Sem::Action::"Login"::response{ output.success: true }
+};
+
+@id("login_always")
+permit (principal, action == Sem::Action::"Login", resource);
+
+// (b) Self-inclusion and (c) denied requests stay in history:
+// Ping is permitted only when input.ok is true, and forbidden once more than
+// two Ping requests (including the current one, including denied ones)
+// occurred in the last hour.
+@id("ping_ok_only")
+permit (principal, action == Sem::Action::"Ping", resource)
+when { context.input.ok };
+
+@id("ping_cap")
+forbid (principal, action == Sem::Action::"Ping", resource)
+when temporal {
+    count_within(1h, Sem::Action::"Ping"::request{}) > 2
+};

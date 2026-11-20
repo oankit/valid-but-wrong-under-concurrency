@@ -1,0 +1,9 @@
+# Third-party clones (pinned commits are recorded in VERSIONS.md)
+external/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.hypothesis/

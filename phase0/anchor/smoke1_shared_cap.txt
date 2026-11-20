@@ -1,0 +1,9 @@
+﻿Check of /work/phase0/bundles/smoke1_shared_cap/policy.dw (one policy set):
+  rule by rule      one or two TLC runs per rule
+                    exhaustive, sessions of up to 3 attempts
+                    reading: callerPrincipal pinned, Dogwood's default -- or AgentCore's schema for a policy that binds eventResource (--unpinned or --event-schema to change)
+This prints the verdicts, without writing a report or asking an LLM; --full audits and writes a report.
+
+Running TLC model checker...
+REFUSED: policy.dw is outside the modelled subset
+  policy calls sum_within(), which is not defined as a macro in this policy or its macros file -- an information provider, or a definition we were not given

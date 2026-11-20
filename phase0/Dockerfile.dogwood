@@ -1,0 +1,18 @@
+# Reference build of the official Dogwood CLI at the pinned tag.
+# Build context: external/dogwood (checked out at v1.2.0, 8ffd2106).
+#   docker build -f phase0/Dockerfile.dogwood -t dogwood-cli:v1.2.0 external/dogwood
+FROM rust:1-bookworm AS build
+WORKDIR /src
+COPY . .
+# The repo ships no Cargo.lock at v1.2.0; cargo resolves one at build time.
+# The resolved lock file is kept in the image (/Cargo.lock) and copied to
+# phase0/Cargo.lock.v1.2.0 so the dependency set is recorded.
+RUN cargo build --release -p dogwood-cli --features experimental-arithmetic \
+ && rustc --version > /rustc-version.txt
+
+FROM debian:bookworm-slim
+COPY --from=build /src/target/release/dogwood /usr/local/bin/dogwood
+COPY --from=build /rustc-version.txt /rustc-version.txt
+COPY --from=build /src/Cargo.lock /Cargo.lock
+WORKDIR /work
+ENTRYPOINT ["dogwood"]

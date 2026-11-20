@@ -1,0 +1,27 @@
+﻿AGREE    sem_window_and_history | trace.log | default (built-in)
+         engine: @0:ALLOW @160:ALLOW @161:DENY @200:DENY @201:ALLOW @202:DENY
+         oracle: ALLOW ALLOW DENY DENY ALLOW DENY
+DISAGREE smoke1_shared_cap | trace.log | default (built-in)
+         engine: @0:ALLOW @10:ALLOW(!)
+         oracle: ALLOW DENY
+DISAGREE smoke1_shared_cap | trace.log | pinned
+         engine: @0:ALLOW @10:ALLOW(!)
+         oracle: ALLOW DENY
+AGREE    smoke1_shared_cap | trace.log | session-pinned
+         engine: @0:ALLOW @10:DENY
+         oracle: ALLOW DENY
+AGREE    smoke1_shared_cap | trace.log | unpinned
+         engine: @0:ALLOW @10:DENY
+         oracle: ALLOW DENY
+DISAGREE smoke2_settled_plus_current | trace.log | default (built-in)
+         engine: @0:ALLOW @1:ALLOW(!) @10:DENY
+         oracle: ALLOW DENY DENY
+AGREE    smoke2_settled_plus_current | trace_sequential.log | default (built-in)
+         engine: @0:ALLOW @2:DENY @10:ALLOW
+         oracle: ALLOW DENY ALLOW
+DISAGREE smoke3_single_use_approval | trace.log | default (built-in)
+         engine: @0:ALLOW @10:ALLOW @11:ALLOW(!) @30:DENY
+         oracle: ALLOW ALLOW DENY DENY
+AGREE    smoke3_single_use_approval | trace_sequential.log | default (built-in)
+         engine: @0:ALLOW @10:ALLOW @20:DENY @30:DENY
+         oracle: ALLOW ALLOW DENY DENY

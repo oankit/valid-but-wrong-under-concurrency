@@ -1,0 +1,15 @@
+﻿// Same rule as smoke1_shared_cap/policy.dw, with the sum_within macro expanded
+// into core Dogwood (the shape AgentCore's own examples use), so tools that do
+// not load the standard macro library (Anchor 0.1.5) can read it.
+@id("allow_transfer")
+permit (principal, action == Bank::Action::"Transfer", resource);
+
+@id("shared_hourly_cap")
+forbid (principal, action == Bank::Action::"Transfer", resource)
+when temporal {
+    exists (total: Long). (
+        (sum a for (a: Long), (t: Timepoint). where (
+            formerly within 1h (Bank::Action::"Transfer"::request{ input.amount: a } && tp(t))
+        )) == total && total > 5000
+    )
+};

@@ -1,0 +1,822 @@
+[
+  {
+    "example": "access_not_revoked_since_grant",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "alert_exactly_three_transfers",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "alert_heartbeat_and_login_rate",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "alert_login_in_last_hour",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "alert_same_user_login_and_transfer",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "alert_some_login",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "alert_total_transfer_over_200",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "call_cedar_macro_with_temporal_leaf",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "call_temporal_aggregation_macro_count",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "call_temporal_condition_macro_once",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "call_temporal_condition_macros_composed",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "cap_open_agent_prs_windowed",
+    "experimental": true,
+    "providers": false,
+    "status": "ERROR",
+    "error": "RuntimeError: unexpected token `-`, expected comparison operator"
+  },
+  {
+    "example": "cedar_macro_plus_temporal_leaf",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "deny_overrides_sell_not_amzn",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "desk_governance",
+    "experimental": false,
+    "providers": true,
+    "status": "MISMATCH",
+    "expected": [
+      [
+        "120",
+        "ALLOW"
+      ],
+      [
+        "180",
+        "DENY"
+      ],
+      [
+        "240",
+        "DENY"
+      ],
+      [
+        "300",
+        "DENY"
+      ],
+      [
+        "360",
+        "DENY"
+      ]
+    ],
+    "got": [
+      [
+        "120",
+        "DENY"
+      ],
+      [
+        "180",
+        "DENY"
+      ],
+      [
+        "240",
+        "DENY"
+      ],
+      [
+        "300",
+        "DENY"
+      ],
+      [
+        "360",
+        "DENY"
+      ]
+    ]
+  },
+  {
+    "example": "forbid_large_except_amzn",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "forbid_read_transfers_over_1000",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "get_amzn_stock_info",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "heartbeat_scope_alias",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "login_attempt_custom_kind",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "macro_library_once_is_small",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "permit_read_anyone",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "provider_allowed_or_short",
+    "experimental": false,
+    "providers": true,
+    "status": "MISMATCH",
+    "expected": [
+      [
+        "0",
+        "ALLOW"
+      ],
+      [
+        "10",
+        "ALLOW"
+      ],
+      [
+        "20",
+        "DENY"
+      ],
+      [
+        "30",
+        "ALLOW"
+      ]
+    ],
+    "got": [
+      [
+        "0",
+        "DENY"
+      ],
+      [
+        "10",
+        "DENY"
+      ],
+      [
+        "20",
+        "DENY"
+      ],
+      [
+        "30",
+        "DENY"
+      ]
+    ]
+  },
+  {
+    "example": "provider_digitcount_forbid",
+    "experimental": false,
+    "providers": true,
+    "status": "MISMATCH",
+    "expected": [
+      [
+        "0",
+        "ALLOW"
+      ],
+      [
+        "10",
+        "ALLOW"
+      ],
+      [
+        "20",
+        "DENY"
+      ],
+      [
+        "30",
+        "DENY"
+      ]
+    ],
+    "got": [
+      [
+        "0",
+        "DENY"
+      ],
+      [
+        "10",
+        "DENY"
+      ],
+      [
+        "20",
+        "DENY"
+      ],
+      [
+        "30",
+        "DENY"
+      ]
+    ]
+  },
+  {
+    "example": "provider_digitcount_operator_ge",
+    "experimental": false,
+    "providers": true,
+    "status": "MISMATCH",
+    "expected": [
+      [
+        "0",
+        "DENY"
+      ],
+      [
+        "10",
+        "DENY"
+      ],
+      [
+        "20",
+        "ALLOW"
+      ],
+      [
+        "30",
+        "ALLOW"
+      ]
+    ],
+    "got": [
+      [
+        "0",
+        "DENY"
+      ],
+      [
+        "10",
+        "DENY"
+      ],
+      [
+        "20",
+        "DENY"
+      ],
+      [
+        "30",
+        "DENY"
+      ]
+    ]
+  },
+  {
+    "example": "provider_enum_severity_forbid",
+    "experimental": false,
+    "providers": true,
+    "status": "MISMATCH",
+    "expected": [
+      [
+        "0",
+        "ALLOW"
+      ],
+      [
+        "10",
+        "ALLOW"
+      ],
+      [
+        "20",
+        "DENY"
+      ],
+      [
+        "30",
+        "DENY"
+      ],
+      [
+        "40",
+        "DENY"
+      ]
+    ],
+    "got": [
+      [
+        "0",
+        "DENY"
+      ],
+      [
+        "10",
+        "DENY"
+      ],
+      [
+        "20",
+        "DENY"
+      ],
+      [
+        "30",
+        "DENY"
+      ],
+      [
+        "40",
+        "DENY"
+      ]
+    ]
+  },
+  {
+    "example": "provider_enum_two_namespaces",
+    "experimental": false,
+    "providers": true,
+    "status": "MISMATCH",
+    "expected": [
+      [
+        "0",
+        "ALLOW"
+      ],
+      [
+        "10",
+        "DENY"
+      ],
+      [
+        "20",
+        "ALLOW"
+      ],
+      [
+        "30",
+        "DENY"
+      ]
+    ],
+    "got": [
+      [
+        "0",
+        "DENY"
+      ],
+      [
+        "10",
+        "DENY"
+      ],
+      [
+        "20",
+        "DENY"
+      ],
+      [
+        "30",
+        "DENY"
+      ]
+    ]
+  },
+  {
+    "example": "provider_filter_set_index_decimal",
+    "experimental": false,
+    "providers": true,
+    "status": "MISMATCH",
+    "expected": [
+      [
+        "0",
+        "DENY"
+      ],
+      [
+        "10",
+        "ALLOW"
+      ],
+      [
+        "20",
+        "ALLOW"
+      ]
+    ],
+    "got": [
+      [
+        "0",
+        "DENY"
+      ],
+      [
+        "10",
+        "DENY"
+      ],
+      [
+        "20",
+        "DENY"
+      ]
+    ]
+  },
+  {
+    "example": "provider_int_arithmetic_trusted",
+    "experimental": false,
+    "providers": true,
+    "status": "MISMATCH",
+    "expected": [
+      [
+        "0",
+        "ALLOW"
+      ],
+      [
+        "10",
+        "ALLOW"
+      ],
+      [
+        "20",
+        "DENY"
+      ],
+      [
+        "30",
+        "DENY"
+      ]
+    ],
+    "got": [
+      [
+        "0",
+        "DENY"
+      ],
+      [
+        "10",
+        "DENY"
+      ],
+      [
+        "20",
+        "DENY"
+      ],
+      [
+        "30",
+        "DENY"
+      ]
+    ]
+  },
+  {
+    "example": "provider_matches_and_not_blocked",
+    "experimental": false,
+    "providers": true,
+    "status": "MISMATCH",
+    "expected": [
+      [
+        "0",
+        "ALLOW"
+      ],
+      [
+        "10",
+        "DENY"
+      ],
+      [
+        "20",
+        "DENY"
+      ]
+    ],
+    "got": [
+      [
+        "0",
+        "DENY"
+      ],
+      [
+        "10",
+        "DENY"
+      ],
+      [
+        "20",
+        "DENY"
+      ]
+    ]
+  },
+  {
+    "example": "provider_principal_id_allowlist",
+    "experimental": false,
+    "providers": true,
+    "status": "MISMATCH",
+    "expected": [
+      [
+        "0",
+        "ALLOW"
+      ],
+      [
+        "10",
+        "DENY"
+      ]
+    ],
+    "got": [
+      [
+        "0",
+        "DENY"
+      ],
+      [
+        "10",
+        "DENY"
+      ]
+    ]
+  },
+  {
+    "example": "provider_regex_analyze_fields",
+    "experimental": false,
+    "providers": true,
+    "status": "MISMATCH",
+    "expected": [
+      [
+        "0",
+        "ALLOW"
+      ],
+      [
+        "10",
+        "DENY"
+      ],
+      [
+        "20",
+        "DENY"
+      ],
+      [
+        "30",
+        "DENY"
+      ]
+    ],
+    "got": [
+      [
+        "0",
+        "DENY"
+      ],
+      [
+        "10",
+        "DENY"
+      ],
+      [
+        "20",
+        "DENY"
+      ],
+      [
+        "30",
+        "DENY"
+      ]
+    ]
+  },
+  {
+    "example": "provider_regex_matches_uppercase",
+    "experimental": false,
+    "providers": true,
+    "status": "MISMATCH",
+    "expected": [
+      [
+        "0",
+        "ALLOW"
+      ],
+      [
+        "10",
+        "DENY"
+      ],
+      [
+        "20",
+        "DENY"
+      ]
+    ],
+    "got": [
+      [
+        "0",
+        "DENY"
+      ],
+      [
+        "10",
+        "DENY"
+      ],
+      [
+        "20",
+        "DENY"
+      ]
+    ]
+  },
+  {
+    "example": "provider_risk_decimal_method",
+    "experimental": false,
+    "providers": true,
+    "status": "MISMATCH",
+    "expected": [
+      [
+        "0",
+        "ALLOW"
+      ],
+      [
+        "10",
+        "DENY"
+      ],
+      [
+        "20",
+        "DENY"
+      ]
+    ],
+    "got": [
+      [
+        "0",
+        "DENY"
+      ],
+      [
+        "10",
+        "DENY"
+      ],
+      [
+        "20",
+        "DENY"
+      ]
+    ]
+  },
+  {
+    "example": "read_after_login",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "read_after_login_success",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "read_heartbeat_since_login_30s",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "read_login_not_logout",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "read_prev_login",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "read_prev_login_success",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "read_since_login",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "refund_budget_settled_plus_current",
+    "experimental": true,
+    "providers": false,
+    "status": "ERROR",
+    "error": "RuntimeError: unexpected token `+`, expected comparison operator"
+  },
+  {
+    "example": "sell_after_approval_valid_ticker",
+    "experimental": false,
+    "providers": true,
+    "status": "MISMATCH",
+    "expected": [
+      [
+        "0",
+        "DENY"
+      ],
+      [
+        "100",
+        "ALLOW"
+      ],
+      [
+        "200",
+        "DENY"
+      ],
+      [
+        "300",
+        "DENY"
+      ],
+      [
+        "5000",
+        "DENY"
+      ]
+    ],
+    "got": [
+      [
+        "0",
+        "DENY"
+      ],
+      [
+        "100",
+        "DENY"
+      ],
+      [
+        "200",
+        "DENY"
+      ],
+      [
+        "300",
+        "DENY"
+      ],
+      [
+        "5000",
+        "DENY"
+      ]
+    ]
+  },
+  {
+    "example": "sell_like_a_prefix",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "sell_shares_temporal_subexpr",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "sell_small_only",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "sell_threshold_by_stock",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "submit_after_approval_injection",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "temporal_count_formerly_login",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "temporal_login_then_read",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "temporal_once_read_recent",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "temporal_sum_formerly_transfer",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "touchless_invoice_within_tolerance",
+    "experimental": true,
+    "providers": false,
+    "status": "ERROR",
+    "error": "RuntimeError: unexpected token `po_amount`"
+  },
+  {
+    "example": "touchless_share_capped",
+    "experimental": true,
+    "providers": false,
+    "status": "ERROR",
+    "error": "RuntimeError: unexpected token `*`, expected comparison operator"
+  },
+  {
+    "example": "write_after_read",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  },
+  {
+    "example": "write_after_read_formerly",
+    "experimental": false,
+    "providers": false,
+    "status": "PASS"
+  }
+]

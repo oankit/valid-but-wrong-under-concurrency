@@ -1,0 +1,23 @@
+﻿Check of /work/phase0/bundles/smoke2_settled_plus_current/policy.dw (one policy set):
+  rule by rule      one or two TLC runs per rule
+                    exhaustive, sessions of up to 3 attempts
+                    reading: callerPrincipal pinned, Dogwood's default -- or AgentCore's schema for a policy that binds eventResource (--unpinned or --event-schema to change)
+This prints the verdicts, without writing a report or asking an LLM; --full audits and writes a report.
+
+Running TLC model checker...
+REFUSED: policy.dw is outside the modelled subset
+  comparison operator '+'
+
+AND IT IS NOT VALID DOGWOOD EITHER. The reference implementation refuses to parse
+this file, so the refusal above is not a limit of the modelled subset -- there is a
+syntax error in the policy. `dogwood check-parse` says:
+
+    × unexpected token `+`, expected comparison operator
+        ╭─[21:5]
+     20 │     when temporal {
+     21 │ ╭─▶     (sum a for (a: Long), (t: Timepoint). where (
+     22 │ │           formerly within 24h (Drupe::Action::"Refund"::response{ output.amount: a } && tp(t))
+     23 │ ├─▶     )) + context.input.amount <= 100
+        · ╰──── unexpected token `+`, expected comparison operator
+     24 │     };
+        ╰────

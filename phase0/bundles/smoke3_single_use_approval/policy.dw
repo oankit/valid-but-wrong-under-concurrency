@@ -1,0 +1,18 @@
+// Recording an approval is always permitted.
+@id("approve_trade")
+permit (principal, action == Fin::Action::"approve_trade", resource);
+
+// AgentCore "Securing AI agents with temporal policies" post, Policy 5
+// ("Human approval for large trades (one-time consumption)"), adapted to the
+// open-source schema: the post's `eventResource: resource` binding is AgentCore-only
+// and is dropped here. Logic unchanged: a trade of 25,000 or more needs an
+// approval with no execute_trade response since it.
+@id("large_trade_needs_unconsumed_approval")
+permit (principal, action == Fin::Action::"execute_trade", resource)
+when {
+    context.input.cost < 25000 || temporal {
+        !(Fin::Action::"execute_trade"::response{})
+        since within 24h
+        (Fin::Action::"approve_trade"::response{ input.status: "approved" })
+    }
+};

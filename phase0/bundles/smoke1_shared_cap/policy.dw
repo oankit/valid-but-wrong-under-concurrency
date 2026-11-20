@@ -1,0 +1,12 @@
+// Transfers are allowed unless the shared hourly cap would be exceeded.
+@id("allow_transfer")
+permit (principal, action == Bank::Action::"Transfer", resource);
+
+// "No more than $5,000 in transfers per hour, shared across agents."
+// Written the natural way (launch-post shape): sum the attempted amounts in the
+// last hour, including the request being decided.
+@id("shared_hourly_cap")
+forbid (principal, action == Bank::Action::"Transfer", resource)
+when temporal {
+    sum_within(a, 1h, Bank::Action::"Transfer"::request{ input.amount: a }) > 5000
+};

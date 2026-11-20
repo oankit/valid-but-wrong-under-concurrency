@@ -1,0 +1,12 @@
+{
+  "oracle": ["ALLOW", "ALLOW", "DENY", "DENY", "ALLOW", "DENY"],
+  "oracle_note": "Decisions: Login@0 ALLOW. Read@160 is exactly 60s after the login response @100 -> ALLOW iff windows are closed. Read@161 is 61s after -> DENY. Ping@200 ok=false -> DENY (no permit) but still recorded. Ping@201 count=2 incl. itself and the denied one -> ALLOW. Ping@202 count=3 (self-inclusion + denied p1 counted) -> DENY. If denied requests were NOT kept, @202 would be ALLOW; if the current request were NOT included, @202 would be ALLOW.",
+  "checks": {
+    "closed_window": "decision 2 (Read@160) == ALLOW",
+    "window_edge_exclusive_after": "decision 3 (Read@161) == DENY",
+    "denied_request_stays_and_self_inclusion": "decision 6 (Ping@202) == DENY"
+  },
+  "variants": {
+    "default (built-in)": null
+  }
+}

@@ -1,0 +1,27 @@
+﻿Check of /work/phase0/bundles/smoke3_single_use_approval/policy.dw (one policy set):
+  rule by rule      one or two TLC runs per rule
+                    exhaustive, sessions of up to 3 attempts
+                    reading: callerPrincipal pinned, Dogwood's default -- or AgentCore's schema for a policy that binds eventResource (--unpinned or --event-schema to change)
+This prints the verdicts, without writing a report or asking an LLM; --full audits and writes a report.
+
+Running TLC model checker...
+  TLC 1/4  permit #1: does deleting it change any verdict?
+  TLC 2/4  permit #1: can it grant anything at all?
+  TLC 3/4  permit #2: does deleting it change any verdict?
+  TLC 4/4  permit #2: can it grant anything at all?
+
+TLC model checker results:
+no --event-schema given, so every answer below uses Dogwood's own default
+  reading: callerPrincipal pinned on every kind, so a temporal condition sees
+  only the requesting principal's events. Pass --event-schema for your
+  deployment's real one, or --unpinned if it has no universal pin.
+
+policy.dw: 2 permit(s), 0 forbid(s), bound 3 attempts
+
+  permit #1  action == approve_trade live      witness: approve_trade
+      1. approve_trade(cost = 24999, status = "approved")  allowed
+  permit #2  action == execute_trade live      witness: execute_trade
+      1. execute_trade(cost = 24999, status = "approved")  allowed
+
+every rule is live within 3 attempts.
+That is not a proof of correctness -- only that none of them is inert.

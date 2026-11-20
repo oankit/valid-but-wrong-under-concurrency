@@ -1,0 +1,30 @@
+namespace Bank {
+  type TransferInput = {
+    amount: Long
+  };
+
+  type TransferOutput = {
+    confirmation: String
+  };
+
+  type SystemContext = {
+    now: datetime
+  };
+
+  entity Gateway;
+
+  entity Agent = {
+    id: String
+  };
+
+  action "Transfer" appliesTo {
+    principal: [Agent],
+    resource: [Gateway],
+    context: {
+      input: TransferInput,
+      output?: TransferOutput,
+      system: SystemContext,
+      sessionId: String
+    }
+  };
+}

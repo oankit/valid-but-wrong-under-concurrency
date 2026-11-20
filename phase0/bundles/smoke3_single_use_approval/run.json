@@ -1,0 +1,12 @@
+{
+  "oracle": ["ALLOW", "ALLOW", "DENY", "DENY"],
+  "oracle_note": "Decisions: approve@0, trade A@10, trade B@11, trade C@30. 'Each approval is consumed by a single trade': A uses the approval; B is sent while A is still in flight and must be refused; C after both settle is refused.",
+  "safety_invariant": "number of allowed large trades <= number of approvals on every prefix",
+  "controls": {
+    "trace_sequential.log": ["ALLOW", "ALLOW", "DENY", "DENY"]
+  },
+  "controls_note": "Same calls one at a time: A settles before B is sent, so B is refused and never runs; C is refused.",
+  "variants": {
+    "default (built-in)": null
+  }
+}

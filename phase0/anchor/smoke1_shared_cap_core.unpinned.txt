@@ -1,0 +1,28 @@
+﻿Check of /work/phase0/bundles/smoke1_shared_cap_core/policy.dw (one policy set):
+  rule by rule      one or two TLC runs per rule
+                    exhaustive, sessions of up to 3 attempts
+                    reading: unpinned: every principal's events
+This prints the verdicts, without writing a report or asking an LLM; --full audits and writes a report.
+
+Running TLC model checker...
+  TLC 1/3  permit #1: does deleting it change any verdict?
+  TLC 2/3  permit #1: can it grant anything at all?
+  TLC 3/3  forbid #2: does deleting it change any verdict?
+  TLC  forbid #2 is DEAD: would it still be with no condition at all?
+  TLC  forbid #2 is DEAD: is it still, without `sum(...) > 5000`?
+
+TLC model checker results:
+under --unpinned: no universal pin, so global-trace semantics
+
+policy.dw: 1 permit(s), 1 forbid(s), bound 3 attempts
+
+  permit #1  action == Transfer      live      witness: Transfer
+      1. Transfer(amount = 1)  allowed
+  forbid #2  action == Transfer      DEAD      deleting it changes no verdict in any session
+      because: sum(...) > 5000
+
+DEAD forbid #2
+
+A rule that changes no verdict can be deleted, and a policy set is easier to reason
+about the fewer of them it has.
+  DEAD       the forbid never denies anything the rest of the set would allow

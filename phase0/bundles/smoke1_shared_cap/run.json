@@ -1,0 +1,10 @@
+{
+  "oracle": ["ALLOW", "DENY"],
+  "oracle_note": "Shared cap: alice's 3000 is fine; bob's 3000 would make 6000 > 5000 across agents, so it must be refused.",
+  "variants": {
+    "default (built-in)": null,
+    "pinned": "../../schemas/pinned.dwschema",
+    "session-pinned": "../../schemas/session-pinned.dwschema",
+    "unpinned": "../../schemas/unpinned.dwschema"
+  }
+}

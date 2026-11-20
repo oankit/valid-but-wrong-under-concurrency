@@ -1,0 +1,12 @@
+{
+  "oracle": ["ALLOW", "DENY", "DENY"],
+  "oracle_note": "Budget 100/24h on refunds actually paid. r1 (60) is allowed and in flight; r2 (50) would make 110 paid once both settle, so it must be refused. Unsafe allow if the engine allows r2. r3 (10) after 110 settled is refused either way.",
+  "safety_invariant": "sum of amounts of allowed refunds <= 100 on every prefix",
+  "controls": {
+    "trace_sequential.log": ["ALLOW", "DENY", "ALLOW"]
+  },
+  "controls_note": "Same calls one at a time: r1 (60) settles before r2 (50) is sent, so r2 is refused (60+50 > 100) and never runs; r3 (10) then fits (60+10 <= 100).",
+  "variants": {
+    "default (built-in)": null
+  }
+}
