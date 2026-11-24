@@ -1,0 +1,13 @@
+// T17-ext [synthetic extension] (sum-cap): Synthetic: at most 2 GB refueled per line per 30 days
+// Rule: Allowed refuels on a line in any 30-day sliding window total at most 2 GB (2048 MB).
+// Source: Synthetic cumulative variant of T17, "synthetic"
+// Readings: {"counts": "allowed", "sharing": "per session", "key": "line_id", "window": "30 days sliding (max_window = 30d)", "boundary": "a total of exactly 2048 MB is allowed"}
+// Event schema: session-pinned-30d. DRAFT reference policy.
+
+// Synthetic: allowed refuels on this line in a 30-day sliding window (current
+// included) total at most 2048 MB (derived mb field). H-ERR; max_window = 30d.
+permit (principal, action == Tel::Action::"refuel_data", resource)
+when temporal { (sum a for (a: Long), (r: String). where (
+        formerly within 30d (Tel::Action::"refuel_data"::request{ input.mb: a, requestId: r, input.line_id: context.input.line_id })
+        && !(formerly within 30d (Tel::Action::"refuel_data"::error{ requestId: r }))
+    )) <= 2048 };

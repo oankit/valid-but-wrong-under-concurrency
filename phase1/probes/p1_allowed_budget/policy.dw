@@ -1,0 +1,13 @@
+// Probe: refund budget counted over ALLOWED refunds (in flight or completed),
+// plus the current request. Assumes the harness records an `error` event for
+// every denied or failed request (as AgentCore does).
+//   allowed = requests in the window that have no error event for the same requestId.
+// The current request is included by self-inclusion, so no `+ context` term.
+@id("refund_budget_allowed")
+permit (principal, action == Drupe::Action::"Refund", resource)
+when temporal {
+    (sum a for (a: Long), (r: String). where (
+        formerly within 24h (Drupe::Action::"Refund"::request{ input.amount: a, requestId: r })
+        && !(formerly within 24h (Drupe::Action::"Refund"::error{ requestId: r }))
+    )) <= 100
+};

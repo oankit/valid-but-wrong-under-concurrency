@@ -1,0 +1,1 @@
+{ "oracle": ["ALLOW","DENY","ALLOW","DENY"], "oracle_note": "Allowed total must stay <= 100 counting in-flight refunds; denied refunds (error events) do not consume budget.", "variants": {"default (built-in)": null} }

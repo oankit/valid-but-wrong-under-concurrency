@@ -1,0 +1,12 @@
+{
+  "oracle": [
+    "ALLOW",
+    "ALLOW",
+    "ALLOW",
+    "DENY"
+  ],
+  "oracle_note": "Sanity trace for R13-src; verdicts from the variant reading: published: n <= 3 with the current request counted; the 4th filing is refused.",
+  "variants": {
+    "session-pinned": "../../event-schemas/session-pinned.dwschema"
+  }
+}

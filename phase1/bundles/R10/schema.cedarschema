@@ -1,0 +1,32 @@
+// Insurance-claims domain (after the AgentCore temporal policy examples).
+// Money is in integer cents (`amountCents`), as AgentCore recommends.
+namespace Claims {
+  entity Gateway;
+  entity Agent = { id: String };
+
+  action "get_claim_status" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { claimId: String }, output?: { status: String }, sessionId: String }
+  };
+  action "approve_claim" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { claimId: String }, output?: { claimId: String, approved: Bool }, sessionId: String }
+  };
+  action "disburse_payment" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { claimId: String, amountCents: Long }, output?: { paid: Bool }, sessionId: String }
+  };
+  // A delete approval returns an approval ID; the deletion cites it.
+  action "approve_delete" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { claimId: String }, output?: { approved: Bool, approval_id: String }, sessionId: String }
+  };
+  action "delete_claim" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { claimId: String, approval_id: String }, output?: { deleted: Bool }, sessionId: String }
+  };
+  action "file_claim" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { description: String }, output?: { claimId: String }, sessionId: String }
+  };
+}

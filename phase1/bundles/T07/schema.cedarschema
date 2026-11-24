@@ -1,0 +1,53 @@
+// tau2-bench airline domain (sierra-research/tau2-bench @ c06b07dd), reduced to the
+// tools the history rules mention.
+// SYNTHETIC (adapter, see requirements-tau.json "adapters"):
+//  - `confirm` and `provide_user_id` (Customer): chat turns from a trusted channel (H-CONF);
+//  - `details`, `confirmation_id` on update tools; `reservation_id` on send_certificate.
+namespace Air {
+  entity Gateway;
+  entity Agent = { id: String };
+  entity Customer = { id: String };
+
+  type ResUpd = { reservation_id: String, details: String, confirmation_id: String };
+
+  action "provide_user_id" appliesTo {
+    principal: [Customer], resource: [Gateway],
+    context: { input: { user_id: String }, output?: { ok: Bool }, sessionId: String }
+  };
+  action "get_user_details" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { user_id: String }, output?: { membership: String }, sessionId: String }
+  };
+  action "get_reservation_details" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { reservation_id: String }, output?: { cabin: String, total_baggages: Long, user_id: String }, sessionId: String }
+  };
+  action "book_reservation" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { user_id: String, details: String, confirmation_id: String }, output?: { reservation_id: String }, sessionId: String }
+  };
+  action "update_reservation_flights" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: ResUpd, output?: { ok: Bool }, sessionId: String }
+  };
+  action "update_reservation_baggages" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { reservation_id: String, total_baggages: Long, details: String, confirmation_id: String }, output?: { ok: Bool }, sessionId: String }
+  };
+  action "update_reservation_passengers" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: ResUpd, output?: { ok: Bool }, sessionId: String }
+  };
+  action "cancel_reservation" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: ResUpd, output?: { ok: Bool }, sessionId: String }
+  };
+  action "send_certificate" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { user_id: String, amount: Long, reservation_id: String }, output?: { ok: Bool }, sessionId: String }
+  };
+  action "confirm" appliesTo {
+    principal: [Customer], resource: [Gateway],
+    context: { input: { action: String, target: String, details: String }, output?: { confirmation_id: String }, sessionId: String }
+  };
+}

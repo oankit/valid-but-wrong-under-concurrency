@@ -27,6 +27,8 @@ This note separates what the engine guarantees from what it leaves to the policy
 | L4 | **Atomicity of the tool call.** Authorization covers the request, not the whole call (guide ch. 4). | Any rule whose truth depends on in-flight calls must be written to account for them. |
 | L5 | **The timestamp contract.** The interpreter does not check it (guide ch. 7). | Confirmed on the CLI (`bundles/ts_equal`, `bundles/ts_decreasing`): both traces are accepted with exit 0 and no warning, and verdicts are returned. With equal timestamps, Pings at @200 are judged by log position. With decreasing timestamps, a Read @50 logged *after* a login @100 is denied, because the later-stamped login does not count. The Local Engine cannot produce such traces, because it stamps events itself. So out-of-contract traces only arise when a harness supplies timestamps to the interpreter: triage bin 4. |
 | L6 | **Calendar windows.** Only sliding windows exist (launch post). | "Per day, resetting at midnight" cannot be written correctly. |
+| L7 | **Supplying the pin's context on every event.** Under `session-pinned.dwschema`, the pin reads `context.sessionId`. | Found in Phase 1: response and error events logged without a `request_context` carrying `sessionId` are **dropped silently**, so a policy sees no completed calls. 18 of 30 sanity bundles failed until the harness added the context (`phase1/findings.md` §4). |
+| L8 | **Recording denials (H-ERR).** Whether a denied call leaves an `error` event is up to the harness (AgentCore records one; the Local Engine post does not say). | It decides whether "allowed" budgets are expressible at all (`phase1/findings.md` §2). |
 
 ## 3. Smoke-test results
 

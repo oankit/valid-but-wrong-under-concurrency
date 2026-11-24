@@ -1,0 +1,27 @@
+// Probe: one approval authorizes one large trade, counting trades that are
+// ALLOWED (in flight or completed), not only completed ones.
+// Assumes the harness records an `error` event for every denied or failed request.
+//   approvals n  = approved approve_trade responses in the window
+//   allowed   m  = large execute_trade requests in the window (current one included
+//                  by self-inclusion) with no error event for the same requestId
+// Permit a large trade only if m <= n.
+@id("approve_trade")
+permit (principal, action == Fin::Action::"approve_trade", resource);
+
+@id("large_trade_needs_unused_approval")
+permit (principal, action == Fin::Action::"execute_trade", resource)
+when {
+    context.input.cost < 25000 || temporal {
+        exists (n: Long). exists (m: Long). (
+            (count for (t: Timepoint). where (
+                formerly within 24h (Fin::Action::"approve_trade"::response{ input.status: "approved" } && tp(t))
+            )) == n
+            && (count for (r: String), (c: Long). where (
+                formerly within 24h (Fin::Action::"execute_trade"::request{ requestId: r, input.cost: c })
+                && c >= 25000
+                && !(formerly within 24h (Fin::Action::"execute_trade"::error{ requestId: r }))
+            )) == m
+            && m <= n
+        )
+    }
+};

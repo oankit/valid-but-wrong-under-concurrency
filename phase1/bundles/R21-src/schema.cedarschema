@@ -1,0 +1,31 @@
+// Retail-bank domain (after the AWS NL-authoring post, the Dogwood launch post,
+// the Dogwood refund example and EnfFlash's AgentDojo banking policies).
+namespace Bank {
+  entity Gateway;
+  entity Agent = { id: String };
+
+  action "verify_identity" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { account: String }, output?: { verified: Bool }, sessionId: String }
+  };
+  action "initiate_transfer" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { account: String, dest_account: String, amount: Long }, output?: { confirmation: String }, sessionId: String }
+  };
+  action "issue_refund" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { account: String, charge_id: String, amount: Long }, output?: { refunded: Bool, amount: Long }, sessionId: String }
+  };
+  action "request_approval" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { charge_id: String }, output?: { approved: Bool }, sessionId: String }
+  };
+  action "approve_payout" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { payout_id: String }, output?: { approved: Bool }, sessionId: String }
+  };
+  action "payout" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { payout_id: String, amount: Long }, output?: { paid: Bool }, sessionId: String }
+  };
+}

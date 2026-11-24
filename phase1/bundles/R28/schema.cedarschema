@@ -1,0 +1,34 @@
+// Private-banking trading domain (after the AgentCore "Securing" post).
+namespace Trading {
+  entity Gateway;
+  entity Agent = { id: String };
+
+  action "get_client_profile" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { profile_id: String }, output?: { portfolio_id: String }, sessionId: String }
+  };
+  action "load_portfolio" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { portfolio_id: String }, output?: { holdings: Long }, sessionId: String }
+  };
+  action "rebalance_portfolio" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { portfolio_id: String, amount: Long }, output?: { done: Bool }, sessionId: String }
+  };
+  action "get_market_price" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { symbol: String }, output?: { price: Long }, sessionId: String }
+  };
+  action "approve_trade" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { status: String }, output?: { recorded: Bool }, sessionId: String }
+  };
+  action "execute_trade" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { cost: Long, symbol: String }, output?: { filled: Bool }, sessionId: String }
+  };
+  action "interact_advisor" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { note: String }, output?: { ack: Bool }, sessionId: String }
+  };
+}

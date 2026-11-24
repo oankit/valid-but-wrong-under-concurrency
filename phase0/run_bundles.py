@@ -27,6 +27,7 @@ from pathlib import Path
 
 PHASE0 = Path(__file__).resolve().parent
 BUNDLES = PHASE0 / "bundles"
+ROOT = PHASE0  # mount root for the CLI container; set by --root
 IMAGE = "dogwood-cli:v1.2.0"
 VERDICT_RE = re.compile(r"^@(\d+) \(time point (\d+)\): (ALLOW|DENY|true|false)")
 NORM = {"true": "ALLOW", "false": "DENY", "ALLOW": "ALLOW", "DENY": "DENY"}
@@ -42,8 +43,8 @@ def parse(text: str) -> list[tuple[int, str]]:
 
 
 def run_cli(bundle: Path, trace: str, event_schema: str | None) -> str:
-    rel = bundle.relative_to(PHASE0).as_posix()
-    cmd = ["docker", "run", "--rm", "-v", f"{PHASE0}:/work", "-w", f"/work/{rel}", IMAGE,
+    rel = bundle.relative_to(ROOT).as_posix()
+    cmd = ["docker", "run", "--rm", "-v", f"{ROOT}:/work", "-w", f"/work/{rel}", IMAGE,
            "replay", "policy.dw", "--policy-schema", "schema.cedarschema", "--trace", trace]
     if event_schema:
         cmd += ["--event-schema", event_schema]
@@ -67,8 +68,13 @@ ENGINES = {"cli": run_cli, "dogwood-py": run_py}
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--engine", default="cli", choices=sorted(ENGINES))
+    ap.add_argument("--root", type=Path, default=PHASE0,
+                    help="directory holding bundles/ (default: phase0)")
     ap.add_argument("bundles", nargs="*", help="bundle names (default: all)")
     args = ap.parse_args()
+    global ROOT, BUNDLES
+    ROOT = args.root.resolve()
+    BUNDLES = ROOT / "bundles"
     run = ENGINES[args.engine]
     names = args.bundles or sorted(p.name for p in BUNDLES.iterdir() if (p / "run.json").exists())
     bad = 0

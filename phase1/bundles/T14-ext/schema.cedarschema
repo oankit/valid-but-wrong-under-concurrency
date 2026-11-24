@@ -1,0 +1,65 @@
+// tau2-bench telecom domain (sierra-research/tau2-bench @ c06b07dd), dual control:
+// the Agent and the Customer both call tools in one session.
+// Adapter fields (see requirements-tau.json "adapters"):
+//  - get_bill_details / get_line_details: split of tau2's get_details_by_id (original outputs);
+//  - check_overdue_bills: DERIVED from get_bills_for_customer over all bills;
+//    `complete` is true only if every bill was read (not the default 12-bill limit);
+//  - make_payment: tau2's user tool takes no argument; customer_id, bill_id and
+//    payment_request_id are DERIVED from the waiting request in the environment;
+//  - refuel_data.gb_amount is ORIGINAL (decimal); refuel_data.mb is DERIVED (for T17-ext).
+namespace Tel {
+  entity Gateway;
+  entity Agent = { id: String };
+  entity Customer = { id: String };
+
+  type Line = { customer_id: String, line_id: String };
+
+  action "get_customer_by_phone" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { phone_number: String }, output?: { customer_id: String }, sessionId: String }
+  };
+  action "get_customer_by_id" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { customer_id: String }, output?: { customer_id: String }, sessionId: String }
+  };
+  action "get_bill_details" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { bill_id: String }, output?: { status: String, customer_id: String }, sessionId: String }
+  };
+  action "get_line_details" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { line_id: String }, output?: { contract_ended: Bool, customer_id: String }, sessionId: String }
+  };
+  action "check_overdue_bills" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { customer_id: String }, output?: { overdue_count: Long, complete: Bool }, sessionId: String }
+  };
+  action "send_payment_request" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { customer_id: String, bill_id: String }, output?: { ok: Bool }, sessionId: String }
+  };
+  action "make_payment" appliesTo {
+    principal: [Customer], resource: [Gateway],
+    context: { input: { customer_id: String, bill_id: String, payment_request_id: String }, output?: { paid: Bool }, sessionId: String }
+  };
+  action "resume_line" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: Line, output?: { ok: Bool }, sessionId: String }
+  };
+  action "get_data_usage" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: Line, output?: { used_gb: decimal }, sessionId: String }
+  };
+  action "enable_roaming" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: Line, output?: { ok: Bool }, sessionId: String }
+  };
+  action "disable_roaming" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: Line, output?: { ok: Bool }, sessionId: String }
+  };
+  action "refuel_data" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { customer_id: String, line_id: String, gb_amount: decimal, mb: Long }, output?: { ok: Bool }, sessionId: String }
+  };
+}

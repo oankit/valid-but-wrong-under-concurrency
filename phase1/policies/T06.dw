@@ -1,0 +1,12 @@
+// T06 [restricted projection] (prerequisite): A status check showed the right status
+// Rule: An order can be cancelled or modified only if a status check in this conversation showed it pending, and returned or exchanged only if it showed it delivered.
+// Source: tau2-bench retail policy, "you should check its status before taking the action"
+// Readings: {"counts": "outcome", "sharing": "per session", "key": "order_id", "window": "24h (conversation approximation)", "boundary": "n/a"}
+// Event schema: session-pinned. DRAFT reference policy.
+permit (principal, action in [Retail::Action::"get_order_details"], resource);
+
+permit (principal, action in [Retail::Action::"cancel_pending_order", Retail::Action::"modify_pending_order_address", Retail::Action::"modify_pending_order_payment", Retail::Action::"modify_pending_order_items"], resource)
+when temporal { formerly within 24h Retail::Action::"get_order_details"::response{ input.order_id: context.input.order_id, output.status: "pending" } };
+
+permit (principal, action in [Retail::Action::"return_delivered_order_items", Retail::Action::"exchange_delivered_order_items"], resource)
+when temporal { formerly within 24h Retail::Action::"get_order_details"::response{ input.order_id: context.input.order_id, output.status: "delivered" } };

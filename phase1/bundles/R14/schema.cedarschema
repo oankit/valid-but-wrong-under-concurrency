@@ -1,0 +1,41 @@
+// Coding-agent domain (after the Dogwood Local Engine post, Replit's Agent
+// Habitat and the Dogwood open-PR example).
+namespace Dev {
+  entity Gateway;
+  entity Agent = { id: String };
+
+  action "run_tests" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { suite: String }, output?: { passed: Bool }, sessionId: String }
+  };
+  action "git_push" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { ref: String }, output?: { pushed: Bool }, sessionId: String }
+  };
+  action "lint" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { path: String }, output?: { clean: Bool }, sessionId: String }
+  };
+  action "git_commit" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { message: String }, output?: { sha: String }, sessionId: String }
+  };
+  // An approval names the change and the idempotency key of the one deploy it
+  // authorizes (Replit: an approval binds to one journaled action and its key).
+  action "approve_deploy" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { change_id: String, idem_key: String }, output?: { approved: Bool }, sessionId: String }
+  };
+  action "deploy" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { change_id: String, idem_key: String }, output?: { deployed: Bool }, sessionId: String }
+  };
+  action "open_pr" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { title: String }, output?: { pr: String }, sessionId: String }
+  };
+  action "review_pr" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { pr: String }, output?: { done: Bool }, sessionId: String }
+  };
+}

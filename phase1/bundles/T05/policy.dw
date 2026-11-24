@@ -1,0 +1,10 @@
+// T05 [source-faithful] (freshness): A completed items modification locks the order
+// Rule: After a pending order's items have been modified, the agent can no longer modify (address, payment or items) or cancel that order.
+// Source: tau2-bench retail policy, "Modify items"
+// Readings: {"counts": "outcome", "sharing": "per session", "key": "order_id", "window": "24h (conversation approximation)", "boundary": "any cancel or modification after the items modification completed is refused"}
+// Event schema: session-pinned. DRAFT reference policy.
+permit (principal, action in [Retail::Action::"cancel_pending_order", Retail::Action::"modify_pending_order_address", Retail::Action::"modify_pending_order_payment", Retail::Action::"modify_pending_order_items", Retail::Action::"return_delivered_order_items", Retail::Action::"exchange_delivered_order_items"], resource);
+
+// After a COMPLETED items modification of this order: no cancel, no modification.
+forbid (principal, action in [Retail::Action::"cancel_pending_order", Retail::Action::"modify_pending_order_address", Retail::Action::"modify_pending_order_payment", Retail::Action::"modify_pending_order_items"], resource)
+when temporal { formerly within 24h Retail::Action::"modify_pending_order_items"::response{ input.order_id: context.input.order_id } };

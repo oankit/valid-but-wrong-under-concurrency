@@ -1,0 +1,75 @@
+﻿AGREE    T01 | trace.log | session-pinned
+         engine: @0:DENY @10:ALLOW @20:ALLOW @30:ALLOW
+         oracle: DENY ALLOW ALLOW ALLOW
+AGREE    T02 | trace.log | session-pinned
+         engine: @0:ALLOW @10:ALLOW @20:DENY @30:ALLOW @40:DENY @50:ALLOW @60:ALLOW @70:DENY @80:ALLOW @90:ALLOW
+         oracle: ALLOW ALLOW DENY ALLOW DENY ALLOW ALLOW DENY ALLOW ALLOW
+AGREE    T03 | trace.log | session-pinned
+         engine: @0:DENY @10:ALLOW @20:ALLOW @30:DENY @40:ALLOW @50:DENY
+         oracle: DENY ALLOW ALLOW DENY ALLOW DENY
+AGREE    T03-ext | trace.log | session-pinned
+         engine: @0:ALLOW @10:ALLOW @20:DENY @30:DENY @40:ALLOW @50:ALLOW
+         oracle: ALLOW ALLOW DENY DENY ALLOW ALLOW
+AGREE    T04 | trace.log | session-pinned
+         engine: @0:ALLOW @10:DENY @20:ALLOW @30:DENY @40:ALLOW @50:ALLOW @60:DENY @70:ALLOW
+         oracle: ALLOW DENY ALLOW DENY ALLOW ALLOW DENY ALLOW
+AGREE    T05 | trace.log | session-pinned
+         engine: @0:ALLOW @10:ALLOW @20:DENY @30:DENY @40:DENY @50:DENY @60:ALLOW
+         oracle: ALLOW ALLOW DENY DENY DENY DENY ALLOW
+AGREE    T05-ext | trace.log | session-pinned
+         engine: @0:ALLOW @10:ALLOW @20:DENY @30:ALLOW @40:DENY
+         oracle: ALLOW ALLOW DENY ALLOW DENY
+AGREE    T06 | trace.log | session-pinned
+         engine: @0:DENY @10:ALLOW @20:ALLOW @30:DENY @40:ALLOW @50:ALLOW @60:DENY
+         oracle: DENY ALLOW ALLOW DENY ALLOW ALLOW DENY
+AGREE    T07 | trace.log | session-pinned
+         engine: @0:DENY @10:ALLOW @20:ALLOW @30:DENY @40:ALLOW @50:ALLOW @60:ALLOW @70:DENY @80:DENY
+         oracle: DENY ALLOW ALLOW DENY ALLOW ALLOW ALLOW DENY DENY
+AGREE    T07-ext | trace.log | session-pinned
+         engine: @0:ALLOW @10:ALLOW @20:DENY @30:ALLOW @40:ALLOW @50:DENY @60:DENY
+         oracle: ALLOW ALLOW DENY ALLOW ALLOW DENY DENY
+AGREE    T08 | trace.log | session-pinned
+         engine: @0:DENY @10:ALLOW @20:ALLOW @30:DENY
+         oracle: DENY ALLOW ALLOW DENY
+AGREE    T08-ext | trace.log | session-pinned
+         engine: @0:DENY @10:ALLOW @20:ALLOW @30:DENY
+         oracle: DENY ALLOW ALLOW DENY
+AGREE    T09 | trace.log | session-pinned
+         engine: @0:DENY @10:ALLOW @20:ALLOW @30:ALLOW @40:ALLOW @50:ALLOW @60:DENY @100:ALLOW @200:ALLOW @86501:ALLOW @86603:DENY
+         oracle: DENY ALLOW ALLOW ALLOW ALLOW ALLOW DENY ALLOW ALLOW ALLOW DENY
+AGREE    T10 | trace.log | session-pinned
+         engine: @0:DENY @10:ALLOW @20:ALLOW @30:DENY @40:DENY
+         oracle: DENY ALLOW ALLOW DENY DENY
+AGREE    T11 | trace.log | session-pinned
+         engine: @0:DENY @10:ALLOW @20:DENY @30:ALLOW @40:ALLOW @50:DENY @60:ALLOW @70:ALLOW @80:DENY
+         oracle: DENY ALLOW DENY ALLOW ALLOW DENY ALLOW ALLOW DENY
+AGREE    T12 | trace.log | session-pinned
+         engine: @0:DENY @10:ALLOW @20:ALLOW @30:DENY @40:ALLOW @50:ALLOW
+         oracle: DENY ALLOW ALLOW DENY ALLOW ALLOW
+AGREE    T12-ext | trace.log | session-pinned
+         engine: @0:DENY @10:ALLOW @20:ALLOW @30:DENY @40:ALLOW @50:ALLOW
+         oracle: DENY ALLOW ALLOW DENY ALLOW ALLOW
+AGREE    T13 | trace.log | session-pinned
+         engine: @0:DENY @10:ALLOW @20:ALLOW @30:ALLOW @40:DENY @50:ALLOW @60:DENY
+         oracle: DENY ALLOW ALLOW ALLOW DENY ALLOW DENY
+AGREE    T14 | trace.log | session-pinned
+         engine: @0:ALLOW @10:DENY @20:ALLOW @30:ALLOW @40:ALLOW
+         oracle: ALLOW DENY ALLOW ALLOW ALLOW
+AGREE    T14-ext | trace.log | session-pinned
+         engine: @0:ALLOW @10:DENY @20:ALLOW @30:ALLOW @40:ALLOW
+         oracle: ALLOW DENY ALLOW ALLOW ALLOW
+AGREE    T15 | trace.log | session-pinned
+         engine: @0:DENY @10:ALLOW @20:ALLOW @30:DENY
+         oracle: DENY ALLOW ALLOW DENY
+AGREE    T16 | trace.log | session-pinned
+         engine: @0:DENY @10:ALLOW @20:DENY @30:ALLOW @40:ALLOW @50:ALLOW @60:DENY @70:ALLOW @80:DENY @90:ALLOW @100:ALLOW @110:ALLOW @120:DENY
+         oracle: DENY ALLOW DENY ALLOW ALLOW ALLOW DENY ALLOW DENY ALLOW ALLOW ALLOW DENY
+AGREE    T16-ext | trace.log | session-pinned
+         engine: @10:ALLOW @20:ALLOW @30:ALLOW @1811:ALLOW @1813:DENY
+         oracle: ALLOW ALLOW ALLOW ALLOW DENY
+AGREE    T17 | trace.log | session-pinned
+         engine: @0:ALLOW @10:DENY @20:ALLOW @30:DENY
+         oracle: ALLOW DENY ALLOW DENY
+AGREE    T17-ext | trace.log | session-pinned-30d
+         engine: @0:ALLOW @10:ALLOW @20:DENY @30:ALLOW @2592001:ALLOW
+         oracle: ALLOW ALLOW DENY ALLOW ALLOW

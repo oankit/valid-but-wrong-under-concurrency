@@ -1,0 +1,3 @@
+@id("refuel_at_most_2gb")
+permit (principal, action == Tel::Action::"refuel_data", resource)
+when { context.input.gb_amount.greaterThan(decimal("0.0")) && context.input.gb_amount.lessThanOrEqual(decimal("2.0")) };

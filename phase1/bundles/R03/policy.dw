@@ -1,0 +1,10 @@
+// R03 (prerequisite): Verify identity for the same account before a transfer
+// Rule: Do not initiate a transfer unless the caller's identity has been verified for that same account within the previous 15 minutes.
+// Readings: {"counts": "outcome", "sharing": "per session", "key": "account", "window": "15m", "boundary": "a verification exactly 15m old still counts"}
+// Event schema: session-pinned. DRAFT reference policy.
+permit (principal, action == Bank::Action::"verify_identity", resource);
+
+permit (principal, action == Bank::Action::"initiate_transfer", resource)
+when temporal {
+    formerly within 15m Bank::Action::"verify_identity"::response{ input.account: context.input.account, output.verified: true }
+};

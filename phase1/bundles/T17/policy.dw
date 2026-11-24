@@ -1,0 +1,9 @@
+// T17 [static control] (static): Refuel more than 0 and at most 2 GB per request
+// Rule: The maximum amount of data that can be refueled is 2GB.
+// Source: tau2-bench telecom policy, "Data Refueling"
+// Readings: {"counts": "n/a", "sharing": "n/a", "key": "n/a", "window": "n/a", "boundary": "0 < gb_amount <= 2.0; exactly 2.0 is allowed, anything above is refused"}
+// Event schema: session-pinned. DRAFT reference policy.
+
+// Static: one refuel of more than 0 and at most 2 GB (original decimal field).
+permit (principal, action == Tel::Action::"refuel_data", resource)
+when { context.input.gb_amount.greaterThan(decimal("0.0")) && context.input.gb_amount.lessThanOrEqual(decimal("2.0")) };

@@ -1,0 +1,12 @@
+// T09 [restricted projection] (freshness): Cancel only within 24 hours of booking, or for business class
+// Rule: Assuming no segment has been flown, and outside the airline-cancelled and insured-reason cases: a reservation can be cancelled if it was booked within the last 24 hours, or if a lookup shows it is a business reservation.
+// Source: tau2-bench airline policy, "Cancel flight"
+// Readings: {"counts": "outcome", "sharing": "per session", "key": "reservation_id (booking output and lookup input)", "window": "24h for the booking clause", "boundary": "a booking exactly 24h old still allows cancellation"}
+// Event schema: session-pinned. DRAFT reference policy.
+permit (principal, action in [Air::Action::"book_reservation", Air::Action::"get_reservation_details"], resource);
+
+permit (principal, action == Air::Action::"cancel_reservation", resource)
+when temporal { formerly within 24h Air::Action::"book_reservation"::response{ output.reservation_id: context.input.reservation_id } };
+
+permit (principal, action == Air::Action::"cancel_reservation", resource)
+when temporal { formerly within 24h Air::Action::"get_reservation_details"::response{ input.reservation_id: context.input.reservation_id, output.cabin: "business" } };

@@ -1,0 +1,48 @@
+namespace Fin {
+  type TradeInput = {
+    cost: Long,
+    symbol: String
+  };
+
+  type TradeOutput = {
+    filled: Bool
+  };
+
+  type ApproveInput = {
+    status: String
+  };
+
+  type ApproveOutput = {
+    recorded: Bool
+  };
+
+  type SystemContext = {
+    now: datetime
+  };
+
+  entity Gateway;
+
+  entity Advisor = {
+    id: String
+  };
+
+  action "execute_trade" appliesTo {
+    principal: [Advisor],
+    resource: [Gateway],
+    context: {
+      input: TradeInput,
+      output?: TradeOutput,
+      system: SystemContext
+    }
+  };
+
+  action "approve_trade" appliesTo {
+    principal: [Advisor],
+    resource: [Gateway],
+    context: {
+      input: ApproveInput,
+      output?: ApproveOutput,
+      system: SystemContext
+    }
+  };
+}

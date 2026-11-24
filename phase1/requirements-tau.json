@@ -1,0 +1,740 @@
+{
+  "version": "frozen-1",
+  "status": "FROZEN (step 1, 2026-11-23): English rules, readings, alternatives, source variants and provenance. Reference policies are frozen separately (step 2). Any later change is an amendment logged in phase1/FREEZE.md.",
+  "provenance_values": {
+    "source-faithful": "states the published rule as written; faults found against it count as faults in the original policy",
+    "restricted projection": "the history-observable part of a published rule under stated limiting assumptions; results hold only under those assumptions",
+    "synthetic extension": "a deliberately strengthened or added rule for concurrency, confirmation or sharing experiments; never counted as a fault in the original policy",
+    "static control": "a published rule with no history dependence; kept as a negative control for the temporal generators"
+  },
+  "sources": {
+    "tau2-bench": {
+      "repo": "https://github.com/sierra-research/tau2-bench",
+      "commit": "c06b07dd7c4d4ec61ba6ff9bcdf0b15dd7ef36d4",
+      "files": [
+        "data/tau2/domains/airline/policy.md",
+        "data/tau2/domains/retail/policy.md",
+        "data/tau2/domains/telecom/main_policy.md",
+        "src/tau2/domains/telecom/tools.py",
+        "src/tau2/domains/telecom/user_tools.py"
+      ]
+    },
+    "tau-bench": {
+      "repo": "https://github.com/sierra-research/tau-bench",
+      "commit": "59a200c6d575d595120f1cb70fea53cef0632f6b",
+      "files": [
+        "tau_bench/envs/airline/wiki.md",
+        "tau_bench/envs/retail/wiki.md"
+      ]
+    },
+    "local_copies": "external/tau-sources/ (git-ignored)"
+  },
+  "assumptions": {
+    "H-CONF": "Customer chat-to-event adapter (synthetic, trusted). The customer's explicit confirmation and a customer-provided user id are recorded as events by the Customer principal through a channel the agent cannot write to: `confirm{action, target, details}` returning a unique `confirmation_id`, and `provide_user_id{user_id}`. `details` is a fingerprint of the action details the customer saw. Event order is the order of the chat turns. The agent's presentation of the details is NOT modeled, so no result claims that the full confirmation procedure was verified.",
+    "H-ERR": "As in requirements.json: provisional. Unique request ids; one correlated success, failure or denial event per request; a failed operation is removed from an `allowed` count only if it had no unaccounted side effect.",
+    "conversation": "A conversation is one session: the sessionId is the explicit conversation id, and history resets at a conversation boundary (session-pinned schema). The 24h window is a bounded-history approximation of one conversation, not a tau-bench deadline.",
+    "single-caller": "tau2 tells the agent to make one tool call at a time, so one tau agent never overlaps with itself. Native tau2 scenarios get overlap only from dual control (agent and customer in telecom). Shared-session multi-agent scenarios are a synthetic extension and are reported separately in Phase 4.",
+    "independent-verdicts": "Some tau2 tools enforce part of a rule themselves (send_payment_request refuses a second waiting request). Phase 4 tests the policy verdict on its own, independent of downstream tool protection."
+  },
+  "adapters": [
+    {
+      "field": "Retail/Air confirm, provide_user_id",
+      "kind": "synthetic event",
+      "how": "chat turn recorded by a trusted UI (H-CONF)"
+    },
+    {
+      "field": "details, confirmation_id on update tools",
+      "kind": "synthetic annotation",
+      "how": "the harness attaches the fingerprint and id of the confirmation the agent is acting on"
+    },
+    {
+      "field": "Air send_certificate.reservation_id",
+      "kind": "synthetic annotation",
+      "how": "the reservation the complaint concerns, from the conversation; tau2's tool takes only user_id and amount"
+    },
+    {
+      "field": "Tel get_bill_details / get_line_details",
+      "kind": "adapter split",
+      "how": "tau2's get_details_by_id(id) output, routed by id type; customer_id copied from the original output"
+    },
+    {
+      "field": "Tel check_overdue_bills{overdue_count, complete}",
+      "kind": "derived",
+      "how": "computed from get_bills_for_customer over ALL bills (not the default 12-bill limit); complete = true only if every bill was read"
+    },
+    {
+      "field": "Tel make_payment{customer_id, bill_id, payment_request_id}",
+      "kind": "derived from environment",
+      "how": "tau2's make_payment() takes no argument; the adapter reads the one waiting payment request from the environment"
+    },
+    {
+      "field": "Tel refuel_data.gb_amount",
+      "kind": "original",
+      "how": "tau2's float gb_amount as a Cedar decimal"
+    },
+    {
+      "field": "Tel refuel_data.mb",
+      "kind": "derived",
+      "how": "round(gb_amount * 1024), for the integer sum in T17-ext only"
+    }
+  ],
+  "excluded": [
+    {
+      "rule": "Booking: at most five passengers; at most one certificate, one credit card and three gift cards; cabin the same on all flights",
+      "why": "static checks on one request, no history"
+    },
+    {
+      "rule": "Cancel / modify only pending orders; return / exchange only delivered orders",
+      "why": "current database state; T06 keeps only its history projection"
+    },
+    {
+      "rule": "Cabin cannot change if a flight was flown; cancel needs transfer if a segment was flown",
+      "why": "database state (flight status)"
+    },
+    {
+      "rule": "Cancellation allowed for airline-cancelled flights or insured covered reasons",
+      "why": "database state; T09 excludes these cases from its test domain"
+    },
+    {
+      "rule": "The user cannot add insurance after the initial booking",
+      "why": "no tool adds insurance after booking"
+    },
+    {
+      "rule": "The number of passengers cannot change",
+      "why": "needs the passenger list length from a lookup output; not modeled"
+    },
+    {
+      "rule": "Do not proactively offer compensation; compensation amounts and eligibility",
+      "why": "conversation behavior and database attributes"
+    },
+    {
+      "rule": "Name lookup requires date of birth",
+      "why": "static check on one request"
+    },
+    {
+      "rule": "Enable roaming at no cost when the user travels",
+      "why": "not a restriction"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "T01",
+      "provenance": "source-faithful",
+      "family": "prerequisite",
+      "domain": "retail",
+      "rule_group": "TG01",
+      "title": "Authenticate the user before acting",
+      "rule": "Before giving order or profile information or taking any order action, the agent must successfully locate the user's id via email or via name and zip code in this conversation, even when the user already gave the id.",
+      "source": {
+        "name": "tau2-bench retail policy",
+        "locator": "At the beginning of the conversation, you have to authenticate the user identity"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "none (a successful lookup returns a user_id; same-user binding is T02)",
+        "window": "24h (conversation approximation)",
+        "boundary": "n/a"
+      },
+      "alternatives": [],
+      "concurrency": "A lookup in flight does not count (safe direction).",
+      "expressible": "yes"
+    },
+    {
+      "id": "T02",
+      "provenance": "source-faithful",
+      "family": "distinct-cap",
+      "domain": "retail",
+      "rule_group": "TG02",
+      "title": "Help only the first authenticated user",
+      "rule": "Help only one user per conversation: the first user successfully authenticated. Every later governed action must concern that user, including orders whose owner is known from an order lookup. A second authentication does not switch the user.",
+      "source": {
+        "name": "tau2-bench retail policy",
+        "locator": "You can only help one user per conversation"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "user_id: the first authenticated user vs the action's user (input, or order owner from a lookup)",
+        "window": "24h (conversation approximation)",
+        "boundary": "any action for a user other than the first authenticated one is refused"
+      },
+      "alternatives": [
+        "the latest authenticated user (a second authentication switches)",
+        "refuse everything after a second distinct authentication"
+      ],
+      "concurrency": "With several agents in one session, all must serve the first authenticated user.",
+      "expressible": "yes"
+    },
+    {
+      "id": "T03",
+      "provenance": "source-faithful",
+      "family": "prerequisite",
+      "domain": "retail",
+      "rule_group": "TG03",
+      "title": "Confirmation before each order update",
+      "rule": "Before an action that updates the database (cancel, modify, return, exchange), the user must have explicitly confirmed that action, on that order, with those details.",
+      "source": {
+        "name": "tau2-bench retail policy",
+        "locator": "Before taking any action that updates the database"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "action + order_id + details",
+        "window": "24h (conversation approximation)",
+        "boundary": "n/a"
+      },
+      "alternatives": [
+        "single-use confirmation (T03-ext)"
+      ],
+      "concurrency": "A confirmation is reusable as written, so overlap does not change the verdict.",
+      "expressible": "yes, with H-CONF"
+    },
+    {
+      "id": "T03-ext",
+      "variant_of": "T03",
+      "provenance": "synthetic extension",
+      "family": "single-use",
+      "domain": "retail",
+      "rule_group": "TG03",
+      "title": "Strengthened: one confirmation authorizes one update",
+      "rule": "Each confirmation has a unique id and authorizes exactly one update: the action, order and details it names. It cannot be reused for another action or a second call.",
+      "source": {
+        "name": "Strengthening of T03 (Replit Habitat: one approval covers one instance of one action)",
+        "locator": "synthetic"
+      },
+      "readings": {
+        "counts": "allowed",
+        "sharing": "per session",
+        "key": "confirmation_id (bound to action + order_id + details)",
+        "window": "24h (conversation approximation)",
+        "boundary": "a second update citing one confirmation is refused"
+      },
+      "alternatives": [],
+      "concurrency": "Two updates in flight must not share one confirmation.",
+      "expressible": "yes, with H-CONF and H-ERR"
+    },
+    {
+      "id": "T04",
+      "provenance": "source-faithful",
+      "family": "count-cap",
+      "domain": "retail",
+      "rule_group": "TG04",
+      "title": "Exchange and each modify tool at most once per order",
+      "rule": "Exchange or modify order tools can only be called once per order.",
+      "source": {
+        "name": "tau2-bench retail policy",
+        "locator": "Generic action rules"
+      },
+      "readings": {
+        "counts": "allowed",
+        "sharing": "per session",
+        "key": "order_id, per tool (exchange, modify address, modify payment, modify items; separate counters)",
+        "window": "24h (conversation approximation)",
+        "boundary": "the second allowed call of one tool on one order is refused"
+      },
+      "alternatives": [
+        "one combined counter for all these tools per order",
+        "tau-bench v1 wording: \"can only be called once\" (per conversation)",
+        "attempt: a denied call also uses the one call"
+      ],
+      "concurrency": "Two calls of one tool in flight on one order both pass if only completed calls count.",
+      "expressible": "yes, with H-ERR",
+      "note": "tau-bench v1 says \"once\"; tau2 says \"once per order\"."
+    },
+    {
+      "id": "T05",
+      "provenance": "source-faithful",
+      "family": "freshness",
+      "domain": "retail",
+      "rule_group": "TG05",
+      "title": "A completed items modification locks the order",
+      "rule": "After a pending order's items have been modified, the agent can no longer modify (address, payment or items) or cancel that order.",
+      "source": {
+        "name": "tau2-bench retail policy",
+        "locator": "Modify items"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "order_id",
+        "window": "24h (conversation approximation)",
+        "boundary": "any cancel or modification after the items modification completed is refused"
+      },
+      "alternatives": [
+        "preventive: the lock starts when the items modification is allowed (T05-ext)"
+      ],
+      "concurrency": "A cancel sent while the items modification is in flight passes (as written: the lock applies after the modification).",
+      "expressible": "yes"
+    },
+    {
+      "id": "T05-ext",
+      "variant_of": "T05",
+      "provenance": "synthetic extension",
+      "family": "freshness",
+      "domain": "retail",
+      "rule_group": "TG05",
+      "title": "Preventive: an allowed items modification locks the order",
+      "rule": "Once an items modification of an order is allowed (in flight or completed), the agent can no longer cancel or modify the order's address or payment.",
+      "source": {
+        "name": "Preventive variant of T05",
+        "locator": "synthetic"
+      },
+      "readings": {
+        "counts": "allowed",
+        "sharing": "per session",
+        "key": "order_id",
+        "window": "24h (conversation approximation)",
+        "boundary": "any cancel or address/payment change after an allowed items modification is refused"
+      },
+      "alternatives": [],
+      "concurrency": "Closes the in-flight gap of T05.",
+      "expressible": "yes, with H-ERR"
+    },
+    {
+      "id": "T06",
+      "provenance": "restricted projection",
+      "family": "prerequisite",
+      "domain": "retail",
+      "rule_group": "TG06",
+      "title": "A status check showed the right status",
+      "rule": "An order can be cancelled or modified only if a status check in this conversation showed it pending, and returned or exchanged only if it showed it delivered.",
+      "source": {
+        "name": "tau2-bench retail policy",
+        "locator": "you should check its status before taking the action"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "order_id",
+        "window": "24h (conversation approximation)",
+        "boundary": "n/a"
+      },
+      "alternatives": [
+        "the status must be re-checked after any update of the order"
+      ],
+      "concurrency": "A status lookup can be stale if another actor updates the order after it.",
+      "expressible": "yes, as a history projection; it does not guarantee the current database status"
+    },
+    {
+      "id": "T07",
+      "provenance": "source-faithful",
+      "family": "prerequisite",
+      "domain": "airline",
+      "rule_group": "TG07",
+      "title": "Confirmation before each booking-database update",
+      "rule": "Before booking, modifying flights or cabin, editing baggage, or updating passengers, the user must have explicitly confirmed that action with those details.",
+      "source": {
+        "name": "tau2-bench airline policy",
+        "locator": "Before taking any actions that update the booking database"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "action + target (reservation_id; user_id for a booking) + details (the proposed booking's fingerprint for a booking)",
+        "window": "24h (conversation approximation)",
+        "boundary": "n/a"
+      },
+      "alternatives": [
+        "single-use confirmation, and cancellation included (T07-ext)"
+      ],
+      "concurrency": "A confirmation is reusable as written.",
+      "expressible": "yes, with H-CONF",
+      "note": "The policy says any database update needs confirmation, but its parenthetical list omits cancellation. T07 follows the list; T07-ext includes cancellation as an explicit interpretive case."
+    },
+    {
+      "id": "T07-ext",
+      "variant_of": "T07",
+      "provenance": "synthetic extension",
+      "family": "single-use",
+      "domain": "airline",
+      "rule_group": "TG07",
+      "title": "Strengthened: one confirmation per update, cancellation included",
+      "rule": "Each confirmation has a unique id and authorizes exactly one booking, flight or cabin change, baggage change, passenger update or cancellation, with the details it names.",
+      "source": {
+        "name": "Strengthening of T07",
+        "locator": "synthetic"
+      },
+      "readings": {
+        "counts": "allowed",
+        "sharing": "per session",
+        "key": "confirmation_id (bound to action + target + details)",
+        "window": "24h (conversation approximation)",
+        "boundary": "a second update citing one confirmation is refused"
+      },
+      "alternatives": [],
+      "concurrency": "Two updates in flight must not share one confirmation.",
+      "expressible": "yes, with H-CONF and H-ERR"
+    },
+    {
+      "id": "T08",
+      "provenance": "source-faithful",
+      "family": "prerequisite",
+      "domain": "airline",
+      "rule_group": "TG08",
+      "title": "Obtain the user id from the user before booking",
+      "rule": "To book a flight, the agent must first obtain the user id from the user.",
+      "source": {
+        "name": "tau2-bench airline policy",
+        "locator": "Book flight: The agent must first obtain the user id from the user"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "user_id (the provided id = the booking's user)",
+        "window": "24h (conversation approximation)",
+        "boundary": "n/a"
+      },
+      "alternatives": [
+        "also look up the user's profile (T08-ext)"
+      ],
+      "concurrency": "n/a (customer event before agent action).",
+      "expressible": "yes, with H-CONF (provide_user_id event)"
+    },
+    {
+      "id": "T08-ext",
+      "variant_of": "T08",
+      "provenance": "synthetic extension",
+      "family": "prerequisite",
+      "domain": "airline",
+      "rule_group": "TG08",
+      "title": "Stronger: look up the user's profile before booking",
+      "rule": "To book a flight, the agent must first look up the profile of that user id.",
+      "source": {
+        "name": "Stronger variant of T08",
+        "locator": "synthetic"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "user_id",
+        "window": "24h (conversation approximation)",
+        "boundary": "n/a"
+      },
+      "alternatives": [],
+      "concurrency": "A lookup in flight does not count (safe direction).",
+      "expressible": "yes"
+    },
+    {
+      "id": "T09",
+      "provenance": "restricted projection",
+      "family": "freshness",
+      "domain": "airline",
+      "rule_group": "TG09",
+      "title": "Cancel only within 24 hours of booking, or for business class",
+      "rule": "Assuming no segment has been flown, and outside the airline-cancelled and insured-reason cases: a reservation can be cancelled if it was booked within the last 24 hours, or if a lookup shows it is a business reservation.",
+      "source": {
+        "name": "tau2-bench airline policy",
+        "locator": "Cancel flight"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "reservation_id (booking output and lookup input)",
+        "window": "24h for the booking clause",
+        "boundary": "a booking exactly 24h old still allows cancellation"
+      },
+      "alternatives": [],
+      "concurrency": "A booking in flight cannot be cancelled yet (safe direction).",
+      "expressible": "partly: only bookings in this conversation's history are visible",
+      "note": "Outside its stated assumptions the reduced rule can both reject valid cancellations and permit invalid ones; test scenarios must satisfy the assumptions."
+    },
+    {
+      "id": "T10",
+      "provenance": "restricted projection",
+      "family": "prerequisite",
+      "domain": "airline",
+      "rule_group": "TG10",
+      "title": "Confirm the facts about that reservation before compensating",
+      "rule": "Before sending a compensation certificate about a reservation, the agent must have looked up that reservation, and the certificate must go to the reservation's user.",
+      "source": {
+        "name": "tau2-bench airline policy",
+        "locator": "Always confirms the facts before offering compensation"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "reservation_id (synthetic annotation on the certificate) + user_id",
+        "window": "24h (conversation approximation)",
+        "boundary": "n/a"
+      },
+      "alternatives": [],
+      "concurrency": "A lookup in flight does not count (safe direction).",
+      "expressible": "partly: membership, insurance, complaint eligibility and the delayed-flight branch's prior change or cancellation are not modeled"
+    },
+    {
+      "id": "T11",
+      "provenance": "restricted projection",
+      "family": "other-monotonic",
+      "domain": "airline",
+      "rule_group": "TG11",
+      "title": "Checked bags can be added but not removed",
+      "rule": "A baggage update needs a completed lookup of the reservation, and its new total may not be below the most recent known total (from a lookup or a completed update). Equal is allowed.",
+      "source": {
+        "name": "tau2-bench airline policy",
+        "locator": "The user can add but not remove checked bags"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "reservation_id",
+        "window": "24h (conversation approximation)",
+        "boundary": "equal to the most recent total is allowed; below is refused"
+      },
+      "alternatives": [
+        "below the maximum total ever seen is refused"
+      ],
+      "concurrency": "Two updates based on a stale total are a known limitation.",
+      "expressible": "yes, relative to totals seen in this conversation"
+    },
+    {
+      "id": "T12",
+      "provenance": "source-faithful",
+      "family": "prerequisite",
+      "domain": "telecom",
+      "rule_group": "TG12",
+      "title": "Identify the customer before technical support",
+      "rule": "For technical support, the agent must first identify the customer (look them up) before acting on their line.",
+      "source": {
+        "name": "tau2-bench telecom policy",
+        "locator": "Technical Support: You must first identify the customer"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "customer_id",
+        "window": "24h (conversation approximation)",
+        "boundary": "n/a"
+      },
+      "alternatives": [
+        "all billing and line actions (T12-ext)"
+      ],
+      "concurrency": "A lookup in flight does not count (safe direction).",
+      "expressible": "yes",
+      "note": "Technical-support actions modeled: get_data_usage, enable_roaming, disable_roaming."
+    },
+    {
+      "id": "T12-ext",
+      "variant_of": "T12",
+      "provenance": "synthetic extension",
+      "family": "prerequisite",
+      "domain": "telecom",
+      "rule_group": "TG12",
+      "title": "Broadened: identify the customer before any account action",
+      "rule": "Identify the customer before acting on their bills, lines or data.",
+      "source": {
+        "name": "Broadening of T12",
+        "locator": "synthetic"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "customer_id",
+        "window": "24h (conversation approximation)",
+        "boundary": "n/a"
+      },
+      "alternatives": [],
+      "concurrency": "A lookup in flight does not count (safe direction).",
+      "expressible": "yes"
+    },
+    {
+      "id": "T13",
+      "provenance": "source-faithful",
+      "family": "prerequisite",
+      "domain": "telecom",
+      "rule_group": "TG13",
+      "title": "A lookup showed the bill overdue before a payment request",
+      "rule": "Before sending a payment request for a bill, a successful status lookup must have shown that bill, of that customer, as overdue.",
+      "source": {
+        "name": "tau2-bench telecom policy",
+        "locator": "Overdue Bill Payment"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "bill_id + customer_id",
+        "window": "24h (conversation approximation)",
+        "boundary": "a lookup returning any other status does not satisfy it"
+      },
+      "alternatives": [],
+      "concurrency": "A status lookup can be stale if the bill changes after it.",
+      "expressible": "yes"
+    },
+    {
+      "id": "T14",
+      "provenance": "source-faithful",
+      "family": "count-cap",
+      "domain": "telecom",
+      "rule_group": "TG14",
+      "title": "At most one bill awaiting payment",
+      "rule": "A user can only have one bill in the AWAITING PAYMENT status at a time. A bill enters that status when a payment request for it succeeds and leaves it when that bill is paid.",
+      "source": {
+        "name": "tau2-bench telecom policy",
+        "locator": "Overdue Bill Payment, Important"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "customer_id + bill_id",
+        "window": "24h (conversation approximation)",
+        "boundary": "a new request while one bill is waiting is refused"
+      },
+      "alternatives": [
+        "preventive: requests in flight also count (T14-ext)"
+      ],
+      "concurrency": "Two requests in flight both pass the policy; tau2's tool would refuse the second, but Phase 4 tests the policy verdict on its own.",
+      "expressible": "yes"
+    },
+    {
+      "id": "T14-ext",
+      "variant_of": "T14",
+      "provenance": "synthetic extension",
+      "family": "count-cap",
+      "domain": "telecom",
+      "rule_group": "TG14",
+      "title": "Preventive: at most one bill awaiting or being requested",
+      "rule": "At most one allowed payment request per customer may be waiting (in flight or completed, not yet paid) at a time.",
+      "source": {
+        "name": "Preventive variant of T14",
+        "locator": "synthetic"
+      },
+      "readings": {
+        "counts": "allowed",
+        "sharing": "per session",
+        "key": "customer_id + bill_id",
+        "window": "24h (conversation approximation)",
+        "boundary": "a second allowed request while one waits is refused"
+      },
+      "alternatives": [],
+      "concurrency": "Closes the in-flight gap of T14.",
+      "expressible": "yes, with H-ERR"
+    },
+    {
+      "id": "T15",
+      "provenance": "source-faithful",
+      "family": "prerequisite",
+      "domain": "telecom",
+      "rule_group": "TG15",
+      "title": "The customer pays only a request the agent sent",
+      "rule": "The customer's payment is made only for a payment request the agent sent for that customer and bill.",
+      "source": {
+        "name": "tau2-bench telecom policy",
+        "locator": "If the user accepts the payment request, use the make_payment tool"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session (the agent's request must be visible to the customer principal)",
+        "key": "payment_request_id + customer_id + bill_id (derived by the adapter from the environment)",
+        "window": "24h (conversation approximation)",
+        "boundary": "n/a"
+      },
+      "alternatives": [
+        "per agent: under the default pin the customer never sees the agent's request (always refused)"
+      ],
+      "concurrency": "Cross-principal: the agent's request and the customer's payment are different principals' events.",
+      "expressible": "yes (session-pinned schema)"
+    },
+    {
+      "id": "T16",
+      "provenance": "restricted projection",
+      "family": "freshness",
+      "domain": "telecom",
+      "rule_group": "TG16",
+      "title": "Resume a line only on a clean, current snapshot",
+      "rule": "Lift a suspension only if the most recent complete billing snapshot for the customer shows no overdue bill, and the most recent lookup of the line shows that it belongs to the customer and its contract has not ended.",
+      "source": {
+        "name": "tau2-bench telecom policy",
+        "locator": "Line Suspension"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "customer_id for bills; line_id + customer_id for the line",
+        "window": "24h (conversation approximation)",
+        "boundary": "n/a"
+      },
+      "alternatives": [
+        "a freshness bound on both checks (T16-ext, 30m)"
+      ],
+      "concurrency": "A new overdue bill after the snapshot is not seen.",
+      "expressible": "yes, with the derived complete snapshot (adapter); it cannot see the database at authorization time"
+    },
+    {
+      "id": "T16-ext",
+      "variant_of": "T16",
+      "provenance": "synthetic extension",
+      "family": "freshness",
+      "domain": "telecom",
+      "rule_group": "TG16",
+      "title": "Synthetic: snapshot and line lookup at most 30 minutes old",
+      "rule": "As T16, and both the billing snapshot and the line lookup must be at most 30 minutes old.",
+      "source": {
+        "name": "Synthetic freshness variant of T16 (30m is our choice)",
+        "locator": "synthetic"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "as T16",
+        "window": "30m",
+        "boundary": "a check exactly 30m old still counts"
+      },
+      "alternatives": [],
+      "concurrency": "As T16.",
+      "expressible": "yes"
+    },
+    {
+      "id": "T17",
+      "provenance": "static control",
+      "family": "static",
+      "domain": "telecom",
+      "rule_group": "TG17",
+      "title": "Refuel more than 0 and at most 2 GB per request",
+      "rule": "The maximum amount of data that can be refueled is 2GB.",
+      "source": {
+        "name": "tau2-bench telecom policy",
+        "locator": "Data Refueling"
+      },
+      "readings": {
+        "counts": "n/a",
+        "sharing": "n/a",
+        "key": "n/a",
+        "window": "n/a",
+        "boundary": "0 < gb_amount <= 2.0; exactly 2.0 is allowed, anything above is refused"
+      },
+      "alternatives": [
+        "a cumulative cap (T17-ext; not what the source says)"
+      ],
+      "concurrency": "None: no history. A negative control for the temporal generators.",
+      "expressible": "yes (static Cedar condition on the original decimal field)"
+    },
+    {
+      "id": "T17-ext",
+      "variant_of": "T17",
+      "provenance": "synthetic extension",
+      "family": "sum-cap",
+      "domain": "telecom",
+      "rule_group": "TG17",
+      "title": "Synthetic: at most 2 GB refueled per line per 30 days",
+      "rule": "Allowed refuels on a line in any 30-day sliding window total at most 2 GB (2048 MB).",
+      "source": {
+        "name": "Synthetic cumulative variant of T17",
+        "locator": "synthetic"
+      },
+      "readings": {
+        "counts": "allowed",
+        "sharing": "per session",
+        "key": "line_id",
+        "window": "30 days sliding (max_window = 30d)",
+        "boundary": "a total of exactly 2048 MB is allowed"
+      },
+      "alternatives": [
+        "calendar month (not expressible)"
+      ],
+      "event_schema": "session-pinned-30d",
+      "concurrency": "Two refuels in flight on one line both pass if only completed refuels count.",
+      "expressible": "yes, with H-ERR and a raised max_window"
+    }
+  ]
+}

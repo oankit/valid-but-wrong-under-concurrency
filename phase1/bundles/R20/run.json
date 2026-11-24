@@ -1,0 +1,11 @@
+{
+  "oracle": [
+    "ALLOW",
+    "ALLOW",
+    "DENY"
+  ],
+  "oracle_note": "Sequential sanity trace for R20; verdicts from the pre-registered reading.",
+  "variants": {
+    "session-pinned": "../../event-schemas/session-pinned.dwschema"
+  }
+}

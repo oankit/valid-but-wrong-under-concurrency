@@ -1,0 +1,8 @@
+namespace Tel {
+  entity Gateway;
+  entity Agent = { id: String };
+  action "refuel_data" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { customer_id: String, line_id: String, gb_amount: decimal }, output?: { ok: Bool }, sessionId: String }
+  };
+}

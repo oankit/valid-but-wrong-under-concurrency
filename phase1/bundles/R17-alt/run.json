@@ -1,0 +1,12 @@
+{
+  "oracle": [
+    "ALLOW",
+    "ALLOW",
+    "ALLOW",
+    "DENY"
+  ],
+  "oracle_note": "Sanity trace for R17-alt; verdicts from the variant reading: conventional maximum: a total of exactly 3,000.00 is allowed; only above is refused.",
+  "variants": {
+    "session-pinned": "../../event-schemas/session-pinned.dwschema"
+  }
+}

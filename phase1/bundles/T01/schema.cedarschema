@@ -1,0 +1,59 @@
+// tau2-bench retail domain (sierra-research/tau2-bench @ c06b07dd), reduced to the
+// tools the history rules mention.
+// SYNTHETIC (adapter, see requirements-tau.json "adapters"):
+//  - `confirm` (Customer): the user's explicit "yes" from a trusted channel (H-CONF),
+//    returning a unique confirmation_id;
+//  - `details`, `confirmation_id` on update tools: the fingerprint and id of the
+//    confirmation the agent is acting on.
+namespace Retail {
+  entity Gateway;
+  entity Agent = { id: String };
+  entity Customer = { id: String };
+
+  type Upd = { order_id: String, details: String, confirmation_id: String };
+
+  action "find_user_id_by_email" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { email: String }, output?: { user_id: String }, sessionId: String }
+  };
+  action "find_user_id_by_name_zip" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { name: String, zip: String }, output?: { user_id: String }, sessionId: String }
+  };
+  action "get_user_details" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { user_id: String }, output?: { email: String }, sessionId: String }
+  };
+  action "get_order_details" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { order_id: String }, output?: { status: String, user_id: String }, sessionId: String }
+  };
+  action "cancel_pending_order" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: { order_id: String, reason: String, details: String, confirmation_id: String }, output?: { ok: Bool }, sessionId: String }
+  };
+  action "modify_pending_order_address" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: Upd, output?: { ok: Bool }, sessionId: String }
+  };
+  action "modify_pending_order_payment" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: Upd, output?: { ok: Bool }, sessionId: String }
+  };
+  action "modify_pending_order_items" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: Upd, output?: { ok: Bool }, sessionId: String }
+  };
+  action "return_delivered_order_items" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: Upd, output?: { ok: Bool }, sessionId: String }
+  };
+  action "exchange_delivered_order_items" appliesTo {
+    principal: [Agent], resource: [Gateway],
+    context: { input: Upd, output?: { ok: Bool }, sessionId: String }
+  };
+  action "confirm" appliesTo {
+    principal: [Customer], resource: [Gateway],
+    context: { input: { action: String, order_id: String, details: String }, output?: { confirmation_id: String }, sessionId: String }
+  };
+}

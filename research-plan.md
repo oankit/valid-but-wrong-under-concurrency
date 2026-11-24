@@ -167,12 +167,15 @@ Goal: 25 to 30 English safety rules with one agreed meaning each.
 
 ### Pre-registration
 
+- [x] Draft written: `phase1/requirements.json` / `requirements.md`, 30 requirements, reference policies in `phase1/policies/`. All 30 validate and pass sequential sanity traces on the official CLI. Findings in `phase1/findings.md`.
 - [ ] For every requirement, write down *before running anything*:
-  - attempt or outcome?
+  - attempt, outcome or **allowed** (permitted, in flight or completed)? "Allowed" needs harness assumption H-ERR (an `error` event for each denial); see `phase1/findings.md` §1–2
   - per-agent, per-session, or shared?
   - sliding window? (Calendar windows are inexpressible; see Section 2.)
   - inclusive or exclusive boundary?
-- [ ] Freeze the list. Store it with a commit hash.
+- [x] Freeze step 1 (2026-11-23, tag `phase1-freeze-step1`): English rules, readings, alternatives, source variants and provenance for the core and tau sets. Record and hashes in `phase1/FREEZE.md`.
+- [ ] Freeze step 2: the reference policies and schemas.
+- (Original plan item:) Freeze in two steps, each with a commit hash: (1) English rules, readings, alternatives and source variants; (2) the reference policies. Keep source discrepancies (R07, R13, R17, R21) as their own cases instead of editing requirement and policy until they agree.
 - [ ] Record rules Dogwood cannot express cleanly. These are findings, not failures. Known so far:
   - calendar or absolute windows
   - caps pooled across AgentCore sessions
@@ -217,6 +220,12 @@ Goal: a second, externally sourced requirement set taken from an established age
 - **Tools:** 14 airline and 16 retail tool names, plus 13 agent-side and about 30 user-side telecom tools. These become Dogwood actions.
 - **Tasks:** 50 airline and 115 retail tasks in `tasks_test.py`. Each lists ground-truth `Action(name, kwargs)` sequences.
 - **License:** MIT.
+
+### Status (draft-1)
+
+- [x] Draft-2 after review: 17 base requirements plus 8 `-ext` variants (`phase1/requirements-tau.json`, `requirements-tau.md`). Each has a provenance label (source-faithful, restricted projection, synthetic extension, static control). Adapter fields are marked original, derived or synthetic. All 25 validate and pass sequential sanity traces on the official CLI.
+- [x] Frozen with the core set (step 1, `phase1-freeze-step1`).
+- [ ] Phase 4: keep native tau2 scenarios (dual control only) separate from synthetic shared-session multi-agent scenarios, and test T14's policy verdict independently of tau2's own tool check.
 
 ### Method
 
@@ -312,6 +321,8 @@ Verified 2026-11-20. The set is small, so H3 also leans on the LLM arm.
 
 ### Harness
 
+- [ ] Outcome-contract fault injection for H-ERR (`phase1/requirements.json`): missing outcome, error delayed past later decisions, duplicated outcome, tool failure after a side effect. Report each `allowed`-reading policy's behavior under each.
+- [ ] Session semantics: "per session" means all modeled agents in one logical harness session. Do not claim it for authenticated AgentCore deployments, where a session is also bound to caller identity.
 - [ ] Thin pytest plugin over Hypothesis
 - [ ] Pluggable engine adapters: Dogwood interpreter, Local Engine, EnfFlash or MonPoly
 - [ ] Pluggable oracles
@@ -387,7 +398,8 @@ The real-fault set in 7b has about 10 items, with only 2 concurrency-only. This 
 
 ### Statistics
 
-- **Unit of analysis:** (requirement, mutant) pair, not the trace
+- **Provenance:** every result is reported separately for source-faithful, restricted-projection, synthetic-extension and static-control requirements. Only source-faithful results support claims about faults in published policies.
+- **Unit of analysis:** (requirement, mutant) pair, not the trace. Requirements that share a `rule_group` (controlled variants of one rule, e.g. R21/R22) are clustered, not treated as independent samples
 - **Per-mutant kill rates:** Fisher exact test
 - **Paired kills on shared seeds:** McNemar's test
 - **Across mutants:** Wilcoxon signed-rank on per-mutant detection rates, or a mixed-effects logistic model with random effects for requirement, mutant and stratum

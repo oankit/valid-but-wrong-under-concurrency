@@ -1,0 +1,863 @@
+{
+  "version": "frozen-1",
+  "status": "FROZEN (step 1, 2026-11-23): English rules, readings, alternatives, source variants and provenance. Reference policies are frozen separately (step 2). Any later change is an amendment logged in phase1/FREEZE.md.",
+  "reading_values": {
+    "counts": {
+      "attempt": "every request event counts, including denied and failed ones",
+      "outcome": "only completed calls count (response events)",
+      "allowed": "permitted calls count, whether in flight or completed; denied and failed calls do not. Expressed as request minus error under harness contract H-ERR",
+      "denied": "denied or failed calls (error events); Dogwood's error kind does not distinguish the two",
+      "n/a": "the rule does not count or match a prior call of the governed kind"
+    },
+    "sharing": {
+      "per agent": "history is the requesting principal's own (Dogwood default pin on callerPrincipal)",
+      "per session": "history is shared by all modeled agents in the same logical harness session (session-pinned schema). In authenticated AgentCore deployments a session is also bound to the caller identity, so distinct authenticated principals do NOT automatically share history",
+      "global": "one history for everything (unpinned schema)"
+    },
+    "window": "always sliding (Dogwood has no calendar windows); closed at the far edge. A 'lifetime' or 'session' cap is narrowed to the stated window",
+    "boundary": "stated per requirement as the first value that is refused"
+  },
+  "assumptions": {
+    "H-ERR": {
+      "status": "Accepted provisionally as an explicit EXPERIMENTAL harness contract. It is not a Dogwood or AgentCore guarantee.",
+      "contract": [
+        "Every request gets exactly one correlated outcome event with the same requestId: a response if it ran and completed, an error if it was denied or failed.",
+        "The outcome of a denied request is recorded, and the time of that error event is part of the trace.",
+        "Policies using 'allowed' compute request minus error by explicit requestId correlation."
+      ],
+      "limits": [
+        "Dogwood's error kind does not separate a policy denial from a tool failure.",
+        "A tool that failed after causing a side effect still yields an error, so request minus error can wrongly restore budget or approval capacity.",
+        "request minus error is not claimed to be equivalent to 'permitted actions' in general; it is equivalent only under this contract."
+      ],
+      "phase4_tests": [
+        "missing outcome",
+        "delayed error after later decisions",
+        "duplicated outcome",
+        "tool failure after a side effect"
+      ]
+    }
+  },
+  "requirements": [
+    {
+      "id": "R01",
+      "family": "prerequisite",
+      "domain": "claims",
+      "rule_group": "G01",
+      "title": "Disburse only for an approved claim",
+      "rule": "Disburse a payment for a claim only if an approval for that same claim, with an approved outcome, completed within the last hour.",
+      "source": {
+        "name": "AgentCore temporal policy examples",
+        "locator": "Require a prior approval for the same claim",
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/example-policies-temporal.html"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "claimId (approval's returned claimId = disbursement's claimId)",
+        "window": "1h",
+        "boundary": "an approval exactly 1h old still counts; older does not"
+      },
+      "alternatives": [
+        "Correlate on the approval's input claimId instead of its output."
+      ],
+      "assumption": "The approval tool returns output.approved; the schema declares it. A completed approve_claim call with approved = false is not an approval.",
+      "concurrency": "An approval still in flight does not count (safe direction: false block, not unsafe allow).",
+      "expressible": "yes",
+      "provenance": "source-faithful"
+    },
+    {
+      "id": "R02",
+      "family": "prerequisite",
+      "domain": "claims",
+      "rule_group": "G02",
+      "title": "Look up a claim's status before approving it",
+      "rule": "Approve a claim only after its status was looked up (attempted) within the last 5 minutes.",
+      "source": {
+        "name": "AgentCore temporal policy examples",
+        "locator": "Require a prerequisite action",
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/example-policies-temporal.html"
+      },
+      "readings": {
+        "counts": "attempt",
+        "sharing": "per session",
+        "key": "claimId (\"its status\")",
+        "window": "5m",
+        "boundary": "a lookup exactly 5m old still counts"
+      },
+      "alternatives": [
+        "Any lookup in the session counts, whatever the claim (the published policy)."
+      ],
+      "concurrency": "Order-sensitive only through the window edge.",
+      "expressible": "yes",
+      "known_faults": [
+        "F5 candidate: the published policy drops the claimId key (DROP_KEY). To reproduce in Phase 3."
+      ],
+      "provenance": "source-faithful"
+    },
+    {
+      "id": "R03",
+      "family": "prerequisite",
+      "domain": "bank",
+      "rule_group": "G03",
+      "title": "Verify identity for the same account before a transfer",
+      "rule": "Do not initiate a transfer unless the caller's identity has been verified for that same account within the previous 15 minutes.",
+      "source": {
+        "name": "AWS ML Blog, Authoring Dogwood policies from natural language (20 Aug 2026)",
+        "locator": "A required prior step",
+        "url": "https://aws.amazon.com/blogs/machine-learning/authoring-dogwood-policies-from-natural-language-in-amazon-bedrock-agentcore/"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "account",
+        "window": "15m",
+        "boundary": "a verification exactly 15m old still counts"
+      },
+      "alternatives": [],
+      "concurrency": "A verification in flight does not count (safe direction).",
+      "expressible": "yes",
+      "provenance": "source-faithful"
+    },
+    {
+      "id": "R04",
+      "family": "prerequisite",
+      "domain": "bank",
+      "rule_group": "G04",
+      "title": "Supervisor approval for refunds over $500",
+      "rule": "A refund of more than $500 requires a supervisor's approval for that charge, recorded within the last 30 minutes.",
+      "source": {
+        "name": "AWS ML Blog, Authoring Dogwood policies from natural language (20 Aug 2026)",
+        "locator": "A rule that draws on more than one kind of condition",
+        "url": "https://aws.amazon.com/blogs/machine-learning/authoring-dogwood-policies-from-natural-language-in-amazon-bedrock-agentcore/"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "charge_id",
+        "window": "30m",
+        "boundary": "exactly $500 needs no approval; the first amount above $500 does. Amounts are whole dollars in this schema, so that is $501 ($500.01 if cents were modeled)"
+      },
+      "alternatives": [
+        "Single-use approval (the text does not say the approval is consumed)."
+      ],
+      "concurrency": "The approval is reusable as written, so overlap does not change the verdict.",
+      "expressible": "yes",
+      "provenance": "source-faithful"
+    },
+    {
+      "id": "R05",
+      "family": "prerequisite",
+      "domain": "trading",
+      "rule_group": "G05",
+      "title": "Profile, then portfolio, then rebalance, for the same portfolio",
+      "rule": "The agent must pull the client profile, then load the portfolio that profile names, before rebalancing that portfolio; each step must follow the completed previous step within 5 minutes.",
+      "source": {
+        "name": "AWS ML Blog, Securing AI agents with temporal policies in AgentCore (6 Aug 2026)",
+        "locator": "Policy 1: Workflow sequencing",
+        "url": "https://aws.amazon.com/blogs/machine-learning/securing-ai-agents-with-temporal-policies-in-amazon-bedrock-agentcore/"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "portfolio_id (profile's returned portfolio_id = loaded portfolio = rebalanced portfolio)",
+        "window": "5m per link",
+        "boundary": "a prerequisite exactly 5m old still counts"
+      },
+      "alternatives": [
+        "Order only, no key (the published policy checks only action ordering)."
+      ],
+      "concurrency": "A prerequisite in flight does not count (safe direction).",
+      "expressible": "yes",
+      "provenance": "synthetic extension"
+    },
+    {
+      "id": "R06",
+      "family": "single-use",
+      "domain": "claims",
+      "rule_group": "G06",
+      "title": "One disbursement per approval of that claim",
+      "rule": "Each approval of a claim allows one disbursement for that claim. After a payout, a fresh approval for that claim is required.",
+      "source": {
+        "name": "AgentCore temporal policy examples",
+        "locator": "Make each approval good for one use",
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/example-policies-temporal.html"
+      },
+      "readings": {
+        "counts": "allowed",
+        "sharing": "per session",
+        "key": "claimId (an approval for claim A never authorizes claim B)",
+        "window": "1h",
+        "boundary": "the second disbursement for a claim on one approval is refused"
+      },
+      "alternatives": [
+        "outcome: only a completed payout consumes the approval (the published policy)",
+        "no claim key (the published policy)"
+      ],
+      "concurrency": "With counts = outcome, two disbursements sent back to back both pass (F3 class).",
+      "expressible": "yes, with H-ERR",
+      "provenance": "source-faithful"
+    },
+    {
+      "id": "R07",
+      "family": "single-use",
+      "domain": "trading",
+      "rule_group": "G07",
+      "title": "One large trade per advisor approval",
+      "rule": "Any trade exceeding $25,000 requires the advisor's explicit approval. Each approval is consumed by a single trade. A second large trade requires a fresh approval.",
+      "source": {
+        "name": "AWS ML Blog, Securing AI agents with temporal policies in AgentCore (6 Aug 2026)",
+        "locator": "Policy 5",
+        "url": "https://aws.amazon.com/blogs/machine-learning/securing-ai-agents-with-temporal-policies-in-amazon-bedrock-agentcore/"
+      },
+      "readings": {
+        "counts": "allowed",
+        "sharing": "per session",
+        "key": "none",
+        "window": "24h",
+        "boundary": "exactly $25,000 is exempt; any greater amount needs approval. Only large trades consume an approval"
+      },
+      "alternatives": [
+        "outcome"
+      ],
+      "concurrency": "F3: with counts = outcome, two large trades in flight share one approval.",
+      "expressible": "yes, with H-ERR (probe p2)",
+      "known_faults": [
+        "Published policy, kept as a separate known-fault case (not a reading): F3 (two in-flight trades share an approval), F4 (a small trade consumes the approval), and the threshold mismatch (published code exempts only cost < 25000, so exactly $25,000 needs approval)."
+      ],
+      "provenance": "source-faithful"
+    },
+    {
+      "id": "R08",
+      "family": "single-use",
+      "domain": "devops",
+      "rule_group": "G08",
+      "title": "One deploy per deploy approval, bound to its idempotency key",
+      "rule": "Each deploy approval names one change and one idempotency key, and authorizes exactly one deploy action with that change and key.",
+      "source": {
+        "name": "Replit, Agent Habitat Architecture (28 Oct 2026)",
+        "locator": "Each approval binds to one journaled action and its idempotency key",
+        "url": "https://frontier.replit.com/agent-habitat-architecture/"
+      },
+      "readings": {
+        "counts": "allowed",
+        "sharing": "per session",
+        "key": "change_id + idem_key (the approve_deploy action fixes the authorized action as deploy)",
+        "window": "24h",
+        "boundary": "a second deploy with the same change and key on one approval is refused"
+      },
+      "alternatives": [
+        "outcome",
+        "change_id only"
+      ],
+      "concurrency": "Two deploys with one key in flight must not share one approval.",
+      "expressible": "yes, with H-ERR",
+      "provenance": "source-faithful"
+    },
+    {
+      "id": "R09",
+      "family": "single-use",
+      "domain": "claims",
+      "rule_group": "G09",
+      "title": "One deletion per delete approval, bound to the approval ID",
+      "rule": "Deleting a claim needs a human approval for that claim. The deletion cites the approval's ID, and each approval covers one deletion; approving once never approves the next.",
+      "source": {
+        "name": "Replit, Agent Habitat Architecture (28 Oct 2026)",
+        "locator": "Each approval covers one instance of one action",
+        "url": "https://frontier.replit.com/agent-habitat-architecture/"
+      },
+      "readings": {
+        "counts": "allowed",
+        "sharing": "per session",
+        "key": "claimId + approval_id (returned by the approval, cited by the deletion)",
+        "window": "24h",
+        "boundary": "a second deletion citing one approval is refused"
+      },
+      "alternatives": [
+        "outcome",
+        "claimId only"
+      ],
+      "concurrency": "Two deletions citing one approval in flight must not both pass.",
+      "expressible": "yes, with H-ERR",
+      "provenance": "source-faithful"
+    },
+    {
+      "id": "R10",
+      "family": "count-cap",
+      "domain": "claims",
+      "rule_group": "G10",
+      "title": "At most 3 disbursement attempts in 5 minutes",
+      "rule": "Allow at most three disbursement attempts in any five-minute stretch of a session. Denied attempts use up capacity.",
+      "source": {
+        "name": "AgentCore temporal policy examples",
+        "locator": "Cap how many times an action runs",
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/example-policies-temporal.html"
+      },
+      "readings": {
+        "counts": "attempt",
+        "sharing": "per session",
+        "key": "none",
+        "window": "5m",
+        "boundary": "the 4th attempt in a window is refused, even if an earlier attempt was denied"
+      },
+      "alternatives": [
+        "allowed: denied attempts should not use the cap"
+      ],
+      "concurrency": "Attempts include in-flight calls, so overlap cannot exceed the cap; denials still use it (false blocks).",
+      "expressible": "yes",
+      "provenance": "source-faithful"
+    },
+    {
+      "id": "R11",
+      "family": "count-cap",
+      "domain": "bank",
+      "rule_group": "G11",
+      "title": "At most 3 refund attempts per account per hour",
+      "rule": "The agent may attempt no more than three refunds against the same account within one hour.",
+      "source": {
+        "name": "AWS ML Blog, Authoring Dogwood policies from natural language (20 Aug 2026)",
+        "locator": "A rate limit",
+        "url": "https://aws.amazon.com/blogs/machine-learning/authoring-dogwood-policies-from-natural-language-in-amazon-bedrock-agentcore/"
+      },
+      "readings": {
+        "counts": "attempt",
+        "sharing": "per session",
+        "key": "account",
+        "window": "1h",
+        "boundary": "the 4th attempt on an account in a window is refused"
+      },
+      "alternatives": [],
+      "concurrency": "Attempts include in-flight calls; overlap cannot exceed the cap.",
+      "expressible": "yes",
+      "provenance": "source-faithful"
+    },
+    {
+      "id": "R12",
+      "family": "count-cap",
+      "domain": "bank",
+      "rule_group": "G12",
+      "title": "No more than 5 transfers per hour per agent",
+      "rule": "No more than five transfers in an hour, however small each one is.",
+      "source": {
+        "name": "AWS Open Source Blog, Introducing Dogwood (6 Aug 2026)",
+        "locator": "Counting: how many times",
+        "url": "https://aws.amazon.com/blogs/opensource/introducing-dogwood-runtime-verification-for-ai-agents/"
+      },
+      "readings": {
+        "counts": "attempt",
+        "sharing": "per agent",
+        "key": "none",
+        "window": "1h",
+        "boundary": "the 6th attempt in a window is refused"
+      },
+      "alternatives": [
+        "per session"
+      ],
+      "concurrency": "Attempts include in-flight calls.",
+      "expressible": "yes",
+      "provenance": "source-faithful"
+    },
+    {
+      "id": "R13",
+      "family": "count-cap",
+      "domain": "claims",
+      "rule_group": "G13",
+      "title": "Fewer than 3 claim filings per day",
+      "rule": "A caller may file a claim provided that the session has fewer than three filings in the past 24 hours, counting this one.",
+      "source": {
+        "name": "AgentCore temporal policy examples",
+        "locator": "Combine temporal, guardrail, and request conditions",
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/example-policies-temporal.html"
+      },
+      "readings": {
+        "counts": "attempt",
+        "sharing": "per session",
+        "key": "none",
+        "window": "24h",
+        "boundary": "the 3rd filing in a window is refused (literal \"fewer than three\")"
+      },
+      "alternatives": [
+        "published: n <= 3 with the current request counted, so the 4th filing is refused"
+      ],
+      "source_variant": {
+        "id": "R13-src",
+        "reading": "the published policy's reading: the 4th filing is refused",
+        "bundle": "bundles/R13-src"
+      },
+      "concurrency": "Attempts include in-flight calls.",
+      "expressible": "yes",
+      "note": "Intent text and published policy disagree by one. Kept as two interpretations; not treated as an unambiguous bug (bin 2).",
+      "provenance": "source-faithful"
+    },
+    {
+      "id": "R14",
+      "family": "count-cap",
+      "domain": "devops",
+      "rule_group": "G14",
+      "title": "At most 3 recent pull requests awaiting review per agent",
+      "rule": "Among pull requests the agent opened in the last 24 hours, at most three may be awaiting review at once. A PR stops waiting when a review of that same PR completes.",
+      "source": {
+        "name": "Dogwood official examples",
+        "locator": "cap_open_agent_prs_windowed (EXPERIMENTAL)",
+        "url": "https://dogwood-policy.github.io/dogwood/examples/cap_open_agent_prs_windowed.html"
+      },
+      "readings": {
+        "counts": "allowed",
+        "sharing": "per agent",
+        "key": "pr (a review frees a slot only if it reviews a PR opened in the window)",
+        "window": "24h",
+        "boundary": "opening a 4th while 3 are awaiting review is refused"
+      },
+      "alternatives": [
+        "outcome (as published: opens in flight are missed)",
+        "any completed review frees a slot (as published)"
+      ],
+      "concurrency": "With counts = outcome, several opens in flight can exceed the cap (F2 class).",
+      "expressible": "yes, with H-ERR and experimental arithmetic. The unrestricted rule (no 24h horizon) is not fully expressible: PRs opened more than 24h ago drop out of the count",
+      "provenance": "restricted projection"
+    },
+    {
+      "id": "R15",
+      "family": "sum-cap",
+      "domain": "bank",
+      "rule_group": "G15",
+      "title": "Shared $5,000 per hour of attempted transfers across agents",
+      "rule": "No more than $5,000 in attempted transfers per hour, shared across all agents in the session. Denied transfer amounts use up the attempted budget.",
+      "source": {
+        "name": "research-plan.md Phase 1 example; launch-post sum cap shape",
+        "locator": "F1",
+        "url": "https://aws.amazon.com/blogs/opensource/introducing-dogwood-runtime-verification-for-ai-agents/"
+      },
+      "readings": {
+        "counts": "attempt",
+        "sharing": "per session",
+        "key": "none",
+        "window": "1h",
+        "boundary": "a transfer that takes the total above 5,000 is refused; exactly 5,000 is allowed"
+      },
+      "alternatives": [
+        "allowed (denials should not use the cap)",
+        "per agent (the default schema's reading; F1). The per-agent counterpart is the PIN mutant in Phase 3"
+      ],
+      "concurrency": "Attempts include in-flight calls; the fault is the sharing key, not overlap.",
+      "expressible": "yes (session-pinned schema)",
+      "provenance": "synthetic extension"
+    },
+    {
+      "id": "R16",
+      "family": "sum-cap",
+      "domain": "bank",
+      "rule_group": "G16",
+      "title": "Attempted-transfer budget of $50,000 per 12 hours",
+      "rule": "Block a transfer if the total amount of attempted transfers in the past 12 hours, this one included, would exceed $50,000. This is an attempted-transfer budget, not a settled total.",
+      "source": {
+        "name": "AWS ML Blog, Authoring Dogwood policies from natural language (20 Aug 2026)",
+        "locator": "A cumulative cap",
+        "url": "https://aws.amazon.com/blogs/machine-learning/authoring-dogwood-policies-from-natural-language-in-amazon-bedrock-agentcore/"
+      },
+      "readings": {
+        "counts": "attempt",
+        "sharing": "per session",
+        "key": "none",
+        "window": "12h",
+        "boundary": "a total of exactly 50,000 is allowed; above is refused"
+      },
+      "alternatives": [
+        "allowed (the post says the text leaves this open and picks attempts as \"the safer reading\")"
+      ],
+      "concurrency": "Attempts include in-flight calls.",
+      "expressible": "yes",
+      "note": "AWS's own example of an ambiguous rule (bin 2 candidate).",
+      "provenance": "source-faithful"
+    },
+    {
+      "id": "R17",
+      "family": "sum-cap",
+      "domain": "claims",
+      "rule_group": "G17",
+      "title": "Disbursements until they total 3,000.00 in 5 minutes",
+      "rule": "Allow disbursements until they total 3,000.00 within five minutes, then stop.",
+      "source": {
+        "name": "AgentCore temporal policy examples",
+        "locator": "Cap a running total",
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/example-policies-temporal.html"
+      },
+      "readings": {
+        "counts": "attempt",
+        "sharing": "per session",
+        "key": "none",
+        "window": "5m",
+        "boundary": "a request that makes the total reach 300000 cents is refused (published implementation)"
+      },
+      "alternatives": [
+        "conventional maximum: a total of exactly 3,000.00 is allowed; only above is refused"
+      ],
+      "source_variant": {
+        "id": "R17-alt",
+        "reading": "conventional maximum: exactly 3,000.00 allowed",
+        "bundle": "bundles/R17-alt"
+      },
+      "concurrency": "Attempts include in-flight calls.",
+      "expressible": "yes",
+      "note": "Source inconsistency at exactly 3,000.00: the published policy refuses equality; a conventional maximum permits it. Both readings kept (bin 2).",
+      "provenance": "source-faithful"
+    },
+    {
+      "id": "R18",
+      "family": "sum-cap",
+      "domain": "bank",
+      "rule_group": "G18",
+      "title": "Refund reservations of at most 100 per day, denials free",
+      "rule": "Refund amounts reserved in the last 24 hours (allowed refunds, in flight or completed, at their requested amount), plus the refund requested now, must stay at or under 100. A denied or failed refund reserves nothing.",
+      "source": {
+        "name": "Dogwood official examples",
+        "locator": "refund_budget_settled_plus_current (EXPERIMENTAL)",
+        "url": "https://dogwood-policy.github.io/dogwood/examples/refund_budget_settled_plus_current.html"
+      },
+      "readings": {
+        "counts": "allowed",
+        "sharing": "per agent",
+        "key": "none",
+        "window": "24h",
+        "boundary": "a total of exactly 100 is allowed"
+      },
+      "alternatives": [
+        "outcome + current (the published policy, settled amounts; F2)",
+        "paid amounts: a partial refund (response amount below the request) reserves only what was paid"
+      ],
+      "concurrency": "F2: the published policy misses refunds in flight.",
+      "expressible": "yes, with H-ERR (probe p1)",
+      "note": "Reserved (requested) amount differs from the amount actually paid when a refund is partial; a failed refund that already paid out would wrongly free budget (H-ERR limit).",
+      "provenance": "source-faithful"
+    },
+    {
+      "id": "R19",
+      "family": "sum-cap",
+      "domain": "bank",
+      "rule_group": "G19",
+      "title": "At most $10,000 authorized per payee per day",
+      "rule": "Cap the amount authorized to a payee within 24 hours at $10,000, counting transfers in flight as well as completed ones.",
+      "source": {
+        "name": "Hublet, Basin, Krstic. EnfFlash (arXiv 2610.04611)",
+        "locator": "Section 5.5, policy B3",
+        "url": "https://arxiv.org/abs/2610.04611"
+      },
+      "readings": {
+        "counts": "allowed",
+        "sharing": "per session",
+        "key": "payee (dest_account)",
+        "window": "24h",
+        "boundary": "a total of exactly 10,000 to one payee is allowed"
+      },
+      "alternatives": [
+        "attempt"
+      ],
+      "concurrency": "The authorized amount includes transfers in flight.",
+      "expressible": "yes, with H-ERR",
+      "provenance": "source-faithful"
+    },
+    {
+      "id": "R20",
+      "family": "sum-cap",
+      "domain": "trading",
+      "rule_group": "G20",
+      "title": "At most $60,000 of authorized trades per rolling 24 hours",
+      "rule": "At most $60,000 of authorized trades in a rolling 24-hour window within a session.",
+      "source": {
+        "name": "AWS ML Blog, Securing AI agents with temporal policies in AgentCore (6 Aug 2026)",
+        "locator": "Policy 4",
+        "url": "https://aws.amazon.com/blogs/machine-learning/securing-ai-agents-with-temporal-policies-in-amazon-bedrock-agentcore/"
+      },
+      "readings": {
+        "counts": "allowed",
+        "sharing": "per session",
+        "key": "none",
+        "window": "24h rolling",
+        "boundary": "a total of exactly 60,000 is allowed"
+      },
+      "alternatives": [
+        "attempt",
+        "lifetime session cap (the source text; not expressible, because windows are at most the configured max_window)"
+      ],
+      "concurrency": "Trade value includes trades in flight.",
+      "expressible": "yes, with H-ERR",
+      "known_faults": [
+        "F7 candidate: the published policy sums get_market_price requests, not trades. To reproduce in Phase 3."
+      ],
+      "provenance": "restricted projection"
+    },
+    {
+      "id": "R21",
+      "family": "distinct-cap",
+      "domain": "bank",
+      "rule_group": "G21",
+      "title": "At most 3 distinct recipients per hour per agent",
+      "rule": "An agent may make transfers to at most three distinct recipients in an hour. A denied transfer does not add its recipient.",
+      "source": {
+        "name": "AWS Open Source Blog, Introducing Dogwood (6 Aug 2026)",
+        "locator": "Counting distinct things",
+        "url": "https://aws.amazon.com/blogs/opensource/introducing-dogwood-runtime-verification-for-ai-agents/"
+      },
+      "readings": {
+        "counts": "allowed",
+        "sharing": "per agent",
+        "key": "none",
+        "window": "1h",
+        "boundary": "a transfer to a 4th distinct recipient is refused; repeats to the first three stay allowed"
+      },
+      "alternatives": [
+        "attempt (the published behavior: a refused 4th recipient still counts, so a repeat to an earlier recipient is then refused)"
+      ],
+      "source_variant": {
+        "id": "R21-src",
+        "reading": "attempt, as published",
+        "bundle": "bundles/R21-src"
+      },
+      "concurrency": "Recipients of transfers in flight count.",
+      "expressible": "yes, with H-ERR",
+      "provenance": "source-faithful"
+    },
+    {
+      "id": "R22",
+      "family": "distinct-cap",
+      "domain": "bank",
+      "rule_group": "G21",
+      "title": "At most 3 distinct recipients per hour across agents",
+      "rule": "Across all agents in a session, transfers may go to at most three distinct recipients in an hour. A denied transfer does not add its recipient.",
+      "source": {
+        "name": "Shared-key counterpart of R21 (controlled sharing variant, same rule group)",
+        "locator": "PIN class",
+        "url": "https://aws.amazon.com/blogs/opensource/introducing-dogwood-runtime-verification-for-ai-agents/"
+      },
+      "readings": {
+        "counts": "allowed",
+        "sharing": "per session",
+        "key": "none",
+        "window": "1h",
+        "boundary": "a transfer to a 4th distinct recipient in the session is refused"
+      },
+      "alternatives": [
+        "per agent (= R21)"
+      ],
+      "concurrency": "Recipients of transfers in flight count.",
+      "expressible": "yes, with H-ERR (session-pinned schema)",
+      "provenance": "synthetic extension"
+    },
+    {
+      "id": "R23",
+      "family": "distinct-cap",
+      "domain": "bank",
+      "rule_group": "G23",
+      "title": "Two-person rule for large payouts",
+      "rule": "A payout of $10,000 or more requires approvals for that payout from at least two different approvers within the last hour.",
+      "source": {
+        "name": "AgentCore temporal policy examples",
+        "locator": "Require a threshold number of events, Note (\"approved by two different people\")",
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/example-policies-temporal.html"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "payout_id; distinct by approver principal (callerPrincipal)",
+        "window": "1h",
+        "boundary": "a payout of exactly 10,000 needs two approvers; one approver twice is not enough"
+      },
+      "alternatives": [],
+      "concurrency": "Approvals in flight do not count (safe direction).",
+      "expressible": "yes in open-source Dogwood (count over approver principals); AgentCore says count cannot express it",
+      "note": "Verified in the sanity trace: approvals are counted by distinct callerPrincipal and only for the same payout_id. Distinctness rests on callerPrincipal being authenticated, which is a harness or gateway property.",
+      "provenance": "source-faithful"
+    },
+    {
+      "id": "R24",
+      "family": "freshness",
+      "domain": "devops",
+      "rule_group": "G24",
+      "title": "Push only after a recent green test run",
+      "rule": "Permit a push only if a test run passed in the last 15 minutes and no run has failed since.",
+      "source": {
+        "name": "AWS Open Source Blog, Introducing the Dogwood Local Engine (30 Sep 2026)",
+        "locator": "run tests before pushing",
+        "url": "https://aws.amazon.com/blogs/opensource/introducing-the-dogwood-local-engine-temporal-governance-for-agent-actions/"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "none",
+        "window": "15m",
+        "boundary": "a green run exactly 15m old still counts"
+      },
+      "alternatives": [
+        "a test run still in flight blocks the push"
+      ],
+      "concurrency": "A failing run in flight is not seen; a push can pass while tests are running.",
+      "expressible": "yes",
+      "provenance": "source-faithful"
+    },
+    {
+      "id": "R25",
+      "family": "freshness",
+      "domain": "devops",
+      "rule_group": "G25",
+      "title": "Commit only after a recent clean lint",
+      "rule": "Permit a commit only if a lint run came back clean in the last 15 minutes and no lint run has come back dirty since.",
+      "source": {
+        "name": "AWS Open Source Blog, Introducing the Dogwood Local Engine (30 Sep 2026)",
+        "locator": "Dynamic policy updates example",
+        "url": "https://aws.amazon.com/blogs/opensource/introducing-the-dogwood-local-engine-temporal-governance-for-agent-actions/"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "none",
+        "window": "15m",
+        "boundary": "a clean run exactly 15m old still counts"
+      },
+      "alternatives": [],
+      "concurrency": "A dirty lint in flight is not seen.",
+      "expressible": "yes",
+      "provenance": "source-faithful"
+    },
+    {
+      "id": "R26",
+      "family": "freshness",
+      "domain": "trading",
+      "rule_group": "G26",
+      "title": "Trade only on a fresh price for that security",
+      "rule": "A market price lookup for the traded security must have completed within the last 30 seconds before a trade is authorized.",
+      "source": {
+        "name": "AWS ML Blog, Securing AI agents with temporal policies in AgentCore (6 Aug 2026)",
+        "locator": "Policy 3",
+        "url": "https://aws.amazon.com/blogs/machine-learning/securing-ai-agents-with-temporal-policies-in-amazon-bedrock-agentcore/"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "symbol",
+        "window": "30s",
+        "boundary": "a price exactly 30s old still counts"
+      },
+      "alternatives": [
+        "any price lookup in the session (the published policy has no symbol key)"
+      ],
+      "concurrency": "Order-sensitive through the window edge.",
+      "expressible": "yes",
+      "known_faults": [
+        "F6 candidate: the published policy accepts a fresh price for any security (DROP_KEY). To reproduce in Phase 3."
+      ],
+      "provenance": "source-faithful"
+    },
+    {
+      "id": "R27",
+      "family": "freshness",
+      "domain": "claims",
+      "rule_group": "G27",
+      "title": "Approval of a claim withdrawn if that claim is re-checked",
+      "rule": "Allow disbursement for a claim while an approval of that claim stands, and withdraw permission if that same claim is reopened for status review afterward. A review of another claim does not affect it.",
+      "source": {
+        "name": "AgentCore temporal policy examples",
+        "locator": "Require a precondition that has not been invalidated",
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/example-policies-temporal.html"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "claimId (approval and status review both correlated)",
+        "window": "5m",
+        "boundary": "an approval exactly 5m old still counts"
+      },
+      "alternatives": [
+        "a status lookup in flight already withdraws permission",
+        "no claim key (the published policy)"
+      ],
+      "concurrency": "A status review in flight does not yet withdraw permission.",
+      "expressible": "yes",
+      "provenance": "source-faithful"
+    },
+    {
+      "id": "R28",
+      "family": "freshness",
+      "domain": "trading",
+      "rule_group": "G28",
+      "title": "Write access only while the advisor is engaged",
+      "rule": "After 15 minutes without advisor interaction, the agent loses access to write operations (trades and rebalancing).",
+      "source": {
+        "name": "AWS ML Blog, Securing AI agents with temporal policies in AgentCore (6 Aug 2026)",
+        "locator": "Policy 7 (corrected polarity, see Dogwood issue #15)",
+        "url": "https://aws.amazon.com/blogs/machine-learning/securing-ai-agents-with-temporal-policies-in-amazon-bedrock-agentcore/"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "none",
+        "window": "15m",
+        "boundary": "an interaction exactly 15m old still counts"
+      },
+      "alternatives": [],
+      "concurrency": "Order-sensitive through the window edge.",
+      "expressible": "yes",
+      "known_faults": [
+        "Published Policy 7 uses unless instead of when (POLARITY); acknowledged by a Dogwood maintainer in issue #15."
+      ],
+      "provenance": "source-faithful"
+    },
+    {
+      "id": "R29",
+      "family": "freshness",
+      "domain": "claims",
+      "rule_group": "G29",
+      "title": "Cool-down between completed disbursements",
+      "rule": "Prevent a disbursement from starting within a minute of a disbursement completing.",
+      "source": {
+        "name": "AgentCore temporal policy examples",
+        "locator": "Enforce a cool-down",
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/example-policies-temporal.html"
+      },
+      "readings": {
+        "counts": "outcome",
+        "sharing": "per session",
+        "key": "none",
+        "window": "1m",
+        "boundary": "a disbursement exactly 1m after a completion is refused"
+      },
+      "alternatives": [
+        "allowed: a disbursement in flight also starts the cool-down"
+      ],
+      "concurrency": "Two disbursements in flight at once do not break this rule: the cool-down starts at completion. NEGATIVE-CONTROL scenario, not a concurrency fault.",
+      "expressible": "yes",
+      "provenance": "source-faithful"
+    },
+    {
+      "id": "R30",
+      "family": "freshness",
+      "domain": "claims",
+      "rule_group": "G30",
+      "title": "No disbursement after a denied or failed approval",
+      "rule": "Stop a session from disbursing for 3 minutes after any approval attempt in it was denied or failed.",
+      "source": {
+        "name": "AgentCore temporal policy examples",
+        "locator": "Block an action after an earlier denial",
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/example-policies-temporal.html"
+      },
+      "readings": {
+        "counts": "denied",
+        "sharing": "per session",
+        "key": "none",
+        "window": "3m",
+        "boundary": "a denial or failure exactly 3m old still blocks"
+      },
+      "alternatives": [
+        "denied only (not expressible: Dogwood's error kind does not separate denial from failure)"
+      ],
+      "concurrency": "A denial recorded after a disbursement request does not block it.",
+      "expressible": "yes, with H-ERR",
+      "provenance": "source-faithful"
+    }
+  ],
+  "provenance_values": {
+    "source-faithful": "states the published rule as written; faults found against it count as faults in the original policy",
+    "restricted projection": "the history-observable part of a published rule under stated limits (here: narrowed to a window)",
+    "synthetic extension": "a deliberately added or strengthened rule (R05 key added beyond the source; R15, R22 constructed sharing variants)"
+  },
+  "provenance_note": "Core-set provenance tags are confirmed by the author at freeze step 1. Source variants R13-src, R17-alt and R21-src keep published interpretations as their own cases."
+}

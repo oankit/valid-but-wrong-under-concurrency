@@ -1,0 +1,13 @@
+{
+  "oracle": [
+    "ALLOW",
+    "ALLOW",
+    "ALLOW",
+    "DENY",
+    "DENY"
+  ],
+  "oracle_note": "Sanity trace for R21-src; verdicts from the variant reading: published (launch post): attempts count, so a refused 4th recipient still counts.",
+  "variants": {
+    "pinned": "../../event-schemas/pinned.dwschema"
+  }
+}

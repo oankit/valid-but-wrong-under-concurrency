@@ -1,0 +1,11 @@
+// R25 (freshness): Commit only after a recent clean lint
+// Rule: Permit a commit only if a lint run came back clean in the last 15 minutes and no lint run has come back dirty since.
+// Readings: {"counts": "outcome", "sharing": "per session", "key": "none", "window": "15m", "boundary": "a clean run exactly 15m old still counts"}
+// Event schema: session-pinned. DRAFT reference policy.
+permit (principal, action == Dev::Action::"lint", resource);
+
+permit (principal, action == Dev::Action::"git_commit", resource)
+when temporal {
+    !Dev::Action::"lint"::response{ output.clean: false }
+    since within 15m Dev::Action::"lint"::response{ output.clean: true }
+};
