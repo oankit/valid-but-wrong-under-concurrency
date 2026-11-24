@@ -2,7 +2,7 @@
 // Rule: Each confirmation has a unique id and authorizes exactly one booking, flight or cabin change, baggage change, passenger update or cancellation, with the details it names.
 // Source: Strengthening of T07, "synthetic"
 // Readings: {"counts": "allowed", "sharing": "per session", "key": "confirmation_id (bound to action + target + details)", "window": "24h (conversation approximation)", "boundary": "a second update citing one confirmation is refused"}
-// Event schema: session-pinned. DRAFT reference policy.
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
 permit (principal, action in [Air::Action::"confirm"], resource);
 
 permit (principal, action == Air::Action::"update_reservation_flights", resource)

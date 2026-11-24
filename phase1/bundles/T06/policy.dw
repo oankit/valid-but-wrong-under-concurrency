@@ -2,7 +2,7 @@
 // Rule: An order can be cancelled or modified only if a status check in this conversation showed it pending, and returned or exchanged only if it showed it delivered.
 // Source: tau2-bench retail policy, "you should check its status before taking the action"
 // Readings: {"counts": "outcome", "sharing": "per session", "key": "order_id", "window": "24h (conversation approximation)", "boundary": "n/a"}
-// Event schema: session-pinned. DRAFT reference policy.
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
 permit (principal, action in [Retail::Action::"get_order_details"], resource);
 
 permit (principal, action in [Retail::Action::"cancel_pending_order", Retail::Action::"modify_pending_order_address", Retail::Action::"modify_pending_order_payment", Retail::Action::"modify_pending_order_items"], resource)

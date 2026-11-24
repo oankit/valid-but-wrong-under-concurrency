@@ -1,7 +1,7 @@
 // R11 (count-cap): At most 3 refund attempts per account per hour
 // Rule: The agent may attempt no more than three refunds against the same account within one hour.
 // Readings: {"counts": "attempt", "sharing": "per session", "key": "account", "window": "1h", "boundary": "the 4th attempt on an account in a window is refused"}
-// Event schema: session-pinned. DRAFT reference policy.
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
 permit (principal, action == Bank::Action::"issue_refund", resource);
 
 forbid (principal, action == Bank::Action::"issue_refund", resource)

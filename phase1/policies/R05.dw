@@ -1,7 +1,7 @@
 // R05 (prerequisite): Profile, then portfolio, then rebalance, for the same portfolio
 // Rule: The agent must pull the client profile, then load the portfolio that profile names, before rebalancing that portfolio; each step must follow the completed previous step within 5 minutes.
 // Readings: {"counts": "outcome", "sharing": "per session", "key": "portfolio_id (profile's returned portfolio_id = loaded portfolio = rebalanced portfolio)", "window": "5m per link", "boundary": "a prerequisite exactly 5m old still counts"}
-// Event schema: session-pinned. DRAFT reference policy.
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
 permit (principal, action == Trading::Action::"get_client_profile", resource);
 
 // Load only the portfolio the profile returned; rebalance only a loaded portfolio.

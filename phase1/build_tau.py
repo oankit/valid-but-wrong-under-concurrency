@@ -530,7 +530,7 @@ def main() -> None:
                   f"// Rule: {r['rule']}\n"
                   f"// Source: {r['source']['name']}, \"{r['source']['locator']}\"\n"
                   f"// Readings: {json.dumps(r['readings'])}\n"
-                  f"// Event schema: {es}. DRAFT reference policy.\n") + pols[rid]
+                  f"// Event schema: {es}. FROZEN reference policy (Phase 1 freeze step 2).\n") + pols[rid]
         (HERE / "policies" / f"{rid}.dw").write_text(policy, encoding="utf-8", newline="\n")
         b = HERE / "bundles" / rid
         b.mkdir(parents=True, exist_ok=True)

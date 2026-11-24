@@ -2,7 +2,7 @@
 // Rule: A baggage update needs a completed lookup of the reservation, and its new total may not be below the most recent known total (from a lookup or a completed update). Equal is allowed.
 // Source: tau2-bench airline policy, "The user can add but not remove checked bags"
 // Readings: {"counts": "outcome", "sharing": "per session", "key": "reservation_id", "window": "24h (conversation approximation)", "boundary": "equal to the most recent total is allowed; below is refused"}
-// Event schema: session-pinned. DRAFT reference policy.
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
 permit (principal, action in [Air::Action::"get_reservation_details"], resource);
 
 // A completed lookup of the reservation is required.

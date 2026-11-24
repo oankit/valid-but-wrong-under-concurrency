@@ -2,7 +2,7 @@
 // Rule: Each confirmation has a unique id and authorizes exactly one update: the action, order and details it names. It cannot be reused for another action or a second call.
 // Source: Strengthening of T03 (Replit Habitat: one approval covers one instance of one action), "synthetic"
 // Readings: {"counts": "allowed", "sharing": "per session", "key": "confirmation_id (bound to action + order_id + details)", "window": "24h (conversation approximation)", "boundary": "a second update citing one confirmation is refused"}
-// Event schema: session-pinned. DRAFT reference policy.
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
 permit (principal, action in [Retail::Action::"confirm"], resource);
 
 permit (principal, action == Retail::Action::"cancel_pending_order", resource)

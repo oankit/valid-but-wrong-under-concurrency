@@ -1,7 +1,7 @@
 // R23 (distinct-cap): Two-person rule for large payouts
 // Rule: A payout of $10,000 or more requires approvals for that payout from at least two different approvers within the last hour.
 // Readings: {"counts": "outcome", "sharing": "per session", "key": "payout_id; distinct by approver principal (callerPrincipal)", "window": "1h", "boundary": "a payout of exactly 10,000 needs two approvers; one approver twice is not enough"}
-// Event schema: session-pinned. DRAFT reference policy.
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
 permit (principal, action == Bank::Action::"approve_payout", resource);
 
 // Distinct approver principals for this payout (session-pinned schema, so other

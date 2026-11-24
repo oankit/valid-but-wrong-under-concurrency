@@ -26,6 +26,28 @@ Upstream pins: Dogwood v1.2.0 (`8ffd2106`); tau2-bench `c06b07dd`; tau-bench `59
 
 **Known open item:** a second reviewer has not yet labeled the readings (planned with the Phase 2 κ study). Disagreements found there are recorded as amendments, not silent edits.
 
+## Step 2: reference policies and schemas (2026-11-24)
+
+**Frozen:** the 58 reference policies (30 core, 3 core source variants, 25 tau), the 7 action schemas, the 4 event schemas, the 58 sanity bundles, and the two generator scripts that produce them. Git tag: `phase1-freeze-step2`.
+
+| File | SHA-256 |
+|---|---|
+| `phase1/FREEZE-step2.sha256` (manifest of all 303 frozen files) | `af16db192681f5e4eb885fbce73602dfd094dd93e50359513970c9d9a6262cf3` |
+
+Check a working tree against it with `sha256sum -c phase1/FREEZE-step2.sha256` (Git Bash).
+
+**Pre-freeze checks (all passed; script `phase1/check_freeze.py`, output `phase1/freeze-checks.txt`):**
+
+| Check | Result |
+|---|---|
+| Rebuild: `build.py` and `build_tau.py` regenerate every policy and bundle byte for byte | no diff |
+| Consistency: one policy and one bundle per frozen requirement; policy headers state the frozen readings; bundle event schema matches the sharing reading; no stray files | OK, 58 / 58 |
+| Test strength: every oracle expects both an ALLOW and a DENY; a permit-all and a deny-all policy each give a full verdict list and **disagree** with all 58 oracles | OK, 116 dummy runs |
+| Official CLI (`dogwood-cli:v1.2.0`), after switching headers to FROZEN (only comment lines changed) | 58 / 58 agree (`sanity-all-cli.txt`) |
+| Second engine, `dogwood-py` 0.0.12 | 56 / 58 agree (`sanity-dogwood-py.txt`). Expected exceptions, both binding limitations: R14 (built without `experimental-arithmetic`), T17 (parses `decimal("…")` trace values as strings, so every request fails closed; the official CLI is correct) |
+
+**Meaning of the freeze.** A frozen policy is the reference implementation of its frozen reading. Phase 3 mutates these files, and they and their equivalent mutants are the negative controls. Agreement on the sequential sanity traces shows that each policy matches its reading on those traces. It does not show correctness under overlap: that is what Phases 4–6 test.
+
 ## Amendment rule
 
 After a freeze, a frozen file changes only through an amendment, logged below **before** any result that depends on it is computed. Each amendment records:

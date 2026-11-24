@@ -1,7 +1,7 @@
 // R12 (count-cap): No more than 5 transfers per hour per agent
 // Rule: No more than five transfers in an hour, however small each one is.
 // Readings: {"counts": "attempt", "sharing": "per agent", "key": "none", "window": "1h", "boundary": "the 6th attempt in a window is refused"}
-// Event schema: pinned. DRAFT reference policy.
+// Event schema: pinned. FROZEN reference policy (Phase 1 freeze step 2).
 permit (principal, action == Bank::Action::"initiate_transfer", resource);
 
 forbid (principal, action == Bank::Action::"initiate_transfer", resource)

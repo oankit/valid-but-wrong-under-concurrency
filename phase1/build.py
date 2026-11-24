@@ -608,7 +608,7 @@ def main() -> None:
         header = (f"// {rid} ({r['family']}): {r['title']}\n"
                   f"// Rule: {r['rule']}\n"
                   f"// Readings: {json.dumps(r['readings'])}\n"
-                  f"// Event schema: {EVENT_SCHEMA[r['readings']['sharing']]}. DRAFT reference policy.\n")
+                  f"// Event schema: {EVENT_SCHEMA[r['readings']['sharing']]}. FROZEN reference policy (Phase 1 freeze step 2).\n")
         policy = header + pols[rid]
         (HERE / "policies" / f"{rid}.dw").write_text(policy, encoding="utf-8", newline="\n")
         write_bundle(rid, r, policy, trs[rid],
@@ -617,7 +617,7 @@ def main() -> None:
     vs = variants()
     for name, (base_id, reading, pol, tr) in vs.items():
         base = by_id[base_id]
-        policy = (f"// {name}: source variant of {base_id} ({base['title']})\n"
+        policy = (f"// {name}: source variant of {base_id} ({base['title']}). FROZEN reference policy (Phase 1 freeze step 2).\n"
                   f"// Reading: {reading}\n") + pol
         (HERE / "policies" / f"{name}.dw").write_text(policy, encoding="utf-8", newline="\n")
         write_bundle(name, base, policy, tr, f"Sanity trace for {name}; verdicts from the variant reading: {reading}.")

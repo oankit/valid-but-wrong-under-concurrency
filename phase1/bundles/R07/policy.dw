@@ -1,7 +1,7 @@
 // R07 (single-use): One large trade per advisor approval
 // Rule: Any trade exceeding $25,000 requires the advisor's explicit approval. Each approval is consumed by a single trade. A second large trade requires a fresh approval.
 // Readings: {"counts": "allowed", "sharing": "per session", "key": "none", "window": "24h", "boundary": "exactly $25,000 is exempt; any greater amount needs approval. Only large trades consume an approval"}
-// Event schema: session-pinned. DRAFT reference policy.
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
 permit (principal, action == Trading::Action::"approve_trade", resource);
 
 // Trades above 25,000 need an unused approval; only large trades use one. H-ERR.

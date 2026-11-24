@@ -2,7 +2,7 @@
 // Rule: The customer's payment is made only for a payment request the agent sent for that customer and bill.
 // Source: tau2-bench telecom policy, "If the user accepts the payment request, use the make_payment tool"
 // Readings: {"counts": "outcome", "sharing": "per session (the agent's request must be visible to the customer principal)", "key": "payment_request_id + customer_id + bill_id (derived by the adapter from the environment)", "window": "24h (conversation approximation)", "boundary": "n/a"}
-// Event schema: session-pinned. DRAFT reference policy.
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
 permit (principal, action in [Tel::Action::"send_payment_request"], resource);
 
 // The payment must match a completed request: same request id, customer and bill

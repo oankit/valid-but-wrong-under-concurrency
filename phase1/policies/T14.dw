@@ -2,7 +2,7 @@
 // Rule: A user can only have one bill in the AWAITING PAYMENT status at a time. A bill enters that status when a payment request for it succeeds and leaves it when that bill is paid.
 // Source: tau2-bench telecom policy, "Overdue Bill Payment, Important"
 // Readings: {"counts": "outcome", "sharing": "per session", "key": "customer_id + bill_id", "window": "24h (conversation approximation)", "boundary": "a new request while one bill is waiting is refused"}
-// Event schema: session-pinned. DRAFT reference policy.
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
 permit (principal, action in [Tel::Action::"send_payment_request", Tel::Action::"make_payment"], resource);
 
 // A bill b is waiting if a payment request for it SUCCEEDED and b has not been paid

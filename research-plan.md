@@ -174,7 +174,7 @@ Goal: 25 to 30 English safety rules with one agreed meaning each.
   - sliding window? (Calendar windows are inexpressible; see Section 2.)
   - inclusive or exclusive boundary?
 - [x] Freeze step 1 (2026-11-23, tag `phase1-freeze-step1`): English rules, readings, alternatives, source variants and provenance for the core and tau sets. Record and hashes in `phase1/FREEZE.md`.
-- [ ] Freeze step 2: the reference policies and schemas.
+- [x] Freeze step 2 (2026-11-24, tag `phase1-freeze-step2`): 58 reference policies, schemas, event schemas, sanity bundles and generators; manifest `phase1/FREEZE-step2.sha256`. Pre-freeze checks: rebuild, consistency, permit-all/deny-all test strength, 58/58 on the official CLI, 56/58 on `dogwood-py` (two known binding limits).
 - (Original plan item:) Freeze in two steps, each with a commit hash: (1) English rules, readings, alternatives and source variants; (2) the reference policies. Keep source discrepancies (R07, R13, R17, R21) as their own cases instead of editing requirement and policy until they agree.
 - [ ] Record rules Dogwood cannot express cleanly. These are findings, not failures. Known so far:
   - calendar or absolute windows

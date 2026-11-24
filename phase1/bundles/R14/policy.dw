@@ -1,7 +1,7 @@
 // R14 (count-cap): At most 3 recent pull requests awaiting review per agent
 // Rule: Among pull requests the agent opened in the last 24 hours, at most three may be awaiting review at once. A PR stops waiting when a review of that same PR completes.
 // Readings: {"counts": "allowed", "sharing": "per agent", "key": "pr (a review frees a slot only if it reviews a PR opened in the window)", "window": "24h", "boundary": "opening a 4th while 3 are awaiting review is refused"}
-// Event schema: pinned. DRAFT reference policy.
+// Event schema: pinned. FROZEN reference policy (Phase 1 freeze step 2).
 permit (principal, action == Dev::Action::"review_pr", resource);
 
 // Awaiting review = allowed opens in 24h (current included) minus PRs opened in
