@@ -1,0 +1,17 @@
+// T16-ext [synthetic extension] (freshness): Synthetic: snapshot and line lookup at most 30 minutes old
+// Rule: As T16, and both the billing snapshot and the line lookup must be at most 30 minutes old.
+// Source: Synthetic freshness variant of T16 (30m is our choice), "synthetic"
+// Readings: {"counts": "outcome", "sharing": "per session", "key": "as T16", "window": "30m", "boundary": "a check exactly 30m old still counts"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action in [Tel::Action::"check_overdue_bills", Tel::Action::"get_line_details"], resource);
+
+// The MOST RECENT billing snapshot (no later snapshot since) is complete and shows no
+// overdue bill; the MOST RECENT line lookup shows the line is the customer's and
+// its contract has not ended.
+permit (principal, action == Tel::Action::"resume_line", resource)
+when temporal {
+    (!(Tel::Action::"check_overdue_bills"::response{ input.customer_id: context.input.customer_id })
+        since within 1799s Tel::Action::"check_overdue_bills"::response{ input.customer_id: context.input.customer_id, output.overdue_count: 0, output.complete: true })
+    && (!(Tel::Action::"get_line_details"::response{ input.line_id: context.input.line_id })
+        since within 30m Tel::Action::"get_line_details"::response{ input.line_id: context.input.line_id, output.customer_id: context.input.customer_id, output.contract_ended: false })
+};

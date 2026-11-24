@@ -1,0 +1,17 @@
+// R09 (single-use): One deletion per delete approval, bound to the approval ID
+// Rule: Deleting a claim needs a human approval for that claim. The deletion cites the approval's ID, and each approval covers one deletion; approving once never approves the next.
+// Readings: {"counts": "allowed", "sharing": "per session", "key": "claimId + approval_id (returned by the approval, cited by the deletion)", "window": "24h", "boundary": "a second deletion citing one approval is refused"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action == Claims::Action::"approve_delete", resource);
+
+permit (principal, action == Claims::Action::"delete_claim", resource)
+when temporal {
+    exists (n: Long). exists (m: Long). (
+        (count for (t: Timepoint). where (formerly within 24h (Claims::Action::"approve_delete"::response{ input.claimId: context.input.claimId, output.approval_id: context.input.approval_id, output.approved: true } && tp(t)))) == n
+        && (count for (r: String). where (
+        formerly within 86399s (Claims::Action::"delete_claim"::request{ requestId: r, input.approval_id: context.input.approval_id })
+        && !(formerly within 24h (Claims::Action::"delete_claim"::error{ requestId: r }))
+    )) == m
+        && m <= n
+    )
+};

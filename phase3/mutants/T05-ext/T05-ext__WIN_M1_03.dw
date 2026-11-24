@@ -1,0 +1,16 @@
+// T05-ext [synthetic extension] (freshness): Preventive: an allowed items modification locks the order
+// Rule: Once an items modification of an order is allowed (in flight or completed), the agent can no longer cancel or modify the order's address or payment.
+// Source: Preventive variant of T05, "synthetic"
+// Readings: {"counts": "allowed", "sharing": "per session", "key": "order_id", "window": "24h (conversation approximation)", "boundary": "any cancel or address/payment change after an allowed items modification is refused"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action in [Retail::Action::"cancel_pending_order", Retail::Action::"modify_pending_order_address", Retail::Action::"modify_pending_order_payment", Retail::Action::"modify_pending_order_items", Retail::Action::"return_delivered_order_items", Retail::Action::"exchange_delivered_order_items"], resource);
+
+// After an ALLOWED items modification of this order (in flight or completed): no
+// cancel and no address/payment modification. H-ERR.
+forbid (principal, action in [Retail::Action::"cancel_pending_order", Retail::Action::"modify_pending_order_address", Retail::Action::"modify_pending_order_payment"], resource)
+when temporal {
+    exists (r: String). (
+        formerly within 24h (Retail::Action::"modify_pending_order_items"::request{ input.order_id: context.input.order_id, requestId: r })
+        && !(formerly within 86399s (Retail::Action::"modify_pending_order_items"::error{ requestId: r }))
+    )
+};

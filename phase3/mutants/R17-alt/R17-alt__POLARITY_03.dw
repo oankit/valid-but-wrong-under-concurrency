@@ -1,0 +1,6 @@
+// R17-alt: source variant of R17 (Disbursements until they total 3,000.00 in 5 minutes). FROZEN reference policy (Phase 1 freeze step 2).
+// Reading: conventional maximum: a total of exactly 3,000.00 is allowed; only above is refused
+permit (principal, action == Claims::Action::"disburse_payment", resource);
+
+forbid (principal, action == Claims::Action::"disburse_payment", resource)
+unless temporal { sum_within(a, 5m, Claims::Action::"disburse_payment"::request{ input.amountCents: a }) > 300000 };

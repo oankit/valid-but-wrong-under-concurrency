@@ -1,0 +1,8 @@
+// R29 (freshness): Cool-down between completed disbursements
+// Rule: Prevent a disbursement from starting within a minute of a disbursement completing.
+// Readings: {"counts": "outcome", "sharing": "per session", "key": "none", "window": "1m", "boundary": "a disbursement exactly 1m after a completion is refused"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action == Claims::Action::"disburse_payment", resource);
+
+forbid (principal, action == Claims::Action::"disburse_payment", resource)
+when temporal { formerly within 1m Claims::Action::"disburse_payment"::request{} };

@@ -1,0 +1,10 @@
+// R01 (prerequisite): Disburse only for an approved claim
+// Rule: Disburse a payment for a claim only if an approval for that same claim, with an approved outcome, completed within the last hour.
+// Readings: {"counts": "outcome", "sharing": "per session", "key": "claimId (approval's returned claimId = disbursement's claimId)", "window": "1h", "boundary": "an approval exactly 1h old still counts; older does not"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action == Claims::Action::"approve_claim", resource);
+
+permit (principal, action == Claims::Action::"disburse_payment", resource)
+when temporal {
+    formerly within 1h Claims::Action::"approve_claim"::response{ output.claimId: context.input.claimId }
+};

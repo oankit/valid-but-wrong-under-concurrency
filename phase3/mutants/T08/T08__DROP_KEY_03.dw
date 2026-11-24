@@ -1,0 +1,9 @@
+// T08 [source-faithful] (prerequisite): Obtain the user id from the user before booking
+// Rule: To book a flight, the agent must first obtain the user id from the user.
+// Source: tau2-bench airline policy, "Book flight: The agent must first obtain the user id from the user"
+// Readings: {"counts": "outcome", "sharing": "per session", "key": "user_id (the provided id = the booking's user)", "window": "24h (conversation approximation)", "boundary": "n/a"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action in [Air::Action::"provide_user_id"], resource);
+
+permit (principal, action == Air::Action::"book_reservation", resource)
+when temporal { formerly within 24h Air::Action::"provide_user_id"::response{  } };

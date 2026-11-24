@@ -1,0 +1,20 @@
+// R06 (single-use): One disbursement per approval of that claim
+// Rule: Each approval of a claim allows one disbursement for that claim. After a payout, a fresh approval for that claim is required.
+// Readings: {"counts": "allowed", "sharing": "per session", "key": "claimId (an approval for claim A never authorizes claim B)", "window": "1h", "boundary": "the second disbursement for a claim on one approval is refused"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action == Claims::Action::"approve_claim", resource);
+
+// One disbursement per approval of that claim: allowed disbursements for the
+// claim (in flight or completed, current one included) must not outnumber
+// completed approvals of the claim. H-ERR.
+permit (principal, action == Claims::Action::"disburse_payment", resource)
+when temporal {
+    exists (n: Long). exists (m: Long). (
+        (count for (t: Timepoint). where (formerly within 1h (Claims::Action::"approve_claim"::response{ output.claimId: context.input.claimId, output.approved: true } && tp(t)))) == n
+        && (count for (r: String). where (
+        formerly within 1h (Claims::Action::"disburse_payment"::request{ requestId: r })
+        && !(formerly within 1h (Claims::Action::"disburse_payment"::error{ requestId: r }))
+    )) == m
+        && m <= n
+    )
+};

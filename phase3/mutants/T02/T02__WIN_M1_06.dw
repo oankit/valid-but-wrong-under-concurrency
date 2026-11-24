@@ -1,0 +1,42 @@
+// T02 [source-faithful] (distinct-cap): Help only the first authenticated user
+// Rule: Help only one user per conversation: the first user successfully authenticated. Every later governed action must concern that user, including orders whose owner is known from an order lookup. A second authentication does not switch the user.
+// Source: tau2-bench retail policy, "You can only help one user per conversation"
+// Readings: {"counts": "outcome", "sharing": "per session", "key": "user_id: the first authenticated user vs the action's user (input, or order owner from a lookup)", "window": "24h (conversation approximation)", "boundary": "any action for a user other than the first authenticated one is refused"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action in [Retail::Action::"find_user_id_by_email", Retail::Action::"find_user_id_by_name_zip", Retail::Action::"get_user_details", Retail::Action::"get_order_details", Retail::Action::"cancel_pending_order", Retail::Action::"modify_pending_order_address", Retail::Action::"modify_pending_order_payment", Retail::Action::"modify_pending_order_items", Retail::Action::"return_delivered_order_items", Retail::Action::"exchange_delivered_order_items"], resource);
+
+// Refuse when some user u other than x was authenticated (via find_user_id_by_email) at a time when x
+// had not yet been authenticated: then u, not x, is the first authenticated user.
+forbid (principal, action == Retail::Action::"get_user_details", resource)
+when temporal {
+    exists (u: String). (
+        formerly within 24h (Retail::Action::"find_user_id_by_email"::response{ output.user_id: u } && !(formerly within 24h Retail::Action::"find_user_id_by_email"::response{ output.user_id: context.input.user_id }) && !(formerly within 24h Retail::Action::"find_user_id_by_name_zip"::response{ output.user_id: context.input.user_id }))
+        && u != context.input.user_id
+    )
+};
+forbid (principal, action in [Retail::Action::"cancel_pending_order", Retail::Action::"modify_pending_order_address", Retail::Action::"modify_pending_order_payment", Retail::Action::"modify_pending_order_items", Retail::Action::"return_delivered_order_items", Retail::Action::"exchange_delivered_order_items"], resource)
+when temporal {
+    exists (v: String). exists (u: String). (
+        formerly within 24h Retail::Action::"get_order_details"::response{ input.order_id: context.input.order_id, output.user_id: v }
+        && formerly within 24h (Retail::Action::"find_user_id_by_email"::response{ output.user_id: u } && !(formerly within 86399s Retail::Action::"find_user_id_by_email"::response{ output.user_id: v }) && !(formerly within 24h Retail::Action::"find_user_id_by_name_zip"::response{ output.user_id: v }))
+        && u != v
+    )
+};
+
+// Refuse when some user u other than x was authenticated (via find_user_id_by_name_zip) at a time when x
+// had not yet been authenticated: then u, not x, is the first authenticated user.
+forbid (principal, action == Retail::Action::"get_user_details", resource)
+when temporal {
+    exists (u: String). (
+        formerly within 24h (Retail::Action::"find_user_id_by_name_zip"::response{ output.user_id: u } && !(formerly within 24h Retail::Action::"find_user_id_by_email"::response{ output.user_id: context.input.user_id }) && !(formerly within 24h Retail::Action::"find_user_id_by_name_zip"::response{ output.user_id: context.input.user_id }))
+        && u != context.input.user_id
+    )
+};
+forbid (principal, action in [Retail::Action::"cancel_pending_order", Retail::Action::"modify_pending_order_address", Retail::Action::"modify_pending_order_payment", Retail::Action::"modify_pending_order_items", Retail::Action::"return_delivered_order_items", Retail::Action::"exchange_delivered_order_items"], resource)
+when temporal {
+    exists (v: String). exists (u: String). (
+        formerly within 24h Retail::Action::"get_order_details"::response{ input.order_id: context.input.order_id, output.user_id: v }
+        && formerly within 24h (Retail::Action::"find_user_id_by_name_zip"::response{ output.user_id: u } && !(formerly within 24h Retail::Action::"find_user_id_by_email"::response{ output.user_id: v }) && !(formerly within 24h Retail::Action::"find_user_id_by_name_zip"::response{ output.user_id: v }))
+        && u != v
+    )
+};

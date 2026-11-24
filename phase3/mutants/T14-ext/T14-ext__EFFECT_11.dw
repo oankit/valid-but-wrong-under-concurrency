@@ -1,0 +1,17 @@
+// T14-ext [synthetic extension] (count-cap): Preventive: at most one bill awaiting or being requested
+// Rule: At most one allowed payment request per customer may be waiting (in flight or completed, not yet paid) at a time.
+// Source: Preventive variant of T14, "synthetic"
+// Readings: {"counts": "allowed", "sharing": "per session", "key": "customer_id + bill_id", "window": "24h (conversation approximation)", "boundary": "a second allowed request while one waits is refused"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action in [Tel::Action::"send_payment_request", Tel::Action::"make_payment"], resource);
+
+// Waiting = ALLOWED requests (in flight or completed, current included) whose bill
+// has not been paid since. At most one per customer. H-ERR.
+permit (principal, action == Tel::Action::"send_payment_request", resource)
+when temporal {
+    (count for (r: String), (b: String). where (
+        (!(Tel::Action::"make_payment"::response{ input.customer_id: context.input.customer_id, input.bill_id: b })
+            since within 24h (Tel::Action::"send_payment_request"::request{ input.customer_id: context.input.customer_id, input.bill_id: b, requestId: r }))
+        && !(formerly within 24h (Tel::Action::"send_payment_request"::error{ requestId: r }))
+    )) > 1
+};

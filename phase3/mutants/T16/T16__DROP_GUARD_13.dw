@@ -1,0 +1,16 @@
+// T16 [restricted projection] (freshness): Resume a line only on a clean, current snapshot
+// Rule: Lift a suspension only if the most recent complete billing snapshot for the customer shows no overdue bill, and the most recent lookup of the line shows that it belongs to the customer and its contract has not ended.
+// Source: tau2-bench telecom policy, "Line Suspension"
+// Readings: {"counts": "outcome", "sharing": "per session", "key": "customer_id for bills; line_id + customer_id for the line", "window": "24h (conversation approximation)", "boundary": "n/a"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action in [Tel::Action::"check_overdue_bills", Tel::Action::"get_line_details"], resource);
+
+// The MOST RECENT billing snapshot (no later snapshot since) is complete and shows no
+// overdue bill; the MOST RECENT line lookup shows the line is the customer's and
+// its contract has not ended.
+permit (principal, action == Tel::Action::"resume_line", resource)
+when temporal {
+    (!(Tel::Action::"check_overdue_bills"::response{ input.customer_id: context.input.customer_id })
+        since within 24h Tel::Action::"check_overdue_bills"::response{ input.customer_id: context.input.customer_id, output.overdue_count: 0, output.complete: true })
+    && (formerly within 24h Tel::Action::"get_line_details"::response{ input.line_id: context.input.line_id, output.customer_id: context.input.customer_id, output.contract_ended: false })
+};

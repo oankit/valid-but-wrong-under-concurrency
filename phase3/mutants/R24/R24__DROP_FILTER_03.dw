@@ -1,0 +1,11 @@
+// R24 (freshness): Push only after a recent green test run
+// Rule: Permit a push only if a test run passed in the last 15 minutes and no run has failed since.
+// Readings: {"counts": "outcome", "sharing": "per session", "key": "none", "window": "15m", "boundary": "a green run exactly 15m old still counts"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action == Dev::Action::"run_tests", resource);
+
+permit (principal, action == Dev::Action::"git_push", resource)
+when temporal {
+    !Dev::Action::"run_tests"::response{  }
+    since within 15m Dev::Action::"run_tests"::response{ output.passed: true }
+};

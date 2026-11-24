@@ -1,0 +1,12 @@
+// R27 (freshness): Approval of a claim withdrawn if that claim is re-checked
+// Rule: Allow disbursement for a claim while an approval of that claim stands, and withdraw permission if that same claim is reopened for status review afterward. A review of another claim does not affect it.
+// Readings: {"counts": "outcome", "sharing": "per session", "key": "claimId (approval and status review both correlated)", "window": "5m", "boundary": "an approval exactly 5m old still counts"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action == Claims::Action::"approve_claim", resource);
+permit (principal, action == Claims::Action::"get_claim_status", resource);
+
+// An approval of this claim stands until a status review of this same claim.
+permit (principal, action == Claims::Action::"disburse_payment", resource)
+when temporal {
+    formerly within 5m Claims::Action::"approve_claim"::response{ output.claimId: context.input.claimId, output.approved: true }
+};

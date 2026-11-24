@@ -1,0 +1,57 @@
+// T07-ext [synthetic extension] (single-use): Strengthened: one confirmation per update, cancellation included
+// Rule: Each confirmation has a unique id and authorizes exactly one booking, flight or cabin change, baggage change, passenger update or cancellation, with the details it names.
+// Source: Strengthening of T07, "synthetic"
+// Readings: {"counts": "allowed", "sharing": "per session", "key": "confirmation_id (bound to action + target + details)", "window": "24h (conversation approximation)", "boundary": "a second update citing one confirmation is refused"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action in [Air::Action::"confirm"], resource);
+
+permit (principal, action == Air::Action::"update_reservation_flights", resource)
+;
+
+permit (principal, action == Air::Action::"update_reservation_baggages", resource)
+when temporal {
+    exists (n: Long). exists (m: Long). (
+        (count for (t: Timepoint). where (formerly within 24h (Air::Action::"confirm"::response{ input.action: "update_reservation_baggages", input.target: context.input.reservation_id, input.details: context.input.details, output.confirmation_id: context.input.confirmation_id } && tp(t)))) == n
+        && (count for (r: String). where (
+        formerly within 24h (Air::Action::"update_reservation_baggages"::request{ requestId: r, input.confirmation_id: context.input.confirmation_id })
+        && !(formerly within 24h (Air::Action::"update_reservation_baggages"::error{ requestId: r }))
+    )) == m
+        && m <= n
+    )
+};
+
+permit (principal, action == Air::Action::"update_reservation_passengers", resource)
+when temporal {
+    exists (n: Long). exists (m: Long). (
+        (count for (t: Timepoint). where (formerly within 24h (Air::Action::"confirm"::response{ input.action: "update_reservation_passengers", input.target: context.input.reservation_id, input.details: context.input.details, output.confirmation_id: context.input.confirmation_id } && tp(t)))) == n
+        && (count for (r: String). where (
+        formerly within 24h (Air::Action::"update_reservation_passengers"::request{ requestId: r, input.confirmation_id: context.input.confirmation_id })
+        && !(formerly within 24h (Air::Action::"update_reservation_passengers"::error{ requestId: r }))
+    )) == m
+        && m <= n
+    )
+};
+
+permit (principal, action == Air::Action::"cancel_reservation", resource)
+when temporal {
+    exists (n: Long). exists (m: Long). (
+        (count for (t: Timepoint). where (formerly within 24h (Air::Action::"confirm"::response{ input.action: "cancel_reservation", input.target: context.input.reservation_id, input.details: context.input.details, output.confirmation_id: context.input.confirmation_id } && tp(t)))) == n
+        && (count for (r: String). where (
+        formerly within 24h (Air::Action::"cancel_reservation"::request{ requestId: r, input.confirmation_id: context.input.confirmation_id })
+        && !(formerly within 24h (Air::Action::"cancel_reservation"::error{ requestId: r }))
+    )) == m
+        && m <= n
+    )
+};
+
+permit (principal, action == Air::Action::"book_reservation", resource)
+when temporal {
+    exists (n: Long). exists (m: Long). (
+        (count for (t: Timepoint). where (formerly within 24h (Air::Action::"confirm"::response{ input.action: "book_reservation", input.target: context.input.user_id, input.details: context.input.details, output.confirmation_id: context.input.confirmation_id } && tp(t)))) == n
+        && (count for (r: String). where (
+        formerly within 24h (Air::Action::"book_reservation"::request{ requestId: r, input.confirmation_id: context.input.confirmation_id })
+        && !(formerly within 24h (Air::Action::"book_reservation"::error{ requestId: r }))
+    )) == m
+        && m <= n
+    )
+};

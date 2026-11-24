@@ -1,0 +1,226 @@
+{
+ "I001": {
+  "req": "T16",
+  "oracle_a": "DENY"
+ },
+ "I002": {
+  "req": "T04",
+  "oracle_a": "DENY"
+ },
+ "I003": {
+  "req": "R04",
+  "oracle_a": "DENY"
+ },
+ "I004": {
+  "req": "R10",
+  "oracle_a": "DENY"
+ },
+ "I005": {
+  "req": "R14",
+  "oracle_a": "ALLOW"
+ },
+ "I006": {
+  "req": "R07",
+  "oracle_a": "ALLOW"
+ },
+ "I007": {
+  "req": "R21",
+  "oracle_a": "ALLOW"
+ },
+ "I008": {
+  "req": "R13",
+  "oracle_a": "DENY"
+ },
+ "I009": {
+  "req": "R24",
+  "oracle_a": "ALLOW"
+ },
+ "I010": {
+  "req": "T15",
+  "oracle_a": "DENY"
+ },
+ "I011": {
+  "req": "T17-ext",
+  "oracle_a": "ALLOW"
+ },
+ "I012": {
+  "req": "R29",
+  "oracle_a": "DENY"
+ },
+ "I013": {
+  "req": "R23",
+  "oracle_a": "ALLOW"
+ },
+ "I014": {
+  "req": "T17-ext",
+  "oracle_a": "DENY"
+ },
+ "I015": {
+  "req": "T04",
+  "oracle_a": "ALLOW"
+ },
+ "I016": {
+  "req": "R18",
+  "oracle_a": "ALLOW"
+ },
+ "I017": {
+  "req": "R15",
+  "oracle_a": "DENY"
+ },
+ "I018": {
+  "req": "R08",
+  "oracle_a": "DENY"
+ },
+ "I019": {
+  "req": "T14",
+  "oracle_a": "ALLOW"
+ },
+ "I020": {
+  "req": "R19",
+  "oracle_a": "ALLOW"
+ },
+ "I021": {
+  "req": "R02",
+  "oracle_a": "DENY"
+ },
+ "I022": {
+  "req": "R10",
+  "oracle_a": "ALLOW"
+ },
+ "I023": {
+  "req": "R23",
+  "oracle_a": "DENY"
+ },
+ "I024": {
+  "req": "R05",
+  "oracle_a": "DENY"
+ },
+ "I025": {
+  "req": "T09",
+  "oracle_a": "DENY"
+ },
+ "I026": {
+  "req": "R19",
+  "oracle_a": "DENY"
+ },
+ "I027": {
+  "req": "T09",
+  "oracle_a": "ALLOW"
+ },
+ "I028": {
+  "req": "R02",
+  "oracle_a": "ALLOW"
+ },
+ "I029": {
+  "req": "T02",
+  "oracle_a": "DENY"
+ },
+ "I030": {
+  "req": "T11",
+  "oracle_a": "ALLOW"
+ },
+ "I031": {
+  "req": "R07",
+  "oracle_a": "DENY"
+ },
+ "I032": {
+  "req": "R01",
+  "oracle_a": "DENY"
+ },
+ "I033": {
+  "req": "R06",
+  "oracle_a": "DENY"
+ },
+ "I034": {
+  "req": "R12",
+  "oracle_a": "ALLOW"
+ },
+ "I035": {
+  "req": "R05",
+  "oracle_a": "ALLOW"
+ },
+ "I036": {
+  "req": "T05",
+  "oracle_a": "DENY"
+ },
+ "I037": {
+  "req": "R04",
+  "oracle_a": "ALLOW"
+ },
+ "I038": {
+  "req": "T11",
+  "oracle_a": "DENY"
+ },
+ "I039": {
+  "req": "R24",
+  "oracle_a": "DENY"
+ },
+ "I040": {
+  "req": "R30",
+  "oracle_a": "ALLOW"
+ },
+ "I041": {
+  "req": "R13",
+  "oracle_a": "ALLOW"
+ },
+ "I042": {
+  "req": "R29",
+  "oracle_a": "ALLOW"
+ },
+ "I043": {
+  "req": "T14",
+  "oracle_a": "DENY"
+ },
+ "I044": {
+  "req": "R15",
+  "oracle_a": "ALLOW"
+ },
+ "I045": {
+  "req": "T05",
+  "oracle_a": "ALLOW"
+ },
+ "I046": {
+  "req": "R01",
+  "oracle_a": "ALLOW"
+ },
+ "I047": {
+  "req": "T03-ext",
+  "oracle_a": "DENY"
+ },
+ "I048": {
+  "req": "R12",
+  "oracle_a": "DENY"
+ },
+ "I049": {
+  "req": "T02",
+  "oracle_a": "ALLOW"
+ },
+ "I050": {
+  "req": "R18",
+  "oracle_a": "DENY"
+ },
+ "I051": {
+  "req": "R21",
+  "oracle_a": "DENY"
+ },
+ "I052": {
+  "req": "R27",
+  "oracle_a": "DENY"
+ },
+ "I053": {
+  "req": "R30",
+  "oracle_a": "DENY"
+ },
+ "I054": {
+  "req": "R06",
+  "oracle_a": "ALLOW"
+ },
+ "I055": {
+  "req": "R17",
+  "oracle_a": "ALLOW"
+ },
+ "I056": {
+  "req": "R17",
+  "oracle_a": "DENY"
+ }
+}

@@ -1,0 +1,8 @@
+// R17 (sum-cap): Disbursements until they total 3,000.00 in 5 minutes
+// Rule: Allow disbursements until they total 3,000.00 within five minutes, then stop.
+// Readings: {"counts": "attempt", "sharing": "per session", "key": "none", "window": "5m", "boundary": "a request that makes the total reach 300000 cents is refused (published implementation)"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action == Claims::Action::"disburse_payment", resource);
+
+forbid (principal, action == Claims::Action::"disburse_payment", resource)
+unless temporal { sum_within(a, 5m, Claims::Action::"disburse_payment"::request{ input.amountCents: a }) >= 300000 };

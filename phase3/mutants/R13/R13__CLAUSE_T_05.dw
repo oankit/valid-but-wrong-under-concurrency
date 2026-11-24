@@ -1,0 +1,7 @@
+// R13 (count-cap): Fewer than 3 claim filings per day
+// Rule: A caller may file a claim provided that the session has fewer than three filings in the past 24 hours, counting this one.
+// Readings: {"counts": "attempt", "sharing": "per session", "key": "none", "window": "24h", "boundary": "the 3rd filing in a window is refused (literal \"fewer than three\")"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+
+permit (principal, action == Claims::Action::"file_claim", resource)
+;

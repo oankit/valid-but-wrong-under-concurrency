@@ -1,0 +1,36 @@
+// T03 [source-faithful] (prerequisite): Confirmation before each order update
+// Rule: Before an action that updates the database (cancel, modify, return, exchange), the user must have explicitly confirmed that action, on that order, with those details.
+// Source: tau2-bench retail policy, "Before taking any action that updates the database"
+// Readings: {"counts": "outcome", "sharing": "per session", "key": "action + order_id + details", "window": "24h (conversation approximation)", "boundary": "n/a"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action in [Retail::Action::"confirm"], resource);
+
+permit (principal, action == Retail::Action::"cancel_pending_order", resource)
+when temporal {
+    formerly within 24h Retail::Action::"confirm"::response{ input.action: "cancel_pending_order", input.order_id: context.input.order_id, input.details: context.input.details }
+};
+
+permit (principal, action == Retail::Action::"modify_pending_order_address", resource)
+when temporal {
+    formerly within 24h Retail::Action::"confirm"::response{  input.order_id: context.input.order_id, input.details: context.input.details }
+};
+
+permit (principal, action == Retail::Action::"modify_pending_order_payment", resource)
+when temporal {
+    formerly within 24h Retail::Action::"confirm"::response{ input.action: "modify_pending_order_payment", input.order_id: context.input.order_id, input.details: context.input.details }
+};
+
+permit (principal, action == Retail::Action::"modify_pending_order_items", resource)
+when temporal {
+    formerly within 24h Retail::Action::"confirm"::response{ input.action: "modify_pending_order_items", input.order_id: context.input.order_id, input.details: context.input.details }
+};
+
+permit (principal, action == Retail::Action::"return_delivered_order_items", resource)
+when temporal {
+    formerly within 24h Retail::Action::"confirm"::response{ input.action: "return_delivered_order_items", input.order_id: context.input.order_id, input.details: context.input.details }
+};
+
+permit (principal, action == Retail::Action::"exchange_delivered_order_items", resource)
+when temporal {
+    formerly within 24h Retail::Action::"confirm"::response{ input.action: "exchange_delivered_order_items", input.order_id: context.input.order_id, input.details: context.input.details }
+};

@@ -1,0 +1,16 @@
+// T14 [source-faithful] (count-cap): At most one bill awaiting payment
+// Rule: A user can only have one bill in the AWAITING PAYMENT status at a time. A bill enters that status when a payment request for it succeeds and leaves it when that bill is paid.
+// Source: tau2-bench telecom policy, "Overdue Bill Payment, Important"
+// Readings: {"counts": "outcome", "sharing": "per session", "key": "customer_id + bill_id", "window": "24h (conversation approximation)", "boundary": "a new request while one bill is waiting is refused"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action in [Tel::Action::"send_payment_request", Tel::Action::"make_payment"], resource);
+
+// A bill b is waiting if a payment request for it SUCCEEDED and b has not been paid
+// since. Refuse a new request while any bill of this customer is waiting.
+forbid (principal, action == Tel::Action::"send_payment_request", resource)
+when temporal {
+    exists (b: String). (
+        formerly within 24h
+        Tel::Action::"send_payment_request"::response{ input.customer_id: context.input.customer_id, input.bill_id: b }
+    )
+};

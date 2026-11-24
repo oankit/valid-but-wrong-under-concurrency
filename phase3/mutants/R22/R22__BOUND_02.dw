@@ -1,0 +1,17 @@
+// R22 (distinct-cap): At most 3 distinct recipients per hour across agents
+// Rule: Across all agents in a session, transfers may go to at most three distinct recipients in an hour. A denied transfer does not add its recipient.
+// Readings: {"counts": "allowed", "sharing": "per session", "key": "none", "window": "1h", "boundary": "a transfer to a 4th distinct recipient in the session is refused"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action == Bank::Action::"initiate_transfer", resource);
+
+// Distinct recipients of ALLOWED transfers (in flight or completed, current
+// included); a denied transfer does not add its recipient. H-ERR.
+forbid (principal, action == Bank::Action::"initiate_transfer", resource)
+when temporal {
+    (count for (u: String). where (
+        exists (r: String). (
+            formerly within 1h (Bank::Action::"initiate_transfer"::request{ input.dest_account: u, requestId: r })
+            && !(formerly within 1h (Bank::Action::"initiate_transfer"::error{ requestId: r }))
+        )
+    )) >= 3
+};

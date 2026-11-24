@@ -1,0 +1,29 @@
+// T11 [restricted projection] (other-monotonic): Checked bags can be added but not removed
+// Rule: A baggage update needs a completed lookup of the reservation, and its new total may not be below the most recent known total (from a lookup or a completed update). Equal is allowed.
+// Source: tau2-bench airline policy, "The user can add but not remove checked bags"
+// Readings: {"counts": "outcome", "sharing": "per session", "key": "reservation_id", "window": "24h (conversation approximation)", "boundary": "equal to the most recent total is allowed; below is refused"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action in [Air::Action::"get_reservation_details"], resource);
+
+// A completed lookup of the reservation is required.
+permit (principal, action == Air::Action::"update_reservation_baggages", resource)
+when temporal { formerly within 24h Air::Action::"get_reservation_details"::response{ input.reservation_id: context.input.reservation_id } };
+
+// The most recent known total b: an anchor (lookup or completed update) with no later
+// lookup or completed update since. Refuse a new total below b; equal is allowed.
+forbid (principal, action == Air::Action::"update_reservation_baggages", resource)
+when temporal {
+    exists (b: Long). (
+        ((!(Air::Action::"get_reservation_details"::response{ input.reservation_id: context.input.reservation_id }) && !(Air::Action::"update_reservation_baggages"::response{ input.reservation_id: context.input.reservation_id })) since within 24h
+            (Air::Action::"get_reservation_details"::response{ input.reservation_id: context.input.reservation_id, output.total_baggages: b }))
+        && context.input.total_baggages < b
+    )
+};
+forbid (principal, action == Air::Action::"update_reservation_baggages", resource)
+when temporal {
+    exists (b: Long). (
+        ((!(Air::Action::"get_reservation_details"::response{ input.reservation_id: context.input.reservation_id }) && !(Air::Action::"update_reservation_baggages"::response{ input.reservation_id: context.input.reservation_id })) since within 24h
+            (Air::Action::"update_reservation_baggages"::response{ input.reservation_id: context.input.reservation_id, input.total_baggages: b }))
+        && context.input.total_baggages < b
+    )
+};

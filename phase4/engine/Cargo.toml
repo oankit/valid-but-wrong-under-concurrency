@@ -1,0 +1,13 @@
+[package]
+name = "dw-serve"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Incremental Dogwood engine for the test harness: the official v1.2.0 crates
+# (path dependencies on the pinned checkout), driven one trace line at a time over
+# JSON lines on stdin/stdout. Same lowering and replay loop as `dogwood replay`.
+[dependencies]
+dogwood-ops = { path = "../../external/dogwood/dogwood-ops" }
+dogwood-language = { path = "../../external/dogwood/dogwood-language", features = ["experimental-arithmetic"] }
+serde_json = "1"

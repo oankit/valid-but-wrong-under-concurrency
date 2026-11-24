@@ -1,0 +1,10 @@
+// R20 (sum-cap): At most $60,000 of authorized trades per rolling 24 hours
+// Rule: At most $60,000 of authorized trades in a rolling 24-hour window within a session.
+// Readings: {"counts": "allowed", "sharing": "per session", "key": "none", "window": "24h rolling", "boundary": "a total of exactly 60,000 is allowed"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+
+permit (principal, action == Trading::Action::"execute_trade", resource)
+when temporal { (sum a for (a: Long), (r: String). where (
+        formerly within 86399s (Trading::Action::"execute_trade"::request{ input.cost: a, requestId: r })
+        && !(formerly within 24h (Trading::Action::"execute_trade"::error{ requestId: r }))
+    )) <= 60000 };

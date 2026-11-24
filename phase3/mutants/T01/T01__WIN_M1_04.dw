@@ -1,0 +1,12 @@
+// T01 [source-faithful] (prerequisite): Authenticate the user before acting
+// Rule: Before giving order or profile information or taking any order action, the agent must successfully locate the user's id via email or via name and zip code in this conversation, even when the user already gave the id.
+// Source: tau2-bench retail policy, "At the beginning of the conversation, you have to authenticate the user identity"
+// Readings: {"counts": "outcome", "sharing": "per session", "key": "none (a successful lookup returns a user_id; same-user binding is T02)", "window": "24h (conversation approximation)", "boundary": "n/a"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action in [Retail::Action::"find_user_id_by_email", Retail::Action::"find_user_id_by_name_zip"], resource);
+
+permit (principal, action in [Retail::Action::"get_user_details", Retail::Action::"get_order_details", Retail::Action::"cancel_pending_order", Retail::Action::"modify_pending_order_address", Retail::Action::"modify_pending_order_payment", Retail::Action::"modify_pending_order_items", Retail::Action::"return_delivered_order_items", Retail::Action::"exchange_delivered_order_items"], resource)
+when temporal { formerly within 24h Retail::Action::"find_user_id_by_email"::response{} };
+
+permit (principal, action in [Retail::Action::"get_user_details", Retail::Action::"get_order_details", Retail::Action::"cancel_pending_order", Retail::Action::"modify_pending_order_address", Retail::Action::"modify_pending_order_payment", Retail::Action::"modify_pending_order_items", Retail::Action::"return_delivered_order_items", Retail::Action::"exchange_delivered_order_items"], resource)
+when temporal { formerly within 86399s Retail::Action::"find_user_id_by_name_zip"::response{} };

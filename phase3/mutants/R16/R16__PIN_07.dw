@@ -1,0 +1,8 @@
+// R16 (sum-cap): Attempted-transfer budget of $50,000 per 12 hours
+// Rule: Block a transfer if the total amount of attempted transfers in the past 12 hours, this one included, would exceed $50,000. This is an attempted-transfer budget, not a settled total.
+// Readings: {"counts": "attempt", "sharing": "per session", "key": "none", "window": "12h", "boundary": "a total of exactly 50,000 is allowed; above is refused"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action == Bank::Action::"initiate_transfer", resource);
+
+forbid (principal, action == Bank::Action::"initiate_transfer", resource)
+when temporal { sum_within(a, 12h, Bank::Action::"initiate_transfer"::request{ input.amount: a }) > 50000 };

@@ -1,0 +1,8 @@
+// R26 (freshness): Trade only on a fresh price for that security
+// Rule: A market price lookup for the traded security must have completed within the last 30 seconds before a trade is authorized.
+// Readings: {"counts": "outcome", "sharing": "per session", "key": "symbol", "window": "30s", "boundary": "a price exactly 30s old still counts"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action == Trading::Action::"get_market_price", resource);
+
+forbid (principal, action == Trading::Action::"execute_trade", resource)
+when temporal { formerly within 30s Trading::Action::"get_market_price"::response{ input.symbol: context.input.symbol } };

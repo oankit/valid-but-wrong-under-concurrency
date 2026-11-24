@@ -1,0 +1,9 @@
+// R30 (freshness): No disbursement after a denied or failed approval
+// Rule: Stop a session from disbursing for 3 minutes after any approval attempt in it was denied or failed.
+// Readings: {"counts": "denied", "sharing": "per session", "key": "none", "window": "3m", "boundary": "a denial or failure exactly 3m old still blocks"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action == Claims::Action::"disburse_payment", resource);
+
+// approve_claim has no permit here, so every approval attempt is denied (error event).
+forbid (principal, action == Claims::Action::"disburse_payment", resource)
+when temporal { formerly within 179s Claims::Action::"approve_claim"::error{} };

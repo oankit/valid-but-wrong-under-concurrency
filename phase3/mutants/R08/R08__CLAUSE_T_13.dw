@@ -1,0 +1,8 @@
+// R08 (single-use): One deploy per deploy approval, bound to its idempotency key
+// Rule: Each deploy approval names one change and one idempotency key, and authorizes exactly one deploy action with that change and key.
+// Readings: {"counts": "allowed", "sharing": "per session", "key": "change_id + idem_key (the approve_deploy action fixes the authorized action as deploy)", "window": "24h", "boundary": "a second deploy with the same change and key on one approval is refused"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action == Dev::Action::"approve_deploy", resource);
+
+permit (principal, action == Dev::Action::"deploy", resource)
+;

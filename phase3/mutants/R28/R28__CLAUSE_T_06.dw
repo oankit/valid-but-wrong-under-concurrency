@@ -1,0 +1,8 @@
+// R28 (freshness): Write access only while the advisor is engaged
+// Rule: After 15 minutes without advisor interaction, the agent loses access to write operations (trades and rebalancing).
+// Readings: {"counts": "outcome", "sharing": "per session", "key": "none", "window": "15m", "boundary": "an interaction exactly 15m old still counts"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action == Trading::Action::"interact_advisor", resource);
+
+permit (principal, action in [Trading::Action::"execute_trade", Trading::Action::"rebalance_portfolio"], resource)
+;

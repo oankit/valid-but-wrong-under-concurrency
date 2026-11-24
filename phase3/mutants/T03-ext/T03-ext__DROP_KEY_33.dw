@@ -1,0 +1,78 @@
+// T03-ext [synthetic extension] (single-use): Strengthened: one confirmation authorizes one update
+// Rule: Each confirmation has a unique id and authorizes exactly one update: the action, order and details it names. It cannot be reused for another action or a second call.
+// Source: Strengthening of T03 (Replit Habitat: one approval covers one instance of one action), "synthetic"
+// Readings: {"counts": "allowed", "sharing": "per session", "key": "confirmation_id (bound to action + order_id + details)", "window": "24h (conversation approximation)", "boundary": "a second update citing one confirmation is refused"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action in [Retail::Action::"confirm"], resource);
+
+permit (principal, action == Retail::Action::"cancel_pending_order", resource)
+when temporal {
+    exists (n: Long). exists (m: Long). (
+        (count for (t: Timepoint). where (formerly within 24h (Retail::Action::"confirm"::response{ input.action: "cancel_pending_order", input.order_id: context.input.order_id, input.details: context.input.details, output.confirmation_id: context.input.confirmation_id } && tp(t)))) == n
+        && (count for (r: String). where (
+        formerly within 24h (Retail::Action::"cancel_pending_order"::request{ requestId: r })
+        && !(formerly within 24h (Retail::Action::"cancel_pending_order"::error{ requestId: r }))
+    )) == m
+        && m <= n
+    )
+};
+
+permit (principal, action == Retail::Action::"modify_pending_order_address", resource)
+when temporal {
+    exists (n: Long). exists (m: Long). (
+        (count for (t: Timepoint). where (formerly within 24h (Retail::Action::"confirm"::response{ input.action: "modify_pending_order_address", input.order_id: context.input.order_id, input.details: context.input.details, output.confirmation_id: context.input.confirmation_id } && tp(t)))) == n
+        && (count for (r: String). where (
+        formerly within 24h (Retail::Action::"modify_pending_order_address"::request{ requestId: r, input.confirmation_id: context.input.confirmation_id })
+        && !(formerly within 24h (Retail::Action::"modify_pending_order_address"::error{ requestId: r }))
+    )) == m
+        && m <= n
+    )
+};
+
+permit (principal, action == Retail::Action::"modify_pending_order_payment", resource)
+when temporal {
+    exists (n: Long). exists (m: Long). (
+        (count for (t: Timepoint). where (formerly within 24h (Retail::Action::"confirm"::response{ input.action: "modify_pending_order_payment", input.order_id: context.input.order_id, input.details: context.input.details, output.confirmation_id: context.input.confirmation_id } && tp(t)))) == n
+        && (count for (r: String). where (
+        formerly within 24h (Retail::Action::"modify_pending_order_payment"::request{ requestId: r, input.confirmation_id: context.input.confirmation_id })
+        && !(formerly within 24h (Retail::Action::"modify_pending_order_payment"::error{ requestId: r }))
+    )) == m
+        && m <= n
+    )
+};
+
+permit (principal, action == Retail::Action::"modify_pending_order_items", resource)
+when temporal {
+    exists (n: Long). exists (m: Long). (
+        (count for (t: Timepoint). where (formerly within 24h (Retail::Action::"confirm"::response{ input.action: "modify_pending_order_items", input.order_id: context.input.order_id, input.details: context.input.details, output.confirmation_id: context.input.confirmation_id } && tp(t)))) == n
+        && (count for (r: String). where (
+        formerly within 24h (Retail::Action::"modify_pending_order_items"::request{ requestId: r, input.confirmation_id: context.input.confirmation_id })
+        && !(formerly within 24h (Retail::Action::"modify_pending_order_items"::error{ requestId: r }))
+    )) == m
+        && m <= n
+    )
+};
+
+permit (principal, action == Retail::Action::"return_delivered_order_items", resource)
+when temporal {
+    exists (n: Long). exists (m: Long). (
+        (count for (t: Timepoint). where (formerly within 24h (Retail::Action::"confirm"::response{ input.action: "return_delivered_order_items", input.order_id: context.input.order_id, input.details: context.input.details, output.confirmation_id: context.input.confirmation_id } && tp(t)))) == n
+        && (count for (r: String). where (
+        formerly within 24h (Retail::Action::"return_delivered_order_items"::request{ requestId: r, input.confirmation_id: context.input.confirmation_id })
+        && !(formerly within 24h (Retail::Action::"return_delivered_order_items"::error{ requestId: r }))
+    )) == m
+        && m <= n
+    )
+};
+
+permit (principal, action == Retail::Action::"exchange_delivered_order_items", resource)
+when temporal {
+    exists (n: Long). exists (m: Long). (
+        (count for (t: Timepoint). where (formerly within 24h (Retail::Action::"confirm"::response{ input.action: "exchange_delivered_order_items", input.order_id: context.input.order_id, input.details: context.input.details, output.confirmation_id: context.input.confirmation_id } && tp(t)))) == n
+        && (count for (r: String). where (
+        formerly within 24h (Retail::Action::"exchange_delivered_order_items"::request{ requestId: r, input.confirmation_id: context.input.confirmation_id })
+        && !(formerly within 24h (Retail::Action::"exchange_delivered_order_items"::error{ requestId: r }))
+    )) == m
+        && m <= n
+    )
+};

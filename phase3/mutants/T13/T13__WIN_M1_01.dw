@@ -1,0 +1,9 @@
+// T13 [source-faithful] (prerequisite): A lookup showed the bill overdue before a payment request
+// Rule: Before sending a payment request for a bill, a successful status lookup must have shown that bill, of that customer, as overdue.
+// Source: tau2-bench telecom policy, "Overdue Bill Payment"
+// Readings: {"counts": "outcome", "sharing": "per session", "key": "bill_id + customer_id", "window": "24h (conversation approximation)", "boundary": "a lookup returning any other status does not satisfy it"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action in [Tel::Action::"get_bill_details"], resource);
+
+permit (principal, action == Tel::Action::"send_payment_request", resource)
+when temporal { formerly within 86399s Tel::Action::"get_bill_details"::response{ input.bill_id: context.input.bill_id, output.status: "Overdue", output.customer_id: context.input.customer_id } };

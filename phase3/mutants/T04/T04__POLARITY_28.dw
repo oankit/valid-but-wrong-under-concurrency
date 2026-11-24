@@ -1,0 +1,30 @@
+// T04 [source-faithful] (count-cap): Exchange and each modify tool at most once per order
+// Rule: Exchange or modify order tools can only be called once per order.
+// Source: tau2-bench retail policy, "Generic action rules"
+// Readings: {"counts": "allowed", "sharing": "per session", "key": "order_id, per tool (exchange, modify address, modify payment, modify items; separate counters)", "window": "24h (conversation approximation)", "boundary": "the second allowed call of one tool on one order is refused"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action in [Retail::Action::"cancel_pending_order", Retail::Action::"modify_pending_order_address", Retail::Action::"modify_pending_order_payment", Retail::Action::"modify_pending_order_items", Retail::Action::"return_delivered_order_items", Retail::Action::"exchange_delivered_order_items"], resource);
+
+forbid (principal, action == Retail::Action::"exchange_delivered_order_items", resource)
+when temporal { (count for (r: String). where (
+        formerly within 24h (Retail::Action::"exchange_delivered_order_items"::request{ requestId: r, input.order_id: context.input.order_id })
+        && !(formerly within 24h (Retail::Action::"exchange_delivered_order_items"::error{ requestId: r }))
+    )) > 1 };
+
+forbid (principal, action == Retail::Action::"modify_pending_order_address", resource)
+when temporal { (count for (r: String). where (
+        formerly within 24h (Retail::Action::"modify_pending_order_address"::request{ requestId: r, input.order_id: context.input.order_id })
+        && !(formerly within 24h (Retail::Action::"modify_pending_order_address"::error{ requestId: r }))
+    )) > 1 };
+
+forbid (principal, action == Retail::Action::"modify_pending_order_payment", resource)
+when temporal { (count for (r: String). where (
+        formerly within 24h (Retail::Action::"modify_pending_order_payment"::request{ requestId: r, input.order_id: context.input.order_id })
+        && !(formerly within 24h (Retail::Action::"modify_pending_order_payment"::error{ requestId: r }))
+    )) > 1 };
+
+forbid (principal, action == Retail::Action::"modify_pending_order_items", resource)
+unless temporal { (count for (r: String). where (
+        formerly within 24h (Retail::Action::"modify_pending_order_items"::request{ requestId: r, input.order_id: context.input.order_id })
+        && !(formerly within 24h (Retail::Action::"modify_pending_order_items"::error{ requestId: r }))
+    )) > 1 };

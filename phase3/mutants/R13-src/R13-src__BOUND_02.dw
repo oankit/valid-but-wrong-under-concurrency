@@ -1,0 +1,5 @@
+// R13-src: source variant of R13 (Fewer than 3 claim filings per day). FROZEN reference policy (Phase 1 freeze step 2).
+// Reading: published: n <= 3 with the current request counted; the 4th filing is refused
+
+permit (principal, action == Claims::Action::"file_claim", resource)
+when temporal { count_within(24h, Claims::Action::"file_claim"::request{}) < 3 };

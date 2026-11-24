@@ -1,0 +1,6 @@
+// R21-src: source variant of R21 (At most 3 distinct recipients per hour per agent). FROZEN reference policy (Phase 1 freeze step 2).
+// Reading: published (launch post): attempts count, so a refused 4th recipient still counts
+permit (principal, action == Bank::Action::"initiate_transfer", resource);
+
+forbid (principal, action == Bank::Action::"initiate_transfer", resource)
+when temporal { count_distinct_within(u, 1h, Bank::Action::"initiate_transfer"::response{ input.dest_account: u }) > 3 };

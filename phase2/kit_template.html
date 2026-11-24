@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Policy Labeling Kit</title>
+<style>
+  :root { --bg:#fbfbf9; --fg:#1d1f21; --muted:#5f6368; --line:#d9d9d4; --card:#fff; --accent:#1a5fb4;
+          --allow:#1e7b34; --deny:#b3261e; --amb:#8a6d00; --flight:#fff4d6; --decide:#e8f0fe; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+          --bg:#16181a; --fg:#e8eaed; --muted:#9aa0a6; --line:#3c4043; --card:#1f2124; --accent:#8ab4f8;
+          --allow:#81c995; --deny:#f28b82; --amb:#fdd663; --flight:#3a3218; --decide:#1f2a3d; } }
+  body { background:var(--bg); color:var(--fg); font:15px/1.5 system-ui, sans-serif; margin:0; }
+  main { max-width:980px; margin:0 auto; padding:16px; }
+  h1 { font-size:20px; margin:8px 0 4px; } .muted { color:var(--muted); }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:12px 0; }
+  input[type=text] { padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--fg); }
+  button { padding:6px 12px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--fg); cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; margin:14px 0; }
+  .rule { font-weight:600; } .readings { font-size:13px; margin:6px 0 10px; }
+  .readings span { display:inline-block; margin-right:12px; }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { text-align:left; padding:4px 6px; border-bottom:1px solid var(--line); vertical-align:top; white-space:nowrap; }
+  td.args { white-space:normal; min-width:180px; }
+  tr.flight td { background:var(--flight); } tr.decide td { background:var(--decide); font-weight:600; }
+  .choices { display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; }
+  .choices label { cursor:pointer; } textarea { width:100%; min-height:40px; margin-top:6px; box-sizing:border-box;
+     border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--fg); }
+  .done { color:var(--allow); font-weight:600; }
+  details { margin:8px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Temporal policy labeling kit</h1>
+  <p class="muted">For each item, read the rule and its fixed readings, then decide whether the request in the
+  highlighted row should be <b>ALLOWED</b> or <b>DENIED</b> under exactly those readings. Use <b>ambiguous</b> only if the
+  readings do not settle it, and say why in the comment.</p>
+  <details><summary><b>Glossary (read once)</b></summary>
+    <ul>
+      <li><b>REQUEST</b>: an agent asks to make a tool call. <b>RESPONSE</b>: the call completed. <b>ERROR</b>: the call was denied or failed (it had no effect).</li>
+      <li><b>Counts</b>: <i>attempt</i> = every REQUEST counts, even ones later denied; <i>outcome</i> = only completed calls (RESPONSE) count;
+          <i>allowed</i> = requests that were not denied or failed (no ERROR), whether still in flight or completed; <i>denied</i> = ERROR events.</li>
+      <li><b>In flight</b> (yellow rows): a request with no RESPONSE or ERROR yet at the decision time.</li>
+      <li><b>Sharing</b>: <i>per agent</i> = only the deciding agent's own events count; <i>per session</i> = events of every agent in the same session count.</li>
+      <li><b>Window</b>: an event counts if it is at most that long before the decision (the edge is included). The request being decided counts itself where the rule counts requests.</li>
+      <li>Actions the rule does not mention are always allowed; only the highlighted request is judged.</li>
+    </ul>
+  </details>
+  <div class="bar">
+    <label>Your name or initials: <input type="text" id="who" size="16"></label>
+    <span id="progress" class="muted"></span>
+    <button class="primary" id="export">Export labels (.json)</button>
+  </div>
+  <div id="items"></div>
+</main>
+<script>
+const ITEMS = /*ITEMS*/[];
+const KEY = "labeling-kit-v1";
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { state = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtT = t => t >= 86400 ? `${(t/86400).toFixed(2)}d` : t >= 3600 ? `${(t/3600).toFixed(2)}h` : t >= 60 ? `${(t/60).toFixed(1)}m` : `${t}s`;
+function progress() {
+  const n = ITEMS.filter(i => state.labels?.[i.id]?.label).length;
+  document.getElementById("progress").textContent = `${n} / ${ITEMS.length} labeled`;
+}
+function card(it, n) {
+  const rd = it.readings, cur = state.labels?.[it.id] || {};
+  const t0 = it.rows[it.rows.length - 1].t;
+  const rows = it.rows.map(r => `<tr class="${r.decide ? "decide" : r.in_flight ? "flight" : ""}">
+      <td>t=${r.t}s</td><td>${esc(fmtT(t0 - r.t))} before</td><td>${esc(r.who)}</td><td>${esc(r.session)}</td>
+      <td>${esc(r.kind)}${r.in_flight ? " (in flight)" : ""}</td><td>${esc(r.action)}</td>
+      <td class="args">${esc(r.args)}${r.outputs ? " → " + esc(r.outputs) : ""}</td><td>${esc(r.call)}</td></tr>`).join("");
+  const opt = v => `<label><input type="radio" name="${it.id}" value="${v}" ${cur.label === v ? "checked" : ""}> ${v}</label>`;
+  return `<div class="card" id="c-${it.id}">
+    <div class="muted">Item ${n} of ${ITEMS.length} · ${esc(it.id)} · requirement ${esc(it.req)} (${esc(it.provenance)})</div>
+    <div class="rule">${esc(it.title)}: ${esc(it.rule)}</div>
+    <div class="readings"><span><b>counts</b> ${esc(rd.counts)}</span><span><b>sharing</b> ${esc(rd.sharing)}</span>
+      <span><b>key</b> ${esc(rd.key)}</span><span><b>window</b> ${esc(rd.window)}</span><span><b>boundary</b> ${esc(rd.boundary)}</span></div>
+    <div class="scroll"><table><thead><tr><th>time</th><th>age</th><th>who</th><th>session</th><th>event</th><th>action</th><th>details</th><th>call</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+    <div class="choices">Should the highlighted request be allowed? ${opt("ALLOW")} ${opt("DENY")} ${opt("ambiguous")}</div>
+    <textarea placeholder="Comment (required if ambiguous)" data-id="${it.id}">${esc(cur.comment || "")}</textarea>
+  </div>`;
+}
+document.getElementById("items").innerHTML = ITEMS.map((it, i) => card(it, i + 1)).join("");
+document.getElementById("who").value = state.who || "";
+document.getElementById("who").addEventListener("input", e => { state.who = e.target.value; save(); });
+document.querySelectorAll("input[type=radio]").forEach(el => el.addEventListener("change", e => {
+  state.labels = state.labels || {}; state.labels[e.target.name] = { ...(state.labels[e.target.name] || {}), label: e.target.value };
+  save(); progress(); }));
+document.querySelectorAll("textarea").forEach(el => el.addEventListener("input", e => {
+  state.labels = state.labels || {}; const id = e.target.dataset.id;
+  state.labels[id] = { ...(state.labels[id] || {}), comment: e.target.value }; save(); }));
+document.getElementById("export").addEventListener("click", () => {
+  const out = { labeler: state.who || "", exported: new Date().toISOString(), kit: KEY,
+                labels: Object.fromEntries(ITEMS.map(i => [i.id, state.labels?.[i.id] || {}])) };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" }));
+  a.download = `labels-${(state.who || "anon").replace(/\W+/g, "_")}.json`; a.click();
+});
+progress();
+</script>
+</body>
+</html>

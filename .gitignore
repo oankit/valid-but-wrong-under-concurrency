@@ -7,3 +7,8 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .hypothesis/
+
+# Oracle B / differential scratch output
+phase2/_mp/
+phase2/_diff/
+phase4/engine/target/

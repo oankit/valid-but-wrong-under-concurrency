@@ -1,0 +1,12 @@
+# Docker build context = project root (phase4/engine/Dockerfile). Keep it small.
+.git
+.venv
+**/__pycache__
+external/anchor
+external/tau-sources
+external/dogwood/target
+external/dogwood/.git
+phase0
+phase1
+phase2
+phase4/engine/target

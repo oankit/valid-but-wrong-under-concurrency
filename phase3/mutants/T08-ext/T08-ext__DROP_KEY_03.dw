@@ -1,0 +1,9 @@
+// T08-ext [synthetic extension] (prerequisite): Stronger: look up the user's profile before booking
+// Rule: To book a flight, the agent must first look up the profile of that user id.
+// Source: Stronger variant of T08, "synthetic"
+// Readings: {"counts": "outcome", "sharing": "per session", "key": "user_id", "window": "24h (conversation approximation)", "boundary": "n/a"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action in [Air::Action::"get_user_details"], resource);
+
+permit (principal, action == Air::Action::"book_reservation", resource)
+when temporal { formerly within 24h Air::Action::"get_user_details"::response{  } };

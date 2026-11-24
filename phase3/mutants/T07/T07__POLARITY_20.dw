@@ -1,0 +1,26 @@
+// T07 [source-faithful] (prerequisite): Confirmation before each booking-database update
+// Rule: Before booking, modifying flights or cabin, editing baggage, or updating passengers, the user must have explicitly confirmed that action with those details.
+// Source: tau2-bench airline policy, "Before taking any actions that update the booking database"
+// Readings: {"counts": "outcome", "sharing": "per session", "key": "action + target (reservation_id; user_id for a booking) + details (the proposed booking's fingerprint for a booking)", "window": "24h (conversation approximation)", "boundary": "n/a"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action in [Air::Action::"confirm"], resource);
+
+permit (principal, action == Air::Action::"update_reservation_flights", resource)
+when temporal {
+    formerly within 24h Air::Action::"confirm"::response{ input.action: "update_reservation_flights", input.target: context.input.reservation_id, input.details: context.input.details }
+};
+
+permit (principal, action == Air::Action::"update_reservation_baggages", resource)
+when temporal {
+    formerly within 24h Air::Action::"confirm"::response{ input.action: "update_reservation_baggages", input.target: context.input.reservation_id, input.details: context.input.details }
+};
+
+permit (principal, action == Air::Action::"update_reservation_passengers", resource)
+when temporal {
+    formerly within 24h Air::Action::"confirm"::response{ input.action: "update_reservation_passengers", input.target: context.input.reservation_id, input.details: context.input.details }
+};
+
+permit (principal, action == Air::Action::"book_reservation", resource)
+unless temporal {
+    formerly within 24h Air::Action::"confirm"::response{ input.action: "book_reservation", input.target: context.input.user_id, input.details: context.input.details }
+};

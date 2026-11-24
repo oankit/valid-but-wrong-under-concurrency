@@ -1,0 +1,10 @@
+// R19 (sum-cap): At most $10,000 authorized per payee per day
+// Rule: Cap the amount authorized to a payee within 24 hours at $10,000, counting transfers in flight as well as completed ones.
+// Readings: {"counts": "allowed", "sharing": "per session", "key": "payee (dest_account)", "window": "24h", "boundary": "a total of exactly 10,000 to one payee is allowed"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+
+permit (principal, action == Bank::Action::"initiate_transfer", resource)
+when temporal { (sum a for (a: Long), (r: String). where (
+        formerly within 24h (Bank::Action::"initiate_transfer"::request{ input.amount: a, requestId: r, input.dest_account: context.input.dest_account })
+        && !(formerly within 24h (Bank::Action::"initiate_transfer"::error{ requestId: r }))
+    )) <= 10000 };

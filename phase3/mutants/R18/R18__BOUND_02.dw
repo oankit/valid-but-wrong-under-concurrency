@@ -1,0 +1,11 @@
+// R18 (sum-cap): Refund reservations of at most 100 per day, denials free
+// Rule: Refund amounts reserved in the last 24 hours (allowed refunds, in flight or completed, at their requested amount), plus the refund requested now, must stay at or under 100. A denied or failed refund reserves nothing.
+// Readings: {"counts": "allowed", "sharing": "per agent", "key": "none", "window": "24h", "boundary": "a total of exactly 100 is allowed"}
+// Event schema: pinned. FROZEN reference policy (Phase 1 freeze step 2).
+
+// Allowed refunds (in flight or completed, current included) <= 100. H-ERR.
+permit (principal, action == Bank::Action::"issue_refund", resource)
+when temporal { (sum a for (a: Long), (r: String). where (
+        formerly within 24h (Bank::Action::"issue_refund"::request{ input.amount: a, requestId: r })
+        && !(formerly within 24h (Bank::Action::"issue_refund"::error{ requestId: r }))
+    )) < 100 };

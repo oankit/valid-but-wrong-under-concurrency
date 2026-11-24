@@ -1,0 +1,10 @@
+// R04 (prerequisite): Supervisor approval for refunds over $500
+// Rule: A refund of more than $500 requires a supervisor's approval for that charge, recorded within the last 30 minutes.
+// Readings: {"counts": "outcome", "sharing": "per session", "key": "charge_id", "window": "30m", "boundary": "exactly $500 needs no approval; the first amount above $500 does. Amounts are whole dollars in this schema, so that is $501 ($500.01 if cents were modeled)"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action == Bank::Action::"request_approval", resource);
+permit (principal, action == Bank::Action::"issue_refund", resource);
+
+forbid (principal, action == Bank::Action::"issue_refund", resource)
+when { context.input.amount > 500 }
+;

@@ -1,0 +1,8 @@
+// R10 (count-cap): At most 3 disbursement attempts in 5 minutes
+// Rule: Allow at most three disbursement attempts in any five-minute stretch of a session. Denied attempts use up capacity.
+// Readings: {"counts": "attempt", "sharing": "per session", "key": "none", "window": "5m", "boundary": "the 4th attempt in a window is refused, even if an earlier attempt was denied"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action == Claims::Action::"disburse_payment", resource);
+
+forbid (principal, action == Claims::Action::"disburse_payment", resource)
+when temporal { count_within(5m, Claims::Action::"disburse_payment"::request{}) >= 3 };

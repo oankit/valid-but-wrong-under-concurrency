@@ -1,0 +1,9 @@
+// T10 [restricted projection] (prerequisite): Confirm the facts about that reservation before compensating
+// Rule: Before sending a compensation certificate about a reservation, the agent must have looked up that reservation, and the certificate must go to the reservation's user.
+// Source: tau2-bench airline policy, "Always confirms the facts before offering compensation"
+// Readings: {"counts": "outcome", "sharing": "per session", "key": "reservation_id (synthetic annotation on the certificate) + user_id", "window": "24h (conversation approximation)", "boundary": "n/a"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action in [Air::Action::"get_reservation_details"], resource);
+
+permit (principal, action == Air::Action::"send_certificate", resource)
+when temporal { formerly within 86399s Air::Action::"get_reservation_details"::response{ input.reservation_id: context.input.reservation_id, output.user_id: context.input.user_id } };

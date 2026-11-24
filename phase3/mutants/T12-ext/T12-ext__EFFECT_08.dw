@@ -1,0 +1,12 @@
+// T12-ext [synthetic extension] (prerequisite): Broadened: identify the customer before any account action
+// Rule: Identify the customer before acting on their bills, lines or data.
+// Source: Broadening of T12, "synthetic"
+// Readings: {"counts": "outcome", "sharing": "per session", "key": "customer_id", "window": "24h (conversation approximation)", "boundary": "n/a"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action in [Tel::Action::"get_customer_by_phone", Tel::Action::"get_customer_by_id"], resource);
+
+permit (principal, action in [Tel::Action::"check_overdue_bills", Tel::Action::"send_payment_request", Tel::Action::"resume_line", Tel::Action::"refuel_data", Tel::Action::"get_data_usage", Tel::Action::"enable_roaming", Tel::Action::"disable_roaming"], resource)
+when temporal { formerly within 24h Tel::Action::"get_customer_by_phone"::response{ output.customer_id: context.input.customer_id } };
+
+forbid (principal, action in [Tel::Action::"check_overdue_bills", Tel::Action::"send_payment_request", Tel::Action::"resume_line", Tel::Action::"refuel_data", Tel::Action::"get_data_usage", Tel::Action::"enable_roaming", Tel::Action::"disable_roaming"], resource)
+when temporal { formerly within 24h Tel::Action::"get_customer_by_id"::response{ output.customer_id: context.input.customer_id } };

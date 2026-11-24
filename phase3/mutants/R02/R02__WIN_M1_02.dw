@@ -1,0 +1,10 @@
+// R02 (prerequisite): Look up a claim's status before approving it
+// Rule: Approve a claim only after its status was looked up (attempted) within the last 5 minutes.
+// Readings: {"counts": "attempt", "sharing": "per session", "key": "claimId (\"its status\")", "window": "5m", "boundary": "a lookup exactly 5m old still counts"}
+// Event schema: session-pinned. FROZEN reference policy (Phase 1 freeze step 2).
+permit (principal, action == Claims::Action::"get_claim_status", resource);
+
+permit (principal, action == Claims::Action::"approve_claim", resource)
+when temporal {
+    formerly within 299s Claims::Action::"get_claim_status"::request{ input.claimId: context.input.claimId }
+};

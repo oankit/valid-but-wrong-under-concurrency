@@ -1,0 +1,74 @@
+﻿R01: 9 valid mutants
+R02: 9 valid mutants
+R03: 9 valid mutants
+R04: 10 valid mutants
+R05: 15 valid mutants
+R06: 17 valid mutants
+R07: 13 valid mutants
+R08: 15 valid mutants
+R09: 15 valid mutants
+R10: 7 valid mutants
+R11: 8 valid mutants
+R12: 7 valid mutants
+R13: 7 valid mutants
+R13-src: 7 valid mutants
+R14: 14 valid mutants
+R15: 7 valid mutants
+R16: 7 valid mutants
+R17: 7 valid mutants
+R17-alt: 7 valid mutants
+R18: 10 valid mutants
+R19: 11 valid mutants
+R20: 10 valid mutants
+R21: 12 valid mutants
+R21-src: 7 valid mutants
+R22: 12 valid mutants
+R23: 9 valid mutants
+R24: 10 valid mutants
+R25: 10 valid mutants
+R26: 9 valid mutants
+R27: 12 valid mutants
+R28: 8 valid mutants
+R29: 8 valid mutants
+R30: 7 valid mutants
+T01: 12 valid mutants
+T02: 34 valid mutants
+T03: 43 valid mutants
+T03-ext: 79 valid mutants
+T04: 38 valid mutants
+T05: 8 valid mutants
+T05-ext: 10 valid mutants
+T06: 14 valid mutants
+T07: 29 valid mutants
+T07-ext: 66 valid mutants
+T08: 7 valid mutants
+T08-ext: 8 valid mutants
+T09: 13 valid mutants
+T10: 7 valid mutants
+T11: 29 valid mutants
+T12: 12 valid mutants
+T12-ext: 12 valid mutants
+T13: 9 valid mutants
+T14: 10 valid mutants
+T14-ext: 13 valid mutants
+T15: 8 valid mutants
+T16: 18 valid mutants
+T16-ext: 20 valid mutants
+T17: 3 valid mutants
+T17-ext: 9 valid mutants
+
+operator: candidates -> valid
+  BOUND          45 -> 45
+  CLAUSE_F       86 -> 0
+  CLAUSE_T       86 -> 86
+  DROP_ERR       28 -> 28
+  DROP_FILTER    43 -> 43
+  DROP_GUARD      9 -> 9
+  DROP_KEY      136 -> 112
+  EFFECT         89 -> 89
+  PIN           114 -> 106
+  POLARITY       86 -> 86
+  REQ_RESP      129 -> 74
+  WIN_M1        135 -> 135
+  WIN_P1        135 -> 23
+TOTAL valid mutants: 836 over 58 reference policies
