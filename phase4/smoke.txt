@@ -1,0 +1,64 @@
+﻿== negative controls: reference policy vs Oracle A (expect no counterexample)
+  OK  R01
+  OK  R02
+  OK  R03
+  OK  R04
+  OK  R05
+  OK  R06
+  OK  R07
+  OK  R08
+  OK  R09
+  OK  R10
+  OK  R11
+  OK  R12
+  OK  R13
+  OK  R13-src
+  OK  R14
+  OK  R15
+  OK  R16
+  OK  R17
+  OK  R17-alt
+  OK  R18
+  OK  R19
+  OK  R20
+  OK  R21
+  OK  R21-src
+  OK  R22
+  OK  R23
+  OK  R24
+  OK  R25
+  OK  R26
+  OK  R27
+  OK  R28
+  OK  R29
+  OK  R30
+  OK  T01
+  OK  T02
+  OK  T03
+  OK  T03-ext
+  OK  T04
+  OK  T05
+  OK  T05-ext
+  OK  T06
+  OK  T07
+  OK  T07-ext
+  OK  T08
+  OK  T08-ext
+  OK  T09
+  OK  T10
+  OK  T11
+  OK  T12
+  OK  T12-ext
+  OK  T13
+  OK  T14
+  OK  T14-ext
+  OK  T15
+  OK  T16
+  OK  T16-ext
+  OK  T17
+  OK  T17-ext
+
+== Phase 0 faulty policies vs the frozen reading (expect counterexamples)
+  F1 shared cap, default pin (R15 reading): runs with a counterexample (of 5) {'SEQ': 5, 'CONC': 5, 'AWARE': 5, 'EXH': 2}
+  F2 settled+current refund (R18 reading): runs with a counterexample (of 5) {'SEQ': 5, 'CONC': 5, 'AWARE': 5, 'EXH': 3}
+  F3 AWS Policy 5 (R07 reading): runs with a counterexample (of 5) {'SEQ': 3, 'CONC': 5, 'AWARE': 5, 'EXH': 2}

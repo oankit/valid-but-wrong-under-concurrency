@@ -1,0 +1,34 @@
+﻿  50/836 classified
+  100/836 classified
+  150/836 classified
+  200/836 classified
+  250/836 classified
+  300/836 classified
+  350/836 classified
+  400/836 classified
+  450/836 classified
+  500/836 classified
+  550/836 classified
+  600/836 classified
+  650/836 classified
+  700/836 classified
+  750/836 classified
+  800/836 classified
+
+836 mutants: sequential-detectable 556, presumed-equivalent 255, concurrency-only 25
+
+per operator (sequential / concurrency-only / presumed-equivalent):
+  BOUND          32    2   11
+  CLAUSE_T       77    0    9
+  DROP_ERR       13    0   15
+  DROP_FILTER    25    1   17
+  DROP_GUARD      4    0    5
+  DROP_KEY       64    4   44
+  EFFECT         70    2   17
+  PIN            96    1    9
+  POLARITY       77    0    9
+  REQ_RESP       49    7   18
+  WIN_M1         39    7   89
+  WIN_P1         10    1   12
+
+concurrency-only mutants first found by: {'AWARE': 20, 'CONC': 4, 'EXH': 1}

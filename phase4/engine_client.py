@@ -25,9 +25,12 @@ class Engine:
 
     def _ask(self, msg: dict) -> dict:
         assert self.p.stdin and self.p.stdout
-        self.p.stdin.write(json.dumps(msg) + "\n")
-        self.p.stdin.flush()
-        line = self.p.stdout.readline()
+        try:
+            self.p.stdin.write(json.dumps(msg) + "\n")
+            self.p.stdin.flush()
+            line = self.p.stdout.readline()
+        except OSError as e:                      # broken pipe: the container is gone
+            raise EngineError(f"engine exited: {e}") from e
         if not line:
             raise EngineError("engine exited: " + (self.p.stderr.read() if self.p.stderr else ""))
         out = json.loads(line)

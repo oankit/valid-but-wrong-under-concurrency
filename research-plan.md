@@ -292,9 +292,9 @@ Goal: an independent definition of "correct" that is not just a copy of the poli
 
 Martin and Xie's other XACML operators do not carry over. CPC and CRC change combining algorithms, but Dogwood's combining rule is fixed (deny by default, forbid overrides). The target operators PSTT through RTF correspond roughly to widening or narrowing the scope (`principal`/`action`/`resource` in the policy head); add them only if the pilot shows scope faults. In their study, CPC and CRC were killed <11% of the time and Margrave-based equivalence detection was incomplete. So we use bounded exhaustive comparison to remove equivalent mutants, not change-impact analysis.
 
-- [ ] Target 150+ mutants across all requirements, in both strata.
-- [ ] Remove equivalent mutants by bounded exhaustive comparison against the original. Keep them as negative controls (Section 7c).
-- [ ] Label each mutant as *sequential-detectable* or *concurrency-only*.
+- [x] Target 150+ mutants across all requirements, in both strata. **Done: 836 validator-passing mutants** (325 core, 511 tau-bench) from 12 operators (`phase3/README.md`).
+- [x] Remove equivalent mutants by bounded comparison against the original. **Done (2026-11-26):** lockstep search with SEQ, SEQ_AWARE, AWARE, CONC and EXH plus two heavier rechecks; 190 presumed equivalent within bounds. *Deviation:* they are **not** used as negative controls, because a later kill on one would be a missed classification, not a false alarm. Negative controls are the 58 reference policies only.
+- [x] Label each mutant as *sequential-detectable* or *concurrency-only*. **Done:** 632 sequential-detectable, **14 concurrency-only** (5 core, 9 tau-bench; all with shrunk 3-4 call witnesses that need a call in flight). Pass 1 (light search) labeled 25 concurrency-only, of which 20 later had a sequential witness.
 - [ ] Optional extra seeded mutants: a third party published 17 hand-written mutants of the NL-authoring-post policies (`AnchorFramework/tests/strands/semantic_mutants.py`). They may be reused as policy text only, after we label each one with our own oracles. Their author's detection numbers are not used.
 
 ### 7b. Real faults (for the coupling check)
@@ -310,9 +310,11 @@ Verified 2026-11-20. The set is small, so H3 also leans on the LLM arm.
 | Strands Box PR #232 | A temporal predicate naming an action group validates but never matches (fail-open). Fixed by refusing such predicates; not reproducible on the canonical schema | No |
 | LLM-authored policies (Phase 7) | To be generated | To be measured |
 
+**Phase 3b results (2026-11-26, `phase3/README.md`):** 9 published or constructed policies (RF01-RF09) are all detected, and all are sequential-detectable: each published policy also has a sequential defect against its source-faithful reading. With those defects fixed, RF05c (single-use approval consumed on the response) is **concurrency-only** (AWARE 8/10 seeds, CONC 1/10, SEQ/SEQ_AWARE/EXH 0). RF02c stays sequential (accumulated approvals, a reading difference). F7 is not reproduced (needs a schema change). So the real-fault set has one concurrency-only item, which is why Phase 7 is required.
+
 ### 7c. Negative controls
 
-- [ ] Every reference policy and every equivalent mutant is a negative control.
+- [x] Every reference policy is a negative control (all 58 agree with Oracle A under all four generators: `phase4/smoke.txt`). Presumed-equivalent mutants are not used (see 7a).
 - [ ] Every generator runs on them at the same budget. Any bin-1 counterexample on a negative control is a false alarm.
 
 **Exit criteria:** frozen mutant set, real-fault set and negative-control set, each with a ground-truth label.

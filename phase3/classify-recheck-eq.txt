@@ -1,0 +1,57 @@
+﻿rechecking 255 presumed-equivalent mutants: seq-seeds 32, seeds 32, budget 80
+resuming: 96 already classified, 159 to go
+  106/255 classified
+  116/255 classified
+  126/255 classified
+  136/255 classified
+  146/255 classified
+  156/255 classified
+  166/255 classified
+  176/255 classified
+  186/255 classified
+  196/255 classified
+  206/255 classified
+=== attempt 1 2026-11-26T10:56:58
+rechecking 255 presumed-equivalent mutants: seq-seeds 32, seeds 32, budget 80
+resuming: 212 already classified, 43 to go
+python.exe : Traceback (most recent call last):
+At C:\Users\omara\AppData\Local\Temp\claude\e12654d413e4bcd8\b2111bf8-09b4-4fbe-90bb-50b2334af774\scratchpad\resilient.
+ps1:9 char:5
++     & .\.venv\Scripts\python.exe @PyArgs 2>&1 | Tee-Object -Append $L ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\Users\omara\Documents\UWaterloo\ECE 750 Resp AI\Project\phase3\classify.py", line 167, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\Users\omara\Documents\UWaterloo\ECE 750 Resp AI\Project\phase3\classify.py", line 127, in main
+    res = it.next(timeout=900)            # watchdog: an engine pipe can hang after standby
+          ^^^^^^^
+AttributeError: 'generator' object has no attribute 'next'
+=== attempt 2 2026-11-26T10:57:30
+rechecking 255 presumed-equivalent mutants: seq-seeds 32, seeds 32, budget 80
+resuming: 212 already classified, 43 to go
+  222/255 classified
+  232/255 classified
+  242/255 classified
+  252/255 classified
+recheck: 65 of 255 presumed-equivalent mutants changed class
+
+836 mutants: sequential-detectable 605, presumed-equivalent 190, concurrency-only 41
+
+per operator (sequential / concurrency-only / presumed-equivalent):
+  BOUND          36    3    6
+  CLAUSE_T       77    0    9
+  DROP_ERR       19    2    7
+  DROP_FILTER    27    3   13
+  DROP_GUARD      5    0    4
+  DROP_KEY       74    5   33
+  EFFECT         74    4   11
+  PIN            99    2    5
+  POLARITY       77    0    9
+  REQ_RESP       52    8   14
+  WIN_M1         51   11   73
+  WIN_P1         14    3    6
+
+concurrency-only mutants first found by: {'AWARE': 31, 'CONC': 9, 'EXH': 1}

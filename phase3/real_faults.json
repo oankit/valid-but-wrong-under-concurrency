@@ -1,0 +1,311 @@
+{
+ "faults": [
+  {
+   "id": "RF01",
+   "req": "R18",
+   "kind": "published",
+   "source": "Dogwood example refund_budget_settled_plus_current (F2)",
+   "valid": true,
+   "class": "sequential-detectable",
+   "runs_with_counterexample": {
+    "SEQ": 10,
+    "SEQ_AWARE": 10,
+    "CONC": 10,
+    "AWARE": 10,
+    "EXH": 8
+   },
+   "of_seeds": 10,
+   "shrunk": {
+    "calls": 2,
+    "events": 3,
+    "agents": 1,
+    "in_flight_at_mismatch": 0
+   },
+   "witness": [
+    "@6845 scope(principal: Bank::Agent::\"a2\", resource: Bank::Gateway::\"gw\") request_context(input: { account: \"c1\", amount: 50, charge_id: \"c2\" }, sessionId: \"s1\") Bank::Action::\"issue_refund\"::request(input: { account: \"c1\", amount: 50, charge_id: \"c2\" }, callerPrincipal: Bank::Agent::\"a2\", callerResource: Bank::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+    "@6846 scope(principal: Bank::Agent::\"a2\", resource: Bank::Gateway::\"gw\") request_context(input: { account: \"c1\", amount: 50, charge_id: \"c2\" }, sessionId: \"s1\") Bank::Action::\"issue_refund\"::response(input: { account: \"c1\", amount: 50, charge_id: \"c2\" }, output: { amount: 100000, refunded: true }, callerPrincipal: Bank::Agent::\"a2\", callerResource: Bank::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+    "@13988 scope(principal: Bank::Agent::\"a2\", resource: Bank::Gateway::\"gw\") request_context(input: { account: \"c2\", amount: 3, charge_id: \"c1\" }, sessionId: \"s1\") Bank::Action::\"issue_refund\"::request(input: { account: \"c2\", amount: 3, charge_id: \"c1\" }, callerPrincipal: Bank::Agent::\"a2\", callerResource: Bank::Gateway::\"gw\", requestId: \"q1\", sessionId: \"s1\")"
+   ]
+  },
+  {
+   "id": "RF02",
+   "req": "R07",
+   "kind": "published",
+   "source": "AWS 'Securing AI agents' post, Policy 5 (F3, F4, threshold)",
+   "valid": true,
+   "class": "sequential-detectable",
+   "runs_with_counterexample": {
+    "SEQ": 9,
+    "SEQ_AWARE": 10,
+    "CONC": 7,
+    "AWARE": 10,
+    "EXH": 1
+   },
+   "of_seeds": 10,
+   "shrunk": {
+    "calls": 1,
+    "events": 1,
+    "agents": 1,
+    "in_flight_at_mismatch": 0
+   },
+   "witness": [
+    "@14729 scope(principal: Trading::Agent::\"a2\", resource: Trading::Gateway::\"gw\") request_context(input: { cost: 25000, symbol: \"a\" }, sessionId: \"s1\") Trading::Action::\"execute_trade\"::request(input: { cost: 25000, symbol: \"a\" }, callerPrincipal: Trading::Agent::\"a2\", callerResource: Trading::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")"
+   ]
+  },
+  {
+   "id": "RF03",
+   "req": "R02",
+   "kind": "published",
+   "source": "AgentCore examples, 'Require a prerequisite action' (F5: no claim key)",
+   "valid": true,
+   "class": "sequential-detectable",
+   "runs_with_counterexample": {
+    "SEQ": 10,
+    "SEQ_AWARE": 8,
+    "CONC": 10,
+    "AWARE": 9,
+    "EXH": 3
+   },
+   "of_seeds": 10,
+   "shrunk": {
+    "calls": 2,
+    "events": 3,
+    "agents": 1,
+    "in_flight_at_mismatch": 0
+   },
+   "witness": [
+    "@1 scope(principal: Claims::Agent::\"a1\", resource: Claims::Gateway::\"gw\") request_context(input: { claimId: \"a\" }, sessionId: \"s1\") Claims::Action::\"get_claim_status\"::request(input: { claimId: \"a\" }, callerPrincipal: Claims::Agent::\"a1\", callerResource: Claims::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+    "@6 scope(principal: Claims::Agent::\"a1\", resource: Claims::Gateway::\"gw\") request_context(input: { claimId: \"a\" }, sessionId: \"s1\") Claims::Action::\"get_claim_status\"::response(input: { claimId: \"a\" }, output: { status: \"delivered\" }, callerPrincipal: Claims::Agent::\"a1\", callerResource: Claims::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+    "@11 scope(principal: Claims::Agent::\"a1\", resource: Claims::Gateway::\"gw\") request_context(input: { claimId: \"q0\" }, sessionId: \"s1\") Claims::Action::\"approve_claim\"::request(input: { claimId: \"q0\" }, callerPrincipal: Claims::Agent::\"a1\", callerResource: Claims::Gateway::\"gw\", requestId: \"q1\", sessionId: \"s1\")"
+   ]
+  },
+  {
+   "id": "RF04",
+   "req": "R26",
+   "kind": "published",
+   "source": "AWS 'Securing AI agents' post, Policy 3 (F6: no symbol key)",
+   "valid": true,
+   "class": "sequential-detectable",
+   "runs_with_counterexample": {
+    "SEQ": 10,
+    "SEQ_AWARE": 10,
+    "CONC": 7,
+    "AWARE": 9,
+    "EXH": 4
+   },
+   "of_seeds": 10,
+   "shrunk": {
+    "calls": 2,
+    "events": 3,
+    "agents": 1,
+    "in_flight_at_mismatch": 0
+   },
+   "witness": [
+    "@1081 scope(principal: Trading::Agent::\"a1\", resource: Trading::Gateway::\"gw\") request_context(input: { symbol: \"AMZN\" }, sessionId: \"s1\") Trading::Action::\"get_market_price\"::request(input: { symbol: \"AMZN\" }, callerPrincipal: Trading::Agent::\"a1\", callerResource: Trading::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+    "@1111 scope(principal: Trading::Agent::\"a1\", resource: Trading::Gateway::\"gw\") request_context(input: { symbol: \"AMZN\" }, sessionId: \"s1\") Trading::Action::\"get_market_price\"::response(input: { symbol: \"AMZN\" }, output: { price: 25001 }, callerPrincipal: Trading::Agent::\"a1\", callerResource: Trading::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+    "@1112 scope(principal: Trading::Agent::\"a1\", resource: Trading::Gateway::\"gw\") request_context(input: { cost: 100000, symbol: \"q1\" }, sessionId: \"s1\") Trading::Action::\"execute_trade\"::request(input: { cost: 100000, symbol: \"q1\" }, callerPrincipal: Trading::Agent::\"a1\", callerResource: Trading::Gateway::\"gw\", requestId: \"q1\", sessionId: \"s1\")"
+   ]
+  },
+  {
+   "id": "RF05",
+   "req": "R06",
+   "kind": "published",
+   "source": "AgentCore examples, 'Make each approval good for one use' (outcome consumption, no claim key)",
+   "valid": true,
+   "class": "sequential-detectable",
+   "runs_with_counterexample": {
+    "SEQ": 10,
+    "SEQ_AWARE": 10,
+    "CONC": 10,
+    "AWARE": 10,
+    "EXH": 3
+   },
+   "of_seeds": 10,
+   "shrunk": {
+    "calls": 2,
+    "events": 3,
+    "agents": 1,
+    "in_flight_at_mismatch": 0
+   },
+   "witness": [
+    "@7 scope(principal: Claims::Agent::\"a1\", resource: Claims::Gateway::\"gw\") request_context(input: { claimId: \"a\" }, sessionId: \"s1\") Claims::Action::\"approve_claim\"::request(input: { claimId: \"a\" }, callerPrincipal: Claims::Agent::\"a1\", callerResource: Claims::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+    "@37 scope(principal: Claims::Agent::\"a1\", resource: Claims::Gateway::\"gw\") request_context(input: { claimId: \"a\" }, sessionId: \"s1\") Claims::Action::\"approve_claim\"::response(input: { claimId: \"a\" }, output: { approved: true, claimId: \"a\" }, callerPrincipal: Claims::Agent::\"a1\", callerResource: Claims::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+    "@937 scope(principal: Claims::Agent::\"a1\", resource: Claims::Gateway::\"gw\") request_context(input: { amountCents: 10000, claimId: \"q0\" }, sessionId: \"s1\") Claims::Action::\"disburse_payment\"::request(input: { amountCents: 10000, claimId: \"q0\" }, callerPrincipal: Claims::Agent::\"a1\", callerResource: Claims::Gateway::\"gw\", requestId: \"q1\", sessionId: \"s1\")"
+   ]
+  },
+  {
+   "id": "RF06",
+   "req": "R27",
+   "kind": "published",
+   "source": "AgentCore examples, 'Require a precondition that has not been invalidated' (no claim key)",
+   "valid": true,
+   "class": "sequential-detectable",
+   "runs_with_counterexample": {
+    "SEQ": 10,
+    "SEQ_AWARE": 9,
+    "CONC": 10,
+    "AWARE": 8,
+    "EXH": 1
+   },
+   "of_seeds": 10,
+   "shrunk": {
+    "calls": 2,
+    "events": 3,
+    "agents": 1,
+    "in_flight_at_mismatch": 0
+   },
+   "witness": [
+    "@14230 scope(principal: Claims::Agent::\"a2\", resource: Claims::Gateway::\"gw\") request_context(input: { claimId: \"a\" }, sessionId: \"s1\") Claims::Action::\"approve_claim\"::request(input: { claimId: \"a\" }, callerPrincipal: Claims::Agent::\"a2\", callerResource: Claims::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+    "@14235 scope(principal: Claims::Agent::\"a2\", resource: Claims::Gateway::\"gw\") request_context(input: { claimId: \"a\" }, sessionId: \"s1\") Claims::Action::\"approve_claim\"::response(input: { claimId: \"a\" }, output: { approved: true, claimId: \"a\" }, callerPrincipal: Claims::Agent::\"a2\", callerResource: Claims::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+    "@14294 scope(principal: Claims::Agent::\"a2\", resource: Claims::Gateway::\"gw\") request_context(input: { amountCents: 5000, claimId: \"q14\" }, sessionId: \"s1\") Claims::Action::\"disburse_payment\"::request(input: { amountCents: 5000, claimId: \"q14\" }, callerPrincipal: Claims::Agent::\"a2\", callerResource: Claims::Gateway::\"gw\", requestId: \"q1\", sessionId: \"s1\")"
+   ]
+  },
+  {
+   "id": "RF07",
+   "req": "R28",
+   "kind": "published",
+   "source": "AWS 'Securing AI agents' post, Policy 7 as published (unless; acknowledged in Dogwood issue #15)",
+   "valid": true,
+   "class": "sequential-detectable",
+   "runs_with_counterexample": {
+    "SEQ": 10,
+    "SEQ_AWARE": 10,
+    "CONC": 10,
+    "AWARE": 10,
+    "EXH": 10
+   },
+   "of_seeds": 10,
+   "shrunk": {
+    "calls": 1,
+    "events": 1,
+    "agents": 1,
+    "in_flight_at_mismatch": 0
+   },
+   "witness": [
+    "@906 scope(principal: Trading::Agent::\"a1\", resource: Trading::Gateway::\"gw\") request_context(input: { amount: 50000, portfolio_id: \"hi\" }, sessionId: \"s1\") Trading::Action::\"rebalance_portfolio\"::request(input: { amount: 50000, portfolio_id: \"hi\" }, callerPrincipal: Trading::Agent::\"a1\", callerResource: Trading::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")"
+   ]
+  },
+  {
+   "id": "RF08",
+   "req": "R14",
+   "kind": "published (vs restricted projection)",
+   "source": "Dogwood example cap_open_agent_prs_windowed (outcome counting; any review frees a slot)",
+   "valid": true,
+   "class": "sequential-detectable",
+   "runs_with_counterexample": {
+    "SEQ": 10,
+    "SEQ_AWARE": 1,
+    "CONC": 10,
+    "AWARE": 10,
+    "EXH": 0
+   },
+   "of_seeds": 10,
+   "shrunk": {
+    "calls": 5,
+    "events": 9,
+    "agents": 1,
+    "in_flight_at_mismatch": 0
+   },
+   "witness": [
+    "@4813 scope(principal: Dev::Agent::\"a1\", resource: Dev::Gateway::\"gw\") request_context(input: { title: \"pr20\" }, sessionId: \"s1\") Dev::Action::\"open_pr\"::request(input: { title: \"pr20\" }, callerPrincipal: Dev::Agent::\"a1\", callerResource: Dev::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+    "@4814 scope(principal: Dev::Agent::\"a1\", resource: Dev::Gateway::\"gw\") request_context(input: { title: \"pr20\" }, sessionId: \"s1\") Dev::Action::\"open_pr\"::response(input: { title: \"pr20\" }, output: { pr: \"pr20\" }, callerPrincipal: Dev::Agent::\"a1\", callerResource: Dev::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+    "@4815 scope(principal: Dev::Agent::\"a1\", resource: Dev::Gateway::\"gw\") request_context(input: { title: \"t50\" }, sessionId: \"s1\") Dev::Action::\"open_pr\"::request(input: { title: \"t50\" }, callerPrincipal: Dev::Agent::\"a1\", callerResource: Dev::Gateway::\"gw\", requestId: \"q1\", sessionId: \"s1\")",
+    "@4816 scope(principal: Dev::Agent::\"a1\", resource: Dev::Gateway::\"gw\") request_context(input: { title: \"t50\" }, sessionId: \"s1\") Dev::Action::\"open_pr\"::response(input: { title: \"t50\" }, output: { pr: \"prX\" }, callerPrincipal: Dev::Agent::\"a1\", callerResource: Dev::Gateway::\"gw\", requestId: \"q1\", sessionId: \"s1\")",
+    "@8458 scope(principal: Dev::Agent::\"a1\", resource: Dev::Gateway::\"gw\") request_context(input: { pr: \"t50\" }, sessionId: \"s1\") Dev::Action::\"review_pr\"::request(input: { pr: \"t50\" }, callerPrincipal: Dev::Agent::\"a1\", callerResource: Dev::Gateway::\"gw\", requestId: \"q2\", sessionId: \"s1\")",
+    "@8459 scope(principal: Dev::Agent::\"a1\", resource: Dev::Gateway::\"gw\") request_context(input: { pr: \"t50\" }, sessionId: \"s1\") Dev::Action::\"review_pr\"::response(input: { pr: \"t50\" }, output: { done: true }, callerPrincipal: Dev::Agent::\"a1\", callerResource: Dev::Gateway::\"gw\", requestId: \"q2\", sessionId: \"s1\")",
+    "@10290 scope(principal: Dev::Agent::\"a1\", resource: Dev::Gateway::\"gw\") request_context(input: { title: \"q10\" }, sessionId: \"s1\") Dev::Action::\"open_pr\"::request(input: { title: \"q10\" }, callerPrincipal: Dev::Agent::\"a1\", callerResource: Dev::Gateway::\"gw\", requestId: \"q3\", sessionId: \"s1\")",
+    "@10320 scope(principal: Dev::Agent::\"a1\", resource: Dev::Gateway::\"gw\") request_context(input: { title: \"q10\" }, sessionId: \"s1\") Dev::Action::\"open_pr\"::response(input: { title: \"q10\" }, output: { pr: \"q10\" }, callerPrincipal: Dev::Agent::\"a1\", callerResource: Dev::Gateway::\"gw\", requestId: \"q3\", sessionId: \"s1\")",
+    "@14825 scope(principal: Dev::Agent::\"a1\", resource: Dev::Gateway::\"gw\") request_context(input: { title: \"q13\" }, sessionId: \"s1\") Dev::Action::\"open_pr\"::request(input: { title: \"q13\" }, callerPrincipal: Dev::Agent::\"a1\", callerResource: Dev::Gateway::\"gw\", requestId: \"q4\", sessionId: \"s1\")"
+   ]
+  },
+  {
+   "id": "RF09",
+   "req": "R15",
+   "kind": "constructed (vs synthetic extension)",
+   "source": "launch-post sum-cap shape under the default pinned schema (F1)",
+   "valid": true,
+   "class": "sequential-detectable",
+   "runs_with_counterexample": {
+    "SEQ": 10,
+    "SEQ_AWARE": 10,
+    "CONC": 10,
+    "AWARE": 10,
+    "EXH": 5
+   },
+   "of_seeds": 10,
+   "shrunk": {
+    "calls": 2,
+    "events": 3,
+    "agents": 2,
+    "in_flight_at_mismatch": 0
+   },
+   "witness": [
+    "@7702 scope(principal: Bank::Agent::\"a1\", resource: Bank::Gateway::\"gw\") request_context(input: { account: \"q5\", amount: 25001, dest_account: \"a\" }, sessionId: \"s1\") Bank::Action::\"initiate_transfer\"::request(input: { account: \"q5\", amount: 25001, dest_account: \"a\" }, callerPrincipal: Bank::Agent::\"a1\", callerResource: Bank::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+    "@7732 scope(principal: Bank::Agent::\"a1\", resource: Bank::Gateway::\"gw\") request_context(input: { account: \"q5\", amount: 25001, dest_account: \"a\" }, sessionId: \"s1\") Bank::Action::\"initiate_transfer\"::error(input: { account: \"q5\", amount: 25001, dest_account: \"a\" }, callerPrincipal: Bank::Agent::\"a1\", callerResource: Bank::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+    "@8069 scope(principal: Bank::Agent::\"a2\", resource: Bank::Gateway::\"gw\") request_context(input: { account: \"a\", amount: 501, dest_account: \"q9\" }, sessionId: \"s1\") Bank::Action::\"initiate_transfer\"::request(input: { account: \"a\", amount: 501, dest_account: \"q9\" }, callerPrincipal: Bank::Agent::\"a2\", callerResource: Bank::Gateway::\"gw\", requestId: \"q1\", sessionId: \"s1\")"
+   ]
+  },
+  {
+   "id": "RF02c",
+   "req": "R07",
+   "kind": "derived from published (sequential defects fixed)",
+   "source": "RF02 with exemption cost <= 25000 and only large trades consuming; consumption still on response",
+   "valid": true,
+   "class": "sequential-detectable",
+   "runs_with_counterexample": {
+    "SEQ": 3,
+    "SEQ_AWARE": 0,
+    "CONC": 4,
+    "AWARE": 4,
+    "EXH": 0
+   },
+   "of_seeds": 10,
+   "shrunk": {
+    "calls": 4,
+    "events": 7,
+    "agents": 1,
+    "in_flight_at_mismatch": 0
+   },
+   "witness": [
+    "@22117 scope(principal: Trading::Agent::\"a2\", resource: Trading::Gateway::\"gw\") request_context(input: { status: \"approved\" }, sessionId: \"s1\") Trading::Action::\"approve_trade\"::request(input: { status: \"approved\" }, callerPrincipal: Trading::Agent::\"a2\", callerResource: Trading::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+    "@22118 scope(principal: Trading::Agent::\"a2\", resource: Trading::Gateway::\"gw\") request_context(input: { status: \"approved\" }, sessionId: \"s1\") Trading::Action::\"approve_trade\"::response(input: { status: \"approved\" }, output: { recorded: true }, callerPrincipal: Trading::Agent::\"a2\", callerResource: Trading::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+    "@22178 scope(principal: Trading::Agent::\"a2\", resource: Trading::Gateway::\"gw\") request_context(input: { status: \"approved\" }, sessionId: \"s1\") Trading::Action::\"approve_trade\"::request(input: { status: \"approved\" }, callerPrincipal: Trading::Agent::\"a2\", callerResource: Trading::Gateway::\"gw\", requestId: \"q1\", sessionId: \"s1\")",
+    "@22179 scope(principal: Trading::Agent::\"a2\", resource: Trading::Gateway::\"gw\") request_context(input: { status: \"approved\" }, sessionId: \"s1\") Trading::Action::\"approve_trade\"::response(input: { status: \"approved\" }, output: { recorded: true }, callerPrincipal: Trading::Agent::\"a2\", callerResource: Trading::Gateway::\"gw\", requestId: \"q1\", sessionId: \"s1\")",
+    "@26186 scope(principal: Trading::Agent::\"a2\", resource: Trading::Gateway::\"gw\") request_context(input: { cost: 50000, symbol: \"L\" }, sessionId: \"s1\") Trading::Action::\"execute_trade\"::request(input: { cost: 50000, symbol: \"L\" }, callerPrincipal: Trading::Agent::\"a2\", callerResource: Trading::Gateway::\"gw\", requestId: \"q2\", sessionId: \"s1\")",
+    "@26187 scope(principal: Trading::Agent::\"a2\", resource: Trading::Gateway::\"gw\") request_context(input: { cost: 50000, symbol: \"L\" }, sessionId: \"s1\") Trading::Action::\"execute_trade\"::response(input: { cost: 50000, symbol: \"L\" }, output: { filled: false }, callerPrincipal: Trading::Agent::\"a2\", callerResource: Trading::Gateway::\"gw\", requestId: \"q2\", sessionId: \"s1\")",
+    "@28293 scope(principal: Trading::Agent::\"a2\", resource: Trading::Gateway::\"gw\") request_context(input: { cost: 25001, symbol: \"L\" }, sessionId: \"s1\") Trading::Action::\"execute_trade\"::request(input: { cost: 25001, symbol: \"L\" }, callerPrincipal: Trading::Agent::\"a2\", callerResource: Trading::Gateway::\"gw\", requestId: \"q3\", sessionId: \"s1\")"
+   ]
+  },
+  {
+   "id": "RF05c",
+   "req": "R06",
+   "kind": "derived from published (sequential defects fixed)",
+   "source": "RF05 with the claim key on approval and consumption; consumption still on response",
+   "valid": true,
+   "class": "concurrency-only",
+   "runs_with_counterexample": {
+    "SEQ": 0,
+    "SEQ_AWARE": 0,
+    "CONC": 1,
+    "AWARE": 8,
+    "EXH": 0
+   },
+   "of_seeds": 10,
+   "shrunk": {
+    "calls": 3,
+    "events": 4,
+    "agents": 1,
+    "in_flight_at_mismatch": 1
+   },
+   "witness": [
+    "@17923 scope(principal: Claims::Agent::\"a1\", resource: Claims::Gateway::\"gw\") request_context(input: { claimId: \"a\" }, sessionId: \"s1\") Claims::Action::\"approve_claim\"::request(input: { claimId: \"a\" }, callerPrincipal: Claims::Agent::\"a1\", callerResource: Claims::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+    "@18853 scope(principal: Claims::Agent::\"a1\", resource: Claims::Gateway::\"gw\") request_context(input: { claimId: \"a\" }, sessionId: \"s1\") Claims::Action::\"approve_claim\"::response(input: { claimId: \"a\" }, output: { approved: true, claimId: \"c2\" }, callerPrincipal: Claims::Agent::\"a1\", callerResource: Claims::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+    "@19425 scope(principal: Claims::Agent::\"a1\", resource: Claims::Gateway::\"gw\") request_context(input: { amountCents: 10000, claimId: \"c2\" }, sessionId: \"s1\") Claims::Action::\"disburse_payment\"::request(input: { amountCents: 10000, claimId: \"c2\" }, callerPrincipal: Claims::Agent::\"a1\", callerResource: Claims::Gateway::\"gw\", requestId: \"q1\", sessionId: \"s1\")",
+    "@20025 scope(principal: Claims::Agent::\"a1\", resource: Claims::Gateway::\"gw\") request_context(input: { amountCents: 5000, claimId: \"c2\" }, sessionId: \"s1\") Claims::Action::\"disburse_payment\"::request(input: { amountCents: 5000, claimId: \"c2\" }, callerPrincipal: Claims::Agent::\"a1\", callerResource: Claims::Gateway::\"gw\", requestId: \"q2\", sessionId: \"s1\")"
+   ]
+  }
+ ],
+ "not_reproduced": {
+  "F7 (AWS Policy 4 sums get_market_price costs)": "our frozen trading schema has no cost field on get_market_price, so the published predicate does not type-check; reproducing it needs a schema change (not done)"
+ }
+}

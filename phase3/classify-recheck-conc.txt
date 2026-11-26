@@ -1,0 +1,25 @@
+﻿=== attempt 1 2026-11-26T11:18:08
+rechecking 41 concurrency-only mutants: seq-seeds 128, seeds 8, budget 80
+  10/41 classified
+  20/41 classified
+  30/41 classified
+  40/41 classified
+recheck: 34 of 41 concurrency-only mutants changed class
+
+836 mutants: sequential-detectable 632, presumed-equivalent 197, concurrency-only 7
+
+per operator (sequential / concurrency-only / presumed-equivalent):
+  BOUND          39    0    6
+  CLAUSE_T       77    0    9
+  DROP_ERR       21    0    7
+  DROP_FILTER    28    0   15
+  DROP_GUARD      5    0    4
+  DROP_KEY       79    0   33
+  EFFECT         77    0   12
+  PIN           100    0    6
+  POLARITY       77    0    9
+  REQ_RESP       55    4   15
+  WIN_M1         59    1   75
+  WIN_P1         15    2    6
+
+concurrency-only mutants first found by: {'AWARE': 6, 'CONC': 1}
