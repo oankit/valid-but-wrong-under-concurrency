@@ -1,0 +1,44 @@
+﻿pilot: 30 mutants (14 concurrency-only) x 4 generators x 30 seeds, max budget 80
+  1/30 mutants done
+  2/30 mutants done
+  3/30 mutants done
+  4/30 mutants done
+  5/30 mutants done
+  6/30 mutants done
+  7/30 mutants done
+  8/30 mutants done
+  9/30 mutants done
+  10/30 mutants done
+  11/30 mutants done
+  12/30 mutants done
+  13/30 mutants done
+  14/30 mutants done
+  15/30 mutants done
+  16/30 mutants done
+  17/30 mutants done
+  18/30 mutants done
+  19/30 mutants done
+  20/30 mutants done
+  21/30 mutants done
+  22/30 mutants done
+  23/30 mutants done
+  24/30 mutants done
+  25/30 mutants done
+  26/30 mutants done
+  27/30 mutants done
+  28/30 mutants done
+  29/30 mutants done
+  30/30 mutants done
+
+kill rate (runs with a counterexample) by class / generator / budget
+  concurrency-only
+    SEQ   B10: 0.00  B20: 0.00  B40: 0.00  B80: 0.00
+    CONC  B10: 0.01  B20: 0.02  B40: 0.05  B80: 0.08
+    AWARE B10: 0.03  B20: 0.05  B40: 0.09  B80: 0.15
+    EXH   B10: 0.00  B20: 0.00  B40: 0.01  B80: 0.01
+  sequential-detectable
+    SEQ   B10: 0.45  B20: 0.53  B40: 0.60  B80: 0.67
+    CONC  B10: 0.43  B20: 0.52  B40: 0.59  B80: 0.65
+    AWARE B10: 0.42  B20: 0.50  B40: 0.56  B80: 0.60
+    EXH   B10: 0.29  B20: 0.29  B40: 0.33  B80: 0.34
+engine error-denies in runs: 0

@@ -1,0 +1,82 @@
+pilot: 30 mutants, 30 seeds, generators ['SEQ', 'CONC', 'AWARE', 'EXH'], budgets [10, 20, 40, 80]
+
+1. mean kill probability over mutants (sd across mutants)
+  concurrency-only (14 mutants)
+    SEQ    B10: 0.00 (0.00)  B20: 0.00 (0.00)  B40: 0.00 (0.00)  B80: 0.00 (0.00)
+    CONC   B10: 0.01 (0.02)  B20: 0.02 (0.04)  B40: 0.05 (0.09)  B80: 0.08 (0.11)
+    AWARE  B10: 0.03 (0.05)  B20: 0.05 (0.07)  B40: 0.09 (0.13)  B80: 0.15 (0.18)
+    EXH    B10: 0.00 (0.01)  B20: 0.00 (0.01)  B40: 0.01 (0.02)  B80: 0.01 (0.03)
+  sequential-detectable (16 mutants)
+    SEQ    B10: 0.45 (0.45)  B20: 0.53 (0.44)  B40: 0.60 (0.44)  B80: 0.67 (0.44)
+    CONC   B10: 0.43 (0.43)  B20: 0.52 (0.45)  B40: 0.59 (0.44)  B80: 0.65 (0.44)
+    AWARE  B10: 0.42 (0.40)  B20: 0.50 (0.44)  B40: 0.56 (0.45)  B80: 0.60 (0.44)
+    EXH    B10: 0.29 (0.41)  B20: 0.29 (0.41)  B40: 0.33 (0.39)  B80: 0.34 (0.39)
+
+2. per-mutant kill probability at B80
+    mutant                     op             SEQ   CONC  AWARE    EXH
+    R06__WIN_M1_04             WIN_M1        0.00   0.00   0.03   0.00   *
+    R06__WIN_P1_07             WIN_P1        0.00   0.00   0.10   0.00   *
+    R09__WIN_M1_04             WIN_M1        0.00   0.00   0.07   0.00   *
+    R21__WIN_P1_05             WIN_P1        0.00   0.00   0.17   0.00   *
+    R27__REQ_RESP_01           REQ_RESP      0.00   0.03   0.13   0.00   *
+    T02__WIN_M1_05             WIN_M1        0.00   0.13   0.13   0.00   *
+    T11__REQ_RESP_02           REQ_RESP      0.00   0.33   0.37   0.00   *
+    T11__REQ_RESP_04           REQ_RESP      0.00   0.13   0.07   0.00   *
+    T14-ext__REQ_RESP_01       REQ_RESP      0.00   0.27   0.67   0.10   *
+    T14__REQ_RESP_01           REQ_RESP      0.00   0.23   0.33   0.10   *
+    T16-ext__DROP_FILTER_12    DROP_FILTER   0.00   0.00   0.00   0.00   *
+    T16__DROP_FILTER_10        DROP_FILTER   0.00   0.00   0.00   0.00   *
+    T16__EFFECT_15             EFFECT        0.00   0.00   0.00   0.00   *
+    T16__PIN_17                PIN           0.00   0.00   0.00   0.00   *
+    R05__WIN_P1_05             WIN_P1        0.00   0.00   0.00   0.00
+    R06__POLARITY_13           POLARITY      1.00   1.00   1.00   1.00
+    R07__WIN_M1_06             WIN_M1        0.00   0.00   0.03   0.00
+    R13__REQ_RESP_01           REQ_RESP      1.00   1.00   1.00   1.00
+    R17-alt__BOUND_02          BOUND         0.00   0.00   1.00   0.37
+    R24__DROP_GUARD_05         DROP_GUARD    0.70   0.63   0.30   0.03
+    R28__EFFECT_05             EFFECT        1.00   1.00   1.00   0.40
+    R30__CLAUSE_T_05           CLAUSE_T      1.00   1.00   1.00   1.00
+    T03-ext__DROP_ERR_57       DROP_ERR      0.03   0.00   0.00   0.00
+    T03-ext__DROP_FILTER_50    DROP_FILTER   0.10   0.03   0.13   0.00
+    T04__BOUND_08              BOUND         1.00   1.00   1.00   0.73
+    T04__CLAUSE_T_34           CLAUSE_T      1.00   1.00   1.00   0.60
+    T06__DROP_FILTER_05        DROP_FILTER   0.97   0.93   0.90   0.07
+    T08-ext__PIN_07            PIN           1.00   1.00   1.00   0.03
+    T11__DROP_KEY_14           DROP_KEY      0.93   0.83   0.03   0.00
+    T17-ext__DROP_ERR_06       DROP_ERR      1.00   1.00   0.27   0.17
+    (* concurrency-only)
+  never killed in oracle mode by any generator: ['T16-ext__DROP_FILTER_12', 'T16__DROP_FILTER_10', 'T16__EFFECT_15', 'T16__PIN_17', 'R05__WIN_P1_05']
+  (lockstep also compares non-governed actions; oracle mode checks governed requests only)
+
+3. paired tests on concurrency-only mutants: AWARE vs each generator
+  B10  AWARE vs SEQ  : mean diff +0.03; Wilcoxon p = 0.0312 (n = 6); McNemar p < 0.05 favouring AWARE on 1/14 mutants
+  B10  AWARE vs CONC : mean diff +0.02; Wilcoxon p = 0.1250 (n = 4); McNemar p < 0.05 favouring AWARE on 0/14 mutants
+  B10  AWARE vs EXH  : mean diff +0.02; Wilcoxon p = 0.0312 (n = 6); McNemar p < 0.05 favouring AWARE on 0/14 mutants
+  B20  AWARE vs SEQ  : mean diff +0.05; Wilcoxon p = 0.0078 (n = 8); McNemar p < 0.05 favouring AWARE on 1/14 mutants
+  B20  AWARE vs CONC : mean diff +0.02; Wilcoxon p = 0.0156 (n = 7); McNemar p < 0.05 favouring AWARE on 0/14 mutants
+  B20  AWARE vs EXH  : mean diff +0.04; Wilcoxon p = 0.0078 (n = 8); McNemar p < 0.05 favouring AWARE on 1/14 mutants
+  B40  AWARE vs SEQ  : mean diff +0.09; Wilcoxon p = 0.0078 (n = 8); McNemar p < 0.05 favouring AWARE on 3/14 mutants
+  B40  AWARE vs CONC : mean diff +0.04; Wilcoxon p = 0.0625 (n = 9); McNemar p < 0.05 favouring AWARE on 0/14 mutants
+  B40  AWARE vs EXH  : mean diff +0.08; Wilcoxon p = 0.0078 (n = 8); McNemar p < 0.05 favouring AWARE on 2/14 mutants
+  B80  AWARE vs SEQ  : mean diff +0.15; Wilcoxon p = 0.0020 (n = 10); McNemar p < 0.05 favouring AWARE on 3/14 mutants
+  B80  AWARE vs CONC : mean diff +0.07; Wilcoxon p = 0.0234 (n = 9); McNemar p < 0.05 favouring AWARE on 1/14 mutants
+  B80  AWARE vs EXH  : mean diff +0.13; Wilcoxon p = 0.0020 (n = 10); McNemar p < 0.05 favouring AWARE on 2/14 mutants
+
+4. median decisions to first kill (killed runs only) and censored share at B80
+  concurrency-only       SEQ    median   nan  censored 1.00
+  concurrency-only       CONC   median  28.0  censored 0.92
+  concurrency-only       AWARE  median  32.5  censored 0.85
+  concurrency-only       EXH    median  31.5  censored 0.99
+  sequential-detectable  SEQ    median   5.0  censored 0.33
+  sequential-detectable  CONC   median   5.0  censored 0.35
+  sequential-detectable  AWARE  median   4.0  censored 0.40
+  sequential-detectable  EXH    median   2.0  censored 0.66
+
+5. seeds per mutant to detect the pilot's AWARE-vs-other gap on each concurrency-only
+   mutant (one-sided, alpha 0.05, power 0.8; Fleiss sample size with continuity correction)
+  B40  AWARE vs SEQ  : gap detectable on 8/14 mutants; seeds needed median 132.5, max 430
+  B40  AWARE vs CONC : gap detectable on 7/14 mutants; seeds needed median 166, max 430
+  B40  AWARE vs EXH  : gap detectable on 8/14 mutants; seeds needed median 136.5, max 430
+  B80  AWARE vs SEQ  : gap detectable on 10/14 mutants; seeds needed median 69.0, max 430
+  B80  AWARE vs CONC : gap detectable on 8/14 mutants; seeds needed median 150.5, max 2782
+  B80  AWARE vs EXH  : gap detectable on 10/14 mutants; seeds needed median 69.0, max 430
