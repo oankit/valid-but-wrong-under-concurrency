@@ -371,9 +371,9 @@ Every shrunk counterexample goes into exactly one bin:
 
 Goal: estimate effect sizes so the main study is sized properly.
 
-- [ ] Run all generators on 5 core requirements, 3 tau-bench requirements and about 30 mutants plus their negative controls.
-- [ ] Estimate per-mutant kill probabilities and variance.
-- [ ] Decide final seed count and budget levels from the pilot.
+- [x] Run all generators on about 30 mutants plus their negative controls. **Done (2026-11-26):** all 14 concurrency-only mutants + 16 sequential-detectable ones (spanning 20 requirements, both strata), 30 seeds, B10-B80; negative controls from `phase4/smoke.txt`. *Deviation:* mutants chosen by class, not by 5 + 3 requirements, because only 14 concurrency-only mutants exist.
+- [x] Estimate per-mutant kill probabilities and variance (`phase5/README.md`, `phase5/pilot-analysis.txt`). On concurrency-only mutants at B80: AWARE 0.15, CONC 0.08, EXH 0.01, SEQ 0.00.
+- [ ] Decide final seed count and budget levels from the pilot. **Proposal awaiting approval** in `phase5/README.md`: budgets to B320, 1,000 seeds for concurrency-only mutants and RF05c, a 160-mutant stratified sequential subset at 200 seeds (a deviation from "all mutants × 1,000 seeds" in Phase 6, for compute), about 22 hours.
 
 ---
 
