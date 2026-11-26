@@ -28,11 +28,26 @@ The order the engine sees is therefore one linearization, and the policy has to 
 - **H1 (prevalence):** A measurable share of validator-passing policies are not *linearization-robust* for their intended rule.
 - **H2 (generator comparison):** Concurrency-aware generation kills more concurrency-only mutants than random sequential or random concurrent generation, at the same budget.
 - **H3 (coupling):** The generator ranking from H2 holds on real faults, not just seeded mutants.
-- **H4 (optional, LLM arm):** LLM-authored policies show the same fault classes, and the error rate varies more by prompt than by random sample.
+- **H4 (LLM arm):** LLM-authored policies show the same fault classes, and the error rate varies more by prompt than by random sample.
 
 H1 to H3 are reported for two strata: the **core** requirement set and the **tau-bench** requirement set (Section 5b). The strata answer the same hypotheses. They are not new hypotheses.
 
 A negative result on H2 is still useful. It would show that simpler tests are enough, and the paper pivots to the fault taxonomy and its prevalence (see Section 13).
+
+*Change log (2026-11-26):* the wording of H1-H4 is unchanged. The LLM arm (Phase 7) changed from optional to required, and an exploratory real-agent check (Phase 8) was added. Reason: the real-fault set has only one concurrency-only fault (RF05c, derived from a published policy), so H3 needs the LLM arm, and the project needs AI in the loop, not only synthetic traces.
+
+### 1b. Why this is a Responsible AI problem
+
+The system under study is a **guardrail for LLM agents**: a policy that decides which tool calls an AI agent may make, given what happened before (approvals, confirmations, spend so far). Examples: one disbursement per approved claim; no trade over $25,000 without approval; confirm with the customer before a cancellation.
+
+- **False assurance.** A policy that passes the validator looks safe. If it does not enforce its English rule, the validator gives false assurance to the people who deploy the agent. We measure how often this happens (H1) and how to find it cheaply (H2, H3).
+- **Two harms, reported separately.** An *unsafe allow* lets the agent do a forbidden thing (pay a claim twice, trade without approval). A *false block* stops the agent from helping a legitimate user. This is the safety vs helpfulness trade-off of a guardrail; we never merge the two rates.
+- **Concurrency is how agents act.** LLMs issue parallel tool calls, and multi-agent systems overlap. A guardrail that is right for one call at a time can fail when a second call starts before the first completes (example: RF05c, one approval and two payouts).
+- **Human oversight can be bypassed.** Approval and confirmation steps are human-in-the-loop controls. A single-use approval that is consumed only on completion can be spent twice by overlapping calls, so the human check exists on paper but not in effect.
+- **AI writes the guardrails too.** Policy authors use LLMs to draft policies (AWS offers natural-language-to-policy authoring). An LLM-written guardrail that passes the validator but fails under overlap is a realistic deployment risk (Phase 7).
+- **Accountability.** When a validated guardrail fails, the fault is in the policy text, not the engine. Counterexamples are shrunk to a few calls so a policy author can see and fix the fault; the report states who would need to act (policy author, platform default, documentation).
+
+**Where AI is in the loop.** LLMs author policies (Phase 7) and LLM agents produce real tool-call traces (Phase 8). Phases 2-6 build and calibrate the measuring instrument (requirements, oracles, mutants, generators) that judges those policies and traces.
 
 ---
 
@@ -370,15 +385,35 @@ Goal: estimate effect sizes so the main study is sized properly.
 
 ---
 
-## 12. Phase 7 (optional): LLM-authored policies
+## 12. Phase 7 (required): LLM-authored policies
 
-- [ ] 3 models × 3 prompt templates × 5 samples per requirement (both strata)
-- [ ] Use the AWS authoring guidance as one template, and plain English as another
-- [ ] Keep only policies that pass the validator
-- [ ] Run them through the same oracles and generators
+- [ ] 3 models × 3 prompt templates × 5 samples per requirement (both strata; 47 requirements, about 2,100 generations)
+- [ ] Models: 2 hosted API models from different vendors and 1 open-weight model (pinned weights, hosted). Record exact model IDs, dates, temperature and all prompts
+- [ ] Templates: the AWS authoring guidance, plain English, and plain English plus the schema and one worked example
+- [ ] Each prompt gives the English rule, the Cedar schema and the event schema; the model returns one policy. No repair loop in the main sample (a repair loop is a separate, labeled condition if time allows)
+- [ ] Keep only policies that pass the validator (report the pass rate per model and template)
+- [ ] Run them through the same oracles and generators; classify each fault as sequential-detectable or concurrency-only (Phase 3 method)
 - [ ] Report a variance breakdown: model vs. prompt vs. sample
+- [ ] The validator-passing, oracle-failing policies join the real-fault set for H3 (labeled "LLM-authored", separate from published faults)
+- [ ] Gate: provider, keys and a spending cap are approved by the author before any call; cost estimate from current pricing first
 
-The real-fault set in 7b has about 10 items, with only 2 concurrency-only. This arm is the main way to make H3 well powered, so treat it as near-required.
+**Status change (2026-11-26): required.** The real-fault set (Phase 3b) has 11 entries; every published policy fails sequentially first, and only one fault is concurrency-only (RF05c, derived). Without this arm H3 has almost no power, and the project has no AI in the loop.
+
+---
+
+## 12b. Phase 8 (exploratory): Real-agent traces
+
+Question: do real LLM agents produce the overlap patterns that expose these faults, and would the faulty policies let something harmful through on their traces? This phase is **exploratory**: no pre-registered hypothesis, descriptive statistics only, and it does not change H1-H4.
+
+- [ ] Agent: an LLM agent with parallel tool calling enabled, on mocked tools (no real money, accounts or users). Domains: tau-bench retail and airline tasks plus a few claims and banking tasks written for our schemas (for example "pay these two invoices", "refund both orders")
+- [ ] Size: 2 models × about 100 tasks × 3 trials (much smaller than Phase 7)
+- [ ] Record every tool call as request and response/error events with real timestamps and in-flight overlap, in the Phase 1 trace format
+- [ ] Measure overlap: share of episodes with 2+ governed calls in flight; share with 2+ same-key governed calls in flight; gap between request and completion
+- [ ] Replay the traces through the reference policies, the concurrency-only mutants, RF05c and the Phase 7 faulty policies; count unsafe allows and false blocks against Oracle A
+- [ ] Report separately: episodes where the agent was simply asked to do two things, and episodes with induced pressure (prompts that invite parallel calls)
+- [ ] Gate: same provider, key and budget approval as Phase 7
+
+Threat: an agent that never overlaps calls would show low exposure; report that as a finding (exposure depends on the agent framework), not as proof of safety.
 
 ---
 
@@ -430,6 +465,10 @@ The real-fault set in 7b has about 10 items, with only 2 concurrency-only. This 
 | Moving target | Pin commits and record them. v1.2.0 changed pin semantics |
 | Seed sensitivity | 1,000+ seeds, report variance |
 | Prompt sensitivity | Multiple templates in the LLM arm, variance breakdown |
+| "Where is the AI?" (no AI in the loop) | LLMs author policies (Phase 7, required); real LLM-agent traces (Phase 8, exploratory). Phases 2-6 are the calibrated instrument that judges them |
+| Model drift (hosted models change) | Record exact model IDs and dates; include one open-weight model with pinned weights |
+| Mocked tools differ from production | State it; Phase 8 is exploratory and measures exposure, not incident rates |
+| Search-based classification | "Concurrency-only" means no sequential witness found within stated bounds; heavier sequential recheck of that class; shrunk witnesses reported |
 
 ---
 
@@ -468,6 +507,8 @@ Dropped: FLARE and Themis. No matching agent-policy paper was found under either
 - [ ] Mutant, real-fault and negative-control benchmark
 - [ ] dogtooth: open-source pytest plugin with engine and oracle adapters
 - [ ] Results: budget curves, kill rates, false-alarm rates, triage counts, fault taxonomy
+- [ ] LLM-authored policy set with prompts, model IDs and per-policy verdicts (Phase 7)
+- [ ] Real-agent trace set with overlap statistics and replay results (Phase 8)
 - [ ] Final report
 
 ---

@@ -129,7 +129,7 @@ Companion to `research-plan.md`. Every resource has a link, a status, and what i
 
 ---
 
-## 5. LLM translation to specs (for the optional LLM arm)
+## 5. LLM translation to specs (for the LLM arm, Phase 7, required since 2026-11-26)
 
 | Resource | Status | Link | Verified detail | Phase |
 |---|---|---|---|---|
