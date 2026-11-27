@@ -1,0 +1,2342 @@
+{
+ "budget": 320,
+ "seed0": 100000,
+ "generators": [
+  "SEQ",
+  "CONC",
+  "AWARE",
+  "EXH"
+ ],
+ "units": [
+  {
+   "unit": "R06__WIN_M1_04",
+   "kind": "mutant",
+   "req": "R06",
+   "op": "WIN_M1",
+   "class": "concurrency-only",
+   "policy_file": "phase3/mutants/R06/R06__WIN_M1_04.dw",
+   "event_schema": "session-pinned",
+   "seeds": 1000
+  },
+  {
+   "unit": "R06__WIN_P1_07",
+   "kind": "mutant",
+   "req": "R06",
+   "op": "WIN_P1",
+   "class": "concurrency-only",
+   "policy_file": "phase3/mutants/R06/R06__WIN_P1_07.dw",
+   "event_schema": "session-pinned",
+   "seeds": 1000
+  },
+  {
+   "unit": "R09__WIN_M1_04",
+   "kind": "mutant",
+   "req": "R09",
+   "op": "WIN_M1",
+   "class": "concurrency-only",
+   "policy_file": "phase3/mutants/R09/R09__WIN_M1_04.dw",
+   "event_schema": "session-pinned",
+   "seeds": 1000
+  },
+  {
+   "unit": "R21__WIN_P1_05",
+   "kind": "mutant",
+   "req": "R21",
+   "op": "WIN_P1",
+   "class": "concurrency-only",
+   "policy_file": "phase3/mutants/R21/R21__WIN_P1_05.dw",
+   "event_schema": "pinned",
+   "seeds": 1000
+  },
+  {
+   "unit": "R27__REQ_RESP_01",
+   "kind": "mutant",
+   "req": "R27",
+   "op": "REQ_RESP",
+   "class": "concurrency-only",
+   "policy_file": "phase3/mutants/R27/R27__REQ_RESP_01.dw",
+   "event_schema": "session-pinned",
+   "seeds": 1000
+  },
+  {
+   "unit": "T02__WIN_M1_05",
+   "kind": "mutant",
+   "req": "T02",
+   "op": "WIN_M1",
+   "class": "concurrency-only",
+   "policy_file": "phase3/mutants/T02/T02__WIN_M1_05.dw",
+   "event_schema": "session-pinned",
+   "seeds": 1000
+  },
+  {
+   "unit": "T11__REQ_RESP_02",
+   "kind": "mutant",
+   "req": "T11",
+   "op": "REQ_RESP",
+   "class": "concurrency-only",
+   "policy_file": "phase3/mutants/T11/T11__REQ_RESP_02.dw",
+   "event_schema": "session-pinned",
+   "seeds": 1000
+  },
+  {
+   "unit": "T11__REQ_RESP_04",
+   "kind": "mutant",
+   "req": "T11",
+   "op": "REQ_RESP",
+   "class": "concurrency-only",
+   "policy_file": "phase3/mutants/T11/T11__REQ_RESP_04.dw",
+   "event_schema": "session-pinned",
+   "seeds": 1000
+  },
+  {
+   "unit": "T14__REQ_RESP_01",
+   "kind": "mutant",
+   "req": "T14",
+   "op": "REQ_RESP",
+   "class": "concurrency-only",
+   "policy_file": "phase3/mutants/T14/T14__REQ_RESP_01.dw",
+   "event_schema": "session-pinned",
+   "seeds": 1000
+  },
+  {
+   "unit": "T14-ext__REQ_RESP_01",
+   "kind": "mutant",
+   "req": "T14-ext",
+   "op": "REQ_RESP",
+   "class": "concurrency-only",
+   "policy_file": "phase3/mutants/T14-ext/T14-ext__REQ_RESP_01.dw",
+   "event_schema": "session-pinned",
+   "seeds": 1000
+  },
+  {
+   "unit": "T16__DROP_FILTER_10",
+   "kind": "mutant",
+   "req": "T16",
+   "op": "DROP_FILTER",
+   "class": "concurrency-only",
+   "policy_file": "phase3/mutants/T16/T16__DROP_FILTER_10.dw",
+   "event_schema": "session-pinned",
+   "seeds": 1000
+  },
+  {
+   "unit": "T16__EFFECT_15",
+   "kind": "mutant",
+   "req": "T16",
+   "op": "EFFECT",
+   "class": "concurrency-only",
+   "policy_file": "phase3/mutants/T16/T16__EFFECT_15.dw",
+   "event_schema": "session-pinned",
+   "seeds": 1000
+  },
+  {
+   "unit": "T16__PIN_17",
+   "kind": "mutant",
+   "req": "T16",
+   "op": "PIN",
+   "class": "concurrency-only",
+   "policy_file": "phase3/mutants/T16/T16__PIN_17.dw",
+   "event_schema": "pinned",
+   "seeds": 1000
+  },
+  {
+   "unit": "T16-ext__DROP_FILTER_12",
+   "kind": "mutant",
+   "req": "T16-ext",
+   "op": "DROP_FILTER",
+   "class": "concurrency-only",
+   "policy_file": "phase3/mutants/T16-ext/T16-ext__DROP_FILTER_12.dw",
+   "event_schema": "session-pinned",
+   "seeds": 1000
+  },
+  {
+   "unit": "RF05c",
+   "kind": "real",
+   "req": "R06",
+   "op": "-",
+   "class": "concurrency-only",
+   "policy": "permit (principal, action == Claims::Action::\"approve_claim\", resource);\npermit (principal, action == Claims::Action::\"disburse_payment\", resource)\nwhen temporal {\n    !Claims::Action::\"disburse_payment\"::response{ input.claimId: context.input.claimId }\n    since within 1h Claims::Action::\"approve_claim\"::response{ output.claimId: context.input.claimId, output.approved: true }\n};\n",
+   "event_schema": null,
+   "seeds": 1000
+  },
+  {
+   "unit": "R16__BOUND_02",
+   "kind": "mutant",
+   "req": "R16",
+   "op": "BOUND",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R16/R16__BOUND_02.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R29__CLAUSE_T_06",
+   "kind": "mutant",
+   "req": "R29",
+   "op": "CLAUSE_T",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R29/R29__CLAUSE_T_06.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R22__DROP_ERR_07",
+   "kind": "mutant",
+   "req": "R22",
+   "op": "DROP_ERR",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R22/R22__DROP_ERR_07.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R09__DROP_FILTER_09",
+   "kind": "mutant",
+   "req": "R09",
+   "op": "DROP_FILTER",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R09/R09__DROP_FILTER_09.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R27__DROP_GUARD_07",
+   "kind": "mutant",
+   "req": "R27",
+   "op": "DROP_GUARD",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R27/R27__DROP_GUARD_07.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R08__DROP_KEY_08",
+   "kind": "mutant",
+   "req": "R08",
+   "op": "DROP_KEY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R08/R08__DROP_KEY_08.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R23__EFFECT_07",
+   "kind": "mutant",
+   "req": "R23",
+   "op": "EFFECT",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R23/R23__EFFECT_07.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R11__PIN_07",
+   "kind": "mutant",
+   "req": "R11",
+   "op": "PIN",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R11/R11__PIN_07.dw",
+   "event_schema": "pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R05__POLARITY_09",
+   "kind": "mutant",
+   "req": "R05",
+   "op": "POLARITY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R05/R05__POLARITY_09.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R10__REQ_RESP_01",
+   "kind": "mutant",
+   "req": "R10",
+   "op": "REQ_RESP",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R10/R10__REQ_RESP_01.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R14__WIN_M1_06",
+   "kind": "mutant",
+   "req": "R14",
+   "op": "WIN_M1",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R14/R14__WIN_M1_06.dw",
+   "event_schema": "pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R29__WIN_P1_03",
+   "kind": "mutant",
+   "req": "R29",
+   "op": "WIN_P1",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R29/R29__WIN_P1_03.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T11__BOUND_07",
+   "kind": "mutant",
+   "req": "T11",
+   "op": "BOUND",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T11/T11__BOUND_07.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T09__CLAUSE_T_11",
+   "kind": "mutant",
+   "req": "T09",
+   "op": "CLAUSE_T",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T09/T09__CLAUSE_T_11.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T07-ext__DROP_ERR_49",
+   "kind": "mutant",
+   "req": "T07-ext",
+   "op": "DROP_ERR",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T07-ext/T07-ext__DROP_ERR_49.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T07-ext__DROP_FILTER_44",
+   "kind": "mutant",
+   "req": "T07-ext",
+   "op": "DROP_FILTER",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T07-ext/T07-ext__DROP_FILTER_44.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T14-ext__DROP_GUARD_08",
+   "kind": "mutant",
+   "req": "T14-ext",
+   "op": "DROP_GUARD",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T14-ext/T14-ext__DROP_GUARD_08.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T02__DROP_KEY_20",
+   "kind": "mutant",
+   "req": "T02",
+   "op": "DROP_KEY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T02/T02__DROP_KEY_20.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T11__EFFECT_24",
+   "kind": "mutant",
+   "req": "T11",
+   "op": "EFFECT",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T11/T11__EFFECT_24.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T11__PIN_28",
+   "kind": "mutant",
+   "req": "T11",
+   "op": "PIN",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T11/T11__PIN_28.dw",
+   "event_schema": "pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T02__POLARITY_24",
+   "kind": "mutant",
+   "req": "T02",
+   "op": "POLARITY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T02/T02__POLARITY_24.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T01__REQ_RESP_01",
+   "kind": "mutant",
+   "req": "T01",
+   "op": "REQ_RESP",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T01/T01__REQ_RESP_01.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T11__WIN_M1_09",
+   "kind": "mutant",
+   "req": "T11",
+   "op": "WIN_M1",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T11/T11__WIN_M1_09.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R18__BOUND_02",
+   "kind": "mutant",
+   "req": "R18",
+   "op": "BOUND",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R18/R18__BOUND_02.dw",
+   "event_schema": "pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R05__CLAUSE_T_13",
+   "kind": "mutant",
+   "req": "R05",
+   "op": "CLAUSE_T",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R05/R05__CLAUSE_T_13.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R14__DROP_ERR_09",
+   "kind": "mutant",
+   "req": "R14",
+   "op": "DROP_ERR",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R14/R14__DROP_ERR_09.dw",
+   "event_schema": "pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R03__DROP_FILTER_04",
+   "kind": "mutant",
+   "req": "R03",
+   "op": "DROP_FILTER",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R03/R03__DROP_FILTER_04.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R24__DROP_GUARD_05",
+   "kind": "mutant",
+   "req": "R24",
+   "op": "DROP_GUARD",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R24/R24__DROP_GUARD_05.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R03__DROP_KEY_03",
+   "kind": "mutant",
+   "req": "R03",
+   "op": "DROP_KEY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R03/R03__DROP_KEY_03.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R08__EFFECT_12",
+   "kind": "mutant",
+   "req": "R08",
+   "op": "EFFECT",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R08/R08__EFFECT_12.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R21__PIN_11",
+   "kind": "mutant",
+   "req": "R21",
+   "op": "PIN",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R21/R21__PIN_11.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R15__POLARITY_03",
+   "kind": "mutant",
+   "req": "R15",
+   "op": "POLARITY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R15/R15__POLARITY_03.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R22__REQ_RESP_01",
+   "kind": "mutant",
+   "req": "R22",
+   "op": "REQ_RESP",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R22/R22__REQ_RESP_01.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R20__WIN_M1_03",
+   "kind": "mutant",
+   "req": "R20",
+   "op": "WIN_M1",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R20/R20__WIN_M1_03.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R03__WIN_P1_02",
+   "kind": "mutant",
+   "req": "R03",
+   "op": "WIN_P1",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R03/R03__WIN_P1_02.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T03-ext__BOUND_07",
+   "kind": "mutant",
+   "req": "T03-ext",
+   "op": "BOUND",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T03-ext/T03-ext__BOUND_07.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T04__CLAUSE_T_34",
+   "kind": "mutant",
+   "req": "T04",
+   "op": "CLAUSE_T",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T04/T04__CLAUSE_T_34.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T04__DROP_ERR_23",
+   "kind": "mutant",
+   "req": "T04",
+   "op": "DROP_ERR",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T04/T04__DROP_ERR_23.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T03__DROP_FILTER_20",
+   "kind": "mutant",
+   "req": "T03",
+   "op": "DROP_FILTER",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T03/T03__DROP_FILTER_20.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T14__DROP_GUARD_06",
+   "kind": "mutant",
+   "req": "T14",
+   "op": "DROP_GUARD",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T14/T14__DROP_GUARD_06.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T04__DROP_KEY_20",
+   "kind": "mutant",
+   "req": "T04",
+   "op": "DROP_KEY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T04/T04__DROP_KEY_20.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T04__EFFECT_29",
+   "kind": "mutant",
+   "req": "T04",
+   "op": "EFFECT",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T04/T04__EFFECT_29.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T05-ext__PIN_10",
+   "kind": "mutant",
+   "req": "T05-ext",
+   "op": "PIN",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T05-ext/T05-ext__PIN_10.dw",
+   "event_schema": "unpinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T15__POLARITY_05",
+   "kind": "mutant",
+   "req": "T15",
+   "op": "POLARITY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T15/T15__POLARITY_05.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T07-ext__REQ_RESP_01",
+   "kind": "mutant",
+   "req": "T07-ext",
+   "op": "REQ_RESP",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T07-ext/T07-ext__REQ_RESP_01.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T04__WIN_M1_11",
+   "kind": "mutant",
+   "req": "T04",
+   "op": "WIN_M1",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T04/T04__WIN_M1_11.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R13-src__BOUND_02",
+   "kind": "mutant",
+   "req": "R13-src",
+   "op": "BOUND",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R13-src/R13-src__BOUND_02.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R21-src__CLAUSE_T_05",
+   "kind": "mutant",
+   "req": "R21-src",
+   "op": "CLAUSE_T",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R21-src/R21-src__CLAUSE_T_05.dw",
+   "event_schema": "pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R19__DROP_ERR_06",
+   "kind": "mutant",
+   "req": "R19",
+   "op": "DROP_ERR",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R19/R19__DROP_ERR_06.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R07__DROP_FILTER_09",
+   "kind": "mutant",
+   "req": "R07",
+   "op": "DROP_FILTER",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R07/R07__DROP_FILTER_09.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R25__DROP_GUARD_05",
+   "kind": "mutant",
+   "req": "R25",
+   "op": "DROP_GUARD",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R25/R25__DROP_GUARD_05.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R02__DROP_KEY_04",
+   "kind": "mutant",
+   "req": "R02",
+   "op": "DROP_KEY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R02/R02__DROP_KEY_04.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R27__EFFECT_09",
+   "kind": "mutant",
+   "req": "R27",
+   "op": "EFFECT",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R27/R27__EFFECT_09.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R07__PIN_13",
+   "kind": "mutant",
+   "req": "R07",
+   "op": "PIN",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R07/R07__PIN_13.dw",
+   "event_schema": "unpinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R10__POLARITY_03",
+   "kind": "mutant",
+   "req": "R10",
+   "op": "POLARITY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R10/R10__POLARITY_03.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R11__REQ_RESP_01",
+   "kind": "mutant",
+   "req": "R11",
+   "op": "REQ_RESP",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R11/R11__REQ_RESP_01.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R05__WIN_M1_02",
+   "kind": "mutant",
+   "req": "R05",
+   "op": "WIN_M1",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R05/R05__WIN_M1_02.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R28__WIN_P1_03",
+   "kind": "mutant",
+   "req": "R28",
+   "op": "WIN_P1",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R28/R28__WIN_P1_03.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T04__BOUND_07",
+   "kind": "mutant",
+   "req": "T04",
+   "op": "BOUND",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T04/T04__BOUND_07.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T05-ext__CLAUSE_T_08",
+   "kind": "mutant",
+   "req": "T05-ext",
+   "op": "CLAUSE_T",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T05-ext/T05-ext__CLAUSE_T_08.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T14-ext__DROP_ERR_09",
+   "kind": "mutant",
+   "req": "T14-ext",
+   "op": "DROP_ERR",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T14-ext/T14-ext__DROP_ERR_09.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T06__DROP_FILTER_05",
+   "kind": "mutant",
+   "req": "T06",
+   "op": "DROP_FILTER",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T06/T06__DROP_FILTER_05.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T03-ext__DROP_KEY_37",
+   "kind": "mutant",
+   "req": "T03-ext",
+   "op": "DROP_KEY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T03-ext/T03-ext__DROP_KEY_37.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T07-ext__EFFECT_56",
+   "kind": "mutant",
+   "req": "T07-ext",
+   "op": "EFFECT",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T07-ext/T07-ext__EFFECT_56.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T06__PIN_14",
+   "kind": "mutant",
+   "req": "T06",
+   "op": "PIN",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T06/T06__PIN_14.dw",
+   "event_schema": "unpinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T06__POLARITY_07",
+   "kind": "mutant",
+   "req": "T06",
+   "op": "POLARITY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T06/T06__POLARITY_07.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T04__REQ_RESP_02",
+   "kind": "mutant",
+   "req": "T04",
+   "op": "REQ_RESP",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T04/T04__REQ_RESP_02.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T07-ext__WIN_M1_23",
+   "kind": "mutant",
+   "req": "T07-ext",
+   "op": "WIN_M1",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T07-ext/T07-ext__WIN_M1_23.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R14__BOUND_03",
+   "kind": "mutant",
+   "req": "R14",
+   "op": "BOUND",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R14/R14__BOUND_03.dw",
+   "event_schema": "pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R12__CLAUSE_T_05",
+   "kind": "mutant",
+   "req": "R12",
+   "op": "CLAUSE_T",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R12/R12__CLAUSE_T_05.dw",
+   "event_schema": "pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R06__DROP_ERR_12",
+   "kind": "mutant",
+   "req": "R06",
+   "op": "DROP_ERR",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R06/R06__DROP_ERR_12.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R24__DROP_FILTER_04",
+   "kind": "mutant",
+   "req": "R24",
+   "op": "DROP_FILTER",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R24/R24__DROP_FILTER_04.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R06__DROP_KEY_10",
+   "kind": "mutant",
+   "req": "R06",
+   "op": "DROP_KEY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R06/R06__DROP_KEY_10.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R05__EFFECT_11",
+   "kind": "mutant",
+   "req": "R05",
+   "op": "EFFECT",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R05/R05__EFFECT_11.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R28__PIN_07",
+   "kind": "mutant",
+   "req": "R28",
+   "op": "PIN",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R28/R28__PIN_07.dw",
+   "event_schema": "pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R19__POLARITY_07",
+   "kind": "mutant",
+   "req": "R19",
+   "op": "POLARITY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R19/R19__POLARITY_07.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R16__REQ_RESP_01",
+   "kind": "mutant",
+   "req": "R16",
+   "op": "REQ_RESP",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R16/R16__REQ_RESP_01.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R07__WIN_M1_06",
+   "kind": "mutant",
+   "req": "R07",
+   "op": "WIN_M1",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R07/R07__WIN_M1_06.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R02__WIN_P1_03",
+   "kind": "mutant",
+   "req": "R02",
+   "op": "WIN_P1",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R02/R02__WIN_P1_03.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T14-ext__BOUND_03",
+   "kind": "mutant",
+   "req": "T14-ext",
+   "op": "BOUND",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T14-ext/T14-ext__BOUND_03.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T12-ext__CLAUSE_T_10",
+   "kind": "mutant",
+   "req": "T12-ext",
+   "op": "CLAUSE_T",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T12-ext/T12-ext__CLAUSE_T_10.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T03-ext__DROP_ERR_55",
+   "kind": "mutant",
+   "req": "T03-ext",
+   "op": "DROP_ERR",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T03-ext/T03-ext__DROP_ERR_55.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T03-ext__DROP_FILTER_49",
+   "kind": "mutant",
+   "req": "T03-ext",
+   "op": "DROP_FILTER",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T03-ext/T03-ext__DROP_FILTER_49.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T03__DROP_KEY_15",
+   "kind": "mutant",
+   "req": "T03",
+   "op": "DROP_KEY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T03/T03__DROP_KEY_15.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T12-ext__EFFECT_08",
+   "kind": "mutant",
+   "req": "T12-ext",
+   "op": "EFFECT",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T12-ext/T12-ext__EFFECT_08.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T15__PIN_08",
+   "kind": "mutant",
+   "req": "T15",
+   "op": "PIN",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T15/T15__PIN_08.dw",
+   "event_schema": "unpinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T03__POLARITY_26",
+   "kind": "mutant",
+   "req": "T03",
+   "op": "POLARITY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T03/T03__POLARITY_26.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T11__REQ_RESP_03",
+   "kind": "mutant",
+   "req": "T11",
+   "op": "REQ_RESP",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T11/T11__REQ_RESP_03.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T17-ext__WIN_M1_03",
+   "kind": "mutant",
+   "req": "T17-ext",
+   "op": "WIN_M1",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T17-ext/T17-ext__WIN_M1_03.dw",
+   "event_schema": "session-pinned-30d",
+   "seeds": 200
+  },
+  {
+   "unit": "R21__BOUND_02",
+   "kind": "mutant",
+   "req": "R21",
+   "op": "BOUND",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R21/R21__BOUND_02.dw",
+   "event_schema": "pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R22__CLAUSE_T_10",
+   "kind": "mutant",
+   "req": "R22",
+   "op": "CLAUSE_T",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R22/R22__CLAUSE_T_10.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R18__DROP_ERR_05",
+   "kind": "mutant",
+   "req": "R18",
+   "op": "DROP_ERR",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R18/R18__DROP_ERR_05.dw",
+   "event_schema": "pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R14__DROP_FILTER_08",
+   "kind": "mutant",
+   "req": "R14",
+   "op": "DROP_FILTER",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R14/R14__DROP_FILTER_08.dw",
+   "event_schema": "pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R05__DROP_KEY_07",
+   "kind": "mutant",
+   "req": "R05",
+   "op": "DROP_KEY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R05/R05__DROP_KEY_07.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R19__EFFECT_08",
+   "kind": "mutant",
+   "req": "R19",
+   "op": "EFFECT",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R19/R19__EFFECT_08.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R13-src__PIN_07",
+   "kind": "mutant",
+   "req": "R13-src",
+   "op": "PIN",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R13-src/R13-src__PIN_07.dw",
+   "event_schema": "unpinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R04__POLARITY_06",
+   "kind": "mutant",
+   "req": "R04",
+   "op": "POLARITY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R04/R04__POLARITY_06.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R15__REQ_RESP_01",
+   "kind": "mutant",
+   "req": "R15",
+   "op": "REQ_RESP",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R15/R15__REQ_RESP_01.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R21__WIN_M1_03",
+   "kind": "mutant",
+   "req": "R21",
+   "op": "WIN_M1",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R21/R21__WIN_M1_03.dw",
+   "event_schema": "pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R06__WIN_P1_06",
+   "kind": "mutant",
+   "req": "R06",
+   "op": "WIN_P1",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R06/R06__WIN_P1_06.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T04__BOUND_06",
+   "kind": "mutant",
+   "req": "T04",
+   "op": "BOUND",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T04/T04__BOUND_06.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T02__CLAUSE_T_29",
+   "kind": "mutant",
+   "req": "T02",
+   "op": "CLAUSE_T",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T02/T02__CLAUSE_T_29.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T04__DROP_ERR_21",
+   "kind": "mutant",
+   "req": "T04",
+   "op": "DROP_ERR",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T04/T04__DROP_ERR_21.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T07__DROP_FILTER_16",
+   "kind": "mutant",
+   "req": "T07",
+   "op": "DROP_FILTER",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T07/T07__DROP_FILTER_16.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T07-ext__DROP_KEY_27",
+   "kind": "mutant",
+   "req": "T07-ext",
+   "op": "DROP_KEY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T07-ext/T07-ext__DROP_KEY_27.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T02__EFFECT_26",
+   "kind": "mutant",
+   "req": "T02",
+   "op": "EFFECT",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T02/T02__EFFECT_26.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T07-ext__PIN_66",
+   "kind": "mutant",
+   "req": "T07-ext",
+   "op": "PIN",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T07-ext/T07-ext__PIN_66.dw",
+   "event_schema": "unpinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T12-ext__POLARITY_06",
+   "kind": "mutant",
+   "req": "T12-ext",
+   "op": "POLARITY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T12-ext/T12-ext__POLARITY_06.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T03-ext__REQ_RESP_03",
+   "kind": "mutant",
+   "req": "T03-ext",
+   "op": "REQ_RESP",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T03-ext/T03-ext__REQ_RESP_03.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T14-ext__WIN_M1_04",
+   "kind": "mutant",
+   "req": "T14-ext",
+   "op": "WIN_M1",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T14-ext/T14-ext__WIN_M1_04.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R15__BOUND_02",
+   "kind": "mutant",
+   "req": "R15",
+   "op": "BOUND",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R15/R15__BOUND_02.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R27__CLAUSE_T_10",
+   "kind": "mutant",
+   "req": "R27",
+   "op": "CLAUSE_T",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R27/R27__CLAUSE_T_10.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R08__DROP_ERR_10",
+   "kind": "mutant",
+   "req": "R08",
+   "op": "DROP_ERR",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R08/R08__DROP_ERR_10.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R06__DROP_FILTER_11",
+   "kind": "mutant",
+   "req": "R06",
+   "op": "DROP_FILTER",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R06/R06__DROP_FILTER_11.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R27__DROP_KEY_05",
+   "kind": "mutant",
+   "req": "R27",
+   "op": "DROP_KEY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R27/R27__DROP_KEY_05.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R30__EFFECT_04",
+   "kind": "mutant",
+   "req": "R30",
+   "op": "EFFECT",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R30/R30__EFFECT_04.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R27__PIN_12",
+   "kind": "mutant",
+   "req": "R27",
+   "op": "PIN",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R27/R27__PIN_12.dw",
+   "event_schema": "unpinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R28__POLARITY_04",
+   "kind": "mutant",
+   "req": "R28",
+   "op": "POLARITY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R28/R28__POLARITY_04.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R29__REQ_RESP_01",
+   "kind": "mutant",
+   "req": "R29",
+   "op": "REQ_RESP",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R29/R29__REQ_RESP_01.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R04__WIN_M1_02",
+   "kind": "mutant",
+   "req": "R04",
+   "op": "WIN_M1",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R04/R04__WIN_M1_02.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R25__WIN_P1_02",
+   "kind": "mutant",
+   "req": "R25",
+   "op": "WIN_P1",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R25/R25__WIN_P1_02.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T07-ext__BOUND_06",
+   "kind": "mutant",
+   "req": "T07-ext",
+   "op": "BOUND",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T07-ext/T07-ext__BOUND_06.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T01__CLAUSE_T_09",
+   "kind": "mutant",
+   "req": "T01",
+   "op": "CLAUSE_T",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T01/T01__CLAUSE_T_09.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T07-ext__DROP_ERR_50",
+   "kind": "mutant",
+   "req": "T07-ext",
+   "op": "DROP_ERR",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T07-ext/T07-ext__DROP_ERR_50.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T09__DROP_FILTER_05",
+   "kind": "mutant",
+   "req": "T09",
+   "op": "DROP_FILTER",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T09/T09__DROP_FILTER_05.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T02__DROP_KEY_19",
+   "kind": "mutant",
+   "req": "T02",
+   "op": "DROP_KEY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T02/T02__DROP_KEY_19.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T03__EFFECT_32",
+   "kind": "mutant",
+   "req": "T03",
+   "op": "EFFECT",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T03/T03__EFFECT_32.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T07__PIN_29",
+   "kind": "mutant",
+   "req": "T07",
+   "op": "PIN",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T07/T07__PIN_29.dw",
+   "event_schema": "unpinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T07__POLARITY_20",
+   "kind": "mutant",
+   "req": "T07",
+   "op": "POLARITY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T07/T07__POLARITY_20.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T14__REQ_RESP_02",
+   "kind": "mutant",
+   "req": "T14",
+   "op": "REQ_RESP",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T14/T14__REQ_RESP_02.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T02__WIN_M1_08",
+   "kind": "mutant",
+   "req": "T02",
+   "op": "WIN_M1",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T02/T02__WIN_M1_08.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R12__BOUND_02",
+   "kind": "mutant",
+   "req": "R12",
+   "op": "BOUND",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R12/R12__BOUND_02.dw",
+   "event_schema": "pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R05__CLAUSE_T_12",
+   "kind": "mutant",
+   "req": "R05",
+   "op": "CLAUSE_T",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R05/R05__CLAUSE_T_12.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R21__DROP_ERR_07",
+   "kind": "mutant",
+   "req": "R21",
+   "op": "DROP_ERR",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R21/R21__DROP_ERR_07.dw",
+   "event_schema": "pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R04__DROP_FILTER_05",
+   "kind": "mutant",
+   "req": "R04",
+   "op": "DROP_FILTER",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R04/R04__DROP_FILTER_05.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R08__DROP_KEY_07",
+   "kind": "mutant",
+   "req": "R08",
+   "op": "DROP_KEY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R08/R08__DROP_KEY_07.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R12__EFFECT_04",
+   "kind": "mutant",
+   "req": "R12",
+   "op": "EFFECT",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R12/R12__EFFECT_04.dw",
+   "event_schema": "pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R13__PIN_06",
+   "kind": "mutant",
+   "req": "R13",
+   "op": "PIN",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R13/R13__PIN_06.dw",
+   "event_schema": "pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R22__POLARITY_08",
+   "kind": "mutant",
+   "req": "R22",
+   "op": "POLARITY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R22/R22__POLARITY_08.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R20__REQ_RESP_01",
+   "kind": "mutant",
+   "req": "R20",
+   "op": "REQ_RESP",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R20/R20__REQ_RESP_01.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R02__WIN_M1_02",
+   "kind": "mutant",
+   "req": "R02",
+   "op": "WIN_M1",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R02/R02__WIN_M1_02.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R24__WIN_P1_02",
+   "kind": "mutant",
+   "req": "R24",
+   "op": "WIN_P1",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R24/R24__WIN_P1_02.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T04__BOUND_05",
+   "kind": "mutant",
+   "req": "T04",
+   "op": "BOUND",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T04/T04__BOUND_05.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T07-ext__CLAUSE_T_64",
+   "kind": "mutant",
+   "req": "T07-ext",
+   "op": "CLAUSE_T",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T07-ext/T07-ext__CLAUSE_T_64.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T04__DROP_ERR_22",
+   "kind": "mutant",
+   "req": "T04",
+   "op": "DROP_ERR",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T04/T04__DROP_ERR_22.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T03-ext__DROP_FILTER_50",
+   "kind": "mutant",
+   "req": "T03-ext",
+   "op": "DROP_FILTER",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T03-ext/T03-ext__DROP_FILTER_50.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T08-ext__DROP_KEY_03",
+   "kind": "mutant",
+   "req": "T08-ext",
+   "op": "DROP_KEY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T08-ext/T08-ext__DROP_KEY_03.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T12__EFFECT_07",
+   "kind": "mutant",
+   "req": "T12",
+   "op": "EFFECT",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T12/T12__EFFECT_07.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T01__PIN_12",
+   "kind": "mutant",
+   "req": "T01",
+   "op": "PIN",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T01/T01__PIN_12.dw",
+   "event_schema": "unpinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T08__POLARITY_04",
+   "kind": "mutant",
+   "req": "T08",
+   "op": "POLARITY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T08/T08__POLARITY_04.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T11__REQ_RESP_01",
+   "kind": "mutant",
+   "req": "T11",
+   "op": "REQ_RESP",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T11/T11__REQ_RESP_01.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "T02__WIN_M1_03",
+   "kind": "mutant",
+   "req": "T02",
+   "op": "WIN_M1",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/T02/T02__WIN_M1_03.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R06__BOUND_02",
+   "kind": "mutant",
+   "req": "R06",
+   "op": "BOUND",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R06/R06__BOUND_02.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R16__CLAUSE_T_05",
+   "kind": "mutant",
+   "req": "R16",
+   "op": "CLAUSE_T",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R16/R16__CLAUSE_T_05.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R09__DROP_ERR_10",
+   "kind": "mutant",
+   "req": "R09",
+   "op": "DROP_ERR",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R09/R09__DROP_ERR_10.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R27__DROP_FILTER_06",
+   "kind": "mutant",
+   "req": "R27",
+   "op": "DROP_FILTER",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R27/R27__DROP_FILTER_06.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R19__DROP_KEY_05",
+   "kind": "mutant",
+   "req": "R19",
+   "op": "DROP_KEY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R19/R19__DROP_KEY_05.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R13__EFFECT_04",
+   "kind": "mutant",
+   "req": "R13",
+   "op": "EFFECT",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R13/R13__EFFECT_04.dw",
+   "event_schema": "session-pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R06__PIN_16",
+   "kind": "mutant",
+   "req": "R06",
+   "op": "PIN",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R06/R06__PIN_16.dw",
+   "event_schema": "pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "R18__POLARITY_06",
+   "kind": "mutant",
+   "req": "R18",
+   "op": "POLARITY",
+   "class": "sequential-detectable",
+   "policy_file": "phase3/mutants/R18/R18__POLARITY_06.dw",
+   "event_schema": "pinned",
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R01",
+   "kind": "control",
+   "req": "R01",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R01.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R02",
+   "kind": "control",
+   "req": "R02",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R02.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R03",
+   "kind": "control",
+   "req": "R03",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R03.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R04",
+   "kind": "control",
+   "req": "R04",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R04.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R05",
+   "kind": "control",
+   "req": "R05",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R05.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R06",
+   "kind": "control",
+   "req": "R06",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R06.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R07",
+   "kind": "control",
+   "req": "R07",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R07.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R08",
+   "kind": "control",
+   "req": "R08",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R08.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R09",
+   "kind": "control",
+   "req": "R09",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R09.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R10",
+   "kind": "control",
+   "req": "R10",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R10.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R11",
+   "kind": "control",
+   "req": "R11",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R11.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R12",
+   "kind": "control",
+   "req": "R12",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R12.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R13-src",
+   "kind": "control",
+   "req": "R13-src",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R13-src.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R13",
+   "kind": "control",
+   "req": "R13",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R13.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R14",
+   "kind": "control",
+   "req": "R14",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R14.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R15",
+   "kind": "control",
+   "req": "R15",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R15.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R16",
+   "kind": "control",
+   "req": "R16",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R16.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R17-alt",
+   "kind": "control",
+   "req": "R17-alt",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R17-alt.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R17",
+   "kind": "control",
+   "req": "R17",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R17.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R18",
+   "kind": "control",
+   "req": "R18",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R18.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R19",
+   "kind": "control",
+   "req": "R19",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R19.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R20",
+   "kind": "control",
+   "req": "R20",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R20.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R21-src",
+   "kind": "control",
+   "req": "R21-src",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R21-src.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R21",
+   "kind": "control",
+   "req": "R21",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R21.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R22",
+   "kind": "control",
+   "req": "R22",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R22.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R23",
+   "kind": "control",
+   "req": "R23",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R23.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R24",
+   "kind": "control",
+   "req": "R24",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R24.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R25",
+   "kind": "control",
+   "req": "R25",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R25.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R26",
+   "kind": "control",
+   "req": "R26",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R26.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R27",
+   "kind": "control",
+   "req": "R27",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R27.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R28",
+   "kind": "control",
+   "req": "R28",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R28.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R29",
+   "kind": "control",
+   "req": "R29",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R29.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-R30",
+   "kind": "control",
+   "req": "R30",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/R30.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-T01",
+   "kind": "control",
+   "req": "T01",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/T01.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-T02",
+   "kind": "control",
+   "req": "T02",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/T02.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-T03-ext",
+   "kind": "control",
+   "req": "T03-ext",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/T03-ext.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-T03",
+   "kind": "control",
+   "req": "T03",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/T03.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-T04",
+   "kind": "control",
+   "req": "T04",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/T04.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-T05-ext",
+   "kind": "control",
+   "req": "T05-ext",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/T05-ext.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-T05",
+   "kind": "control",
+   "req": "T05",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/T05.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-T06",
+   "kind": "control",
+   "req": "T06",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/T06.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-T07-ext",
+   "kind": "control",
+   "req": "T07-ext",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/T07-ext.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-T07",
+   "kind": "control",
+   "req": "T07",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/T07.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-T08-ext",
+   "kind": "control",
+   "req": "T08-ext",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/T08-ext.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-T08",
+   "kind": "control",
+   "req": "T08",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/T08.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-T09",
+   "kind": "control",
+   "req": "T09",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/T09.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-T10",
+   "kind": "control",
+   "req": "T10",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/T10.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-T11",
+   "kind": "control",
+   "req": "T11",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/T11.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-T12-ext",
+   "kind": "control",
+   "req": "T12-ext",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/T12-ext.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-T12",
+   "kind": "control",
+   "req": "T12",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/T12.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-T13",
+   "kind": "control",
+   "req": "T13",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/T13.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-T14-ext",
+   "kind": "control",
+   "req": "T14-ext",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/T14-ext.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-T14",
+   "kind": "control",
+   "req": "T14",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/T14.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-T15",
+   "kind": "control",
+   "req": "T15",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/T15.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-T16-ext",
+   "kind": "control",
+   "req": "T16-ext",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/T16-ext.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-T16",
+   "kind": "control",
+   "req": "T16",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/T16.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-T17-ext",
+   "kind": "control",
+   "req": "T17-ext",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/T17-ext.dw",
+   "event_schema": null,
+   "seeds": 200
+  },
+  {
+   "unit": "REF-T17",
+   "kind": "control",
+   "req": "T17",
+   "op": "-",
+   "class": "negative-control",
+   "policy_file": "phase1/policies/T17.dw",
+   "event_schema": null,
+   "seeds": 200
+  }
+ ]
+}

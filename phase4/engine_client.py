@@ -7,6 +7,7 @@ lines one at a time and get each decision's verdict. Semantics are those of
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from typing import Optional
 
@@ -19,7 +20,11 @@ class EngineError(RuntimeError):
 
 class Engine:
     def __init__(self, image: str = IMAGE):
-        self.p = subprocess.Popen(["docker", "run", "--rm", "-i", image], stdin=subprocess.PIPE,
+        # DW_SERVE_BIN: run the dw-serve binary directly (no Docker), e.g. on a server. The
+        # binary is the one copied out of the dw-serve:v1.2.0 image (checked by its sha256).
+        native = os.environ.get("DW_SERVE_BIN")
+        cmd = [native] if native else ["docker", "run", "--rm", "-i", image]
+        self.p = subprocess.Popen(cmd, stdin=subprocess.PIPE,
                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1,
                                   encoding="utf-8")
 

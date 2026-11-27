@@ -265,7 +265,7 @@ Goal: an independent definition of "correct" that is not just a copy of the poli
 - [ ] Write **Oracle B** independently: a second implementation, or EnfFlash / MonPoly where the rule fits (both peer-reviewed, from the ETH Zurich group).
 - [ ] Do not use Dogwood's `expected.out` files as oracle ground truth. They are Dogwood's own output (Phase 0 harness check only).
 - [ ] Build a hand-labeled trace set (stratified across families and edge cases).
-- [ ] Get a second person to label a sample. Report Cohen's κ (target ≥ 0.8).
+- [ ] Get a second person to label a sample. Report Cohen's κ (target ≥ 0.8). *Deviation (2026-11-27):* labelers are AI annotators from different model families instead of two people, plus human adjudication of the items where they disagree with each other or with the oracle; reported as AI annotation, not human labels. **LLM-1 done:** κ = 0.963 vs Oracle A on 55 of 56 items; its one disagreement (I049) and one "ambiguous" (I011) are kit-wording gaps, not oracle errors (`phase2/labeling/results-llm-1.md`). Still to do: record LLM-1's model name; a second annotator from another family (Qwen on DeepGPU3); human check of disagreements.
 - [ ] Validate oracles with mutants: each oracle must reject known-bad traces. An oracle check that no mutant ever fails is suspect (OSS Verify: a property no change can make fail checks nothing).
 
 **Exit criteria:** both oracles agree with each other and with human labels on the validation set.
@@ -371,7 +371,7 @@ Every shrunk counterexample goes into exactly one bin:
 
 Goal: estimate effect sizes so the main study is sized properly.
 
-- [x] Run all generators on about 30 mutants plus their negative controls. **Done (2026-11-26):** all 14 concurrency-only mutants + 16 sequential-detectable ones (spanning 20 requirements, both strata), 30 seeds, B10-B80; negative controls from `phase4/smoke.txt`. *Deviation:* mutants chosen by class, not by 5 + 3 requirements, because only 14 concurrency-only mutants exist.
+- [x] Run all generators on about 30 mutants plus their negative controls. **Done (2026-11-26):** all 14 concurrency-only mutants + 16 sequential-detectable ones (spanning 22 requirements, both strata), 30 seeds, B10-B80; negative controls from `phase4/smoke.txt`. *Deviation:* mutants chosen by class, not by 5 + 3 requirements, because only 14 concurrency-only mutants exist.
 - [x] Estimate per-mutant kill probabilities and variance (`phase5/README.md`, `phase5/pilot-analysis.txt`). On concurrency-only mutants at B80: AWARE 0.15, CONC 0.08, EXH 0.01, SEQ 0.00.
 - [ ] Decide final seed count and budget levels from the pilot. **Proposal awaiting approval** in `phase5/README.md`: budgets to B320, 1,000 seeds for concurrency-only mutants and RF05c, a 160-mutant stratified sequential subset at 200 seeds (a deviation from "all mutants × 1,000 seeds" in Phase 6, for compute), about 22 hours.
 
