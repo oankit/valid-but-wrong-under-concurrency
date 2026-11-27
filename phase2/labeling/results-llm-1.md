@@ -1,9 +1,13 @@
 # Labeler LLM-1: results (2026-11-27)
 
-**Labeler:** an AI model, run by the study author outside this repository on `kit.html`
-(56 items), without the key. Labels: `labels-llm-1.json`. The model name and version are
-**not yet recorded** (to add). This is an AI annotation, not a human one, and is reported
-separately from human labels.
+**Labeler:** GPT 6.2 (OpenAI), run by the study author outside this repository on kit v1
+(`kit.html`, 56 items), without the key. Labels: `labels-llm-1.json`. This is an AI
+annotation, not a human one, and is reported separately from human labels.
+
+**Human adjudication (study author, 2026-11-27):** accepted the analysis below for both I049
+and I011 (Oracle A's verdicts stand; both items are kit-wording gaps). Kit v2 adds one
+clarifying note to the T02 items (I029, I049) and the T17-ext items (I011, I014); items and
+key are otherwise unchanged (`build_kit.py`, `NOTES`). Later labelers use kit v2.
 
 ## Agreement with Oracle A (`python phase2/kappa.py phase2/labeling/labels-llm-1.json`)
 

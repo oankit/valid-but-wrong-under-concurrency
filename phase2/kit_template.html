@@ -81,6 +81,7 @@ function card(it, n) {
     <div class="rule">${esc(it.title)}: ${esc(it.rule)}</div>
     <div class="readings"><span><b>counts</b> ${esc(rd.counts)}</span><span><b>sharing</b> ${esc(rd.sharing)}</span>
       <span><b>key</b> ${esc(rd.key)}</span><span><b>window</b> ${esc(rd.window)}</span><span><b>boundary</b> ${esc(rd.boundary)}</span></div>
+    ${it.note ? `<div class="readings"><b>note</b> ${esc(it.note)}</div>` : ""}
     <div class="scroll"><table><thead><tr><th>time</th><th>age</th><th>who</th><th>session</th><th>event</th><th>action</th><th>details</th><th>call</th></tr></thead>
       <tbody>${rows}</tbody></table></div>
     <div class="choices">Should the highlighted request be allowed? ${opt("ALLOW")} ${opt("DENY")} ${opt("ambiguous")}</div>

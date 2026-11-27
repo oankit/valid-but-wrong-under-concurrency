@@ -87,6 +87,15 @@ def pick(rid: str, rng: random.Random) -> list[dict]:
     return items
 
 
+# Kit v2 (2026-11-27): clarifications added after labeler LLM-1 found two wording gaps
+# (phase2/labeling/results-llm-1.md). They restate the frozen readings; no verdict changes.
+NOTES = {
+    "T02": "If no user has been authenticated yet, this rule does not apply "
+           "(authenticating before acting is a separate rule, T01).",
+    "T17-ext": "The cap sums the mb field (megabytes) of allowed refuels; gb_amount is not used by this rule.",
+}
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     rq = reqs()
@@ -104,6 +113,7 @@ def main() -> None:
         out_items.append({
             "id": iid, "req": it["req"], "title": r["title"], "rule": r["rule"],
             "provenance": r.get("provenance", ""), "readings": r["readings"], "rows": it["rows"],
+            **({"note": NOTES[it["req"]]} if it["req"] in NOTES else {}),
         })
     (OUT / "items.json").write_text(json.dumps(out_items, indent=1), encoding="utf-8", newline="\n")
     (OUT / "key.json").write_text(json.dumps(key, indent=1), encoding="utf-8", newline="\n")

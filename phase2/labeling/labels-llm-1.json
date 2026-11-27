@@ -1,6 +1,6 @@
 {
  "labeler": "LLM-1",
- "kind": "AI-generated annotation (not a human labeler); model not recorded by the user; received 2026-11-27 as pasted text",
+ "kind": "AI-generated annotation (not a human labeler); model GPT 6.2 (OpenAI); kit v1; received 2026-11-27 as pasted text",
  "labels": {
   "I001": {"label": "DENY", "note": "Missing matching billing snapshot and line lookup."},
   "I002": {"label": "DENY", "note": "An exchange for order a is already in flight."},

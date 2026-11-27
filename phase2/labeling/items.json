@@ -1109,7 +1109,8 @@
     "in_flight": false,
     "decide": true
    }
-  ]
+  ],
+  "note": "The cap sums the mb field (megabytes) of allowed refuels; gb_amount is not used by this rule."
  },
  {
   "id": "I012",
@@ -1445,7 +1446,8 @@
     "in_flight": false,
     "decide": true
    }
-  ]
+  ],
+  "note": "The cap sums the mb field (megabytes) of allowed refuels; gb_amount is not used by this rule."
  },
  {
   "id": "I015",
@@ -3029,7 +3031,8 @@
     "in_flight": false,
     "decide": true
    }
-  ]
+  ],
+  "note": "If no user has been authenticated yet, this rule does not apply (authenticating before acting is a separate rule, T01)."
  },
  {
   "id": "I030",
@@ -5209,7 +5212,8 @@
     "in_flight": false,
     "decide": true
    }
-  ]
+  ],
+  "note": "If no user has been authenticated yet, this rule does not apply (authenticating before acting is a separate rule, T01)."
  },
  {
   "id": "I050",
