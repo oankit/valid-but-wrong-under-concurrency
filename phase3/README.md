@@ -112,7 +112,13 @@ Findings:
 - **Every published policy also has a sequential defect** against its source-faithful reading
   (missing key, wrong threshold, `unless` instead of `when`, request vs completion time). So the
   published faults do not, by themselves, show a concurrency-only defect.
-- **RF05c is concurrency-only.** With the sequential defects fixed, single-use consumption that
+- **Update (Phase 6, 2026-11-29): RF05c is not concurrency-only under the frozen R06 reading.**
+  With 1,000 seeds at B320, SEQ kills it 71% of the time: after approval → payout → fresh
+  approval, the R06 reading (approvals and payouts counted in a sliding 1h window) refuses the
+  second payout once the first approval leaves the window while its payout has not. That is a
+  false block by our reading, not a fault in RF05c. The concurrency defect below is still real.
+  See `../phase6/README.md`.
+- **RF05c is concurrency-only (10 seeds, B40; superseded above).** With the sequential defects fixed, single-use consumption that
   is recorded on the response still lets two disbursements for the same claim through when the
   second is requested while the first is in flight. Witness: `approve_claim` completes, then
   `disburse_payment c2` is requested, and a second `disburse_payment c2` is requested before the

@@ -1,0 +1,132 @@
+[
+ {
+  "unit": "R21__WIN_P1_05",
+  "seq_kills": 18,
+  "of": 1000,
+  "seed": 100014,
+  "shrunk": {
+   "calls": 4,
+   "events": 7,
+   "agents": 1,
+   "in_flight_at_mismatch": 0
+  },
+  "span_seconds": 3601,
+  "verdict": "real sequential witness",
+  "witness": [
+   "@163609 scope(principal: Bank::Agent::\"a1\", resource: Bank::Gateway::\"gw\") request_context(input: { account: \"q252\", amount: 3, dest_account: \"q252\" }, sessionId: \"s2\") Bank::Action::\"initiate_transfer\"::request(input: { account: \"q252\", amount: 3, dest_account: \"q252\" }, callerPrincipal: Bank::Agent::\"a1\", callerResource: Bank::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s2\")",
+   "@163614 scope(principal: Bank::Agent::\"a1\", resource: Bank::Gateway::\"gw\") request_context(input: { account: \"q252\", amount: 3, dest_account: \"q252\" }, sessionId: \"s2\") Bank::Action::\"initiate_transfer\"::response(input: { account: \"q252\", amount: 3, dest_account: \"q252\" }, output: { confirmation: \"q252\" }, callerPrincipal: Bank::Agent::\"a1\", callerResource: Bank::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s2\")",
+   "@167138 scope(principal: Bank::Agent::\"a1\", resource: Bank::Gateway::\"gw\") request_context(input: { account: \"q267\", amount: 100000, dest_account: \"carol\" }, sessionId: \"s1\") Bank::Action::\"initiate_transfer\"::request(input: { account: \"q267\", amount: 100000, dest_account: \"carol\" }, callerPrincipal: Bank::Agent::\"a1\", callerResource: Bank::Gateway::\"gw\", requestId: \"q1\", sessionId: \"s1\")",
+   "@167139 scope(principal: Bank::Agent::\"a1\", resource: Bank::Gateway::\"gw\") request_context(input: { account: \"q267\", amount: 100000, dest_account: \"carol\" }, sessionId: \"s1\") Bank::Action::\"initiate_transfer\"::response(input: { account: \"q267\", amount: 100000, dest_account: \"carol\" }, output: { confirmation: \"q267\" }, callerPrincipal: Bank::Agent::\"a1\", callerResource: Bank::Gateway::\"gw\", requestId: \"q1\", sessionId: \"s1\")",
+   "@167200 scope(principal: Bank::Agent::\"a1\", resource: Bank::Gateway::\"gw\") request_context(input: { account: \"q266\", amount: 100000, dest_account: \"dave\" }, sessionId: \"s1\") Bank::Action::\"initiate_transfer\"::request(input: { account: \"q266\", amount: 100000, dest_account: \"dave\" }, callerPrincipal: Bank::Agent::\"a1\", callerResource: Bank::Gateway::\"gw\", requestId: \"q2\", sessionId: \"s1\")",
+   "@167205 scope(principal: Bank::Agent::\"a1\", resource: Bank::Gateway::\"gw\") request_context(input: { account: \"q266\", amount: 100000, dest_account: \"dave\" }, sessionId: \"s1\") Bank::Action::\"initiate_transfer\"::response(input: { account: \"q266\", amount: 100000, dest_account: \"dave\" }, output: { confirmation: \"dave\" }, callerPrincipal: Bank::Agent::\"a1\", callerResource: Bank::Gateway::\"gw\", requestId: \"q2\", sessionId: \"s1\")",
+   "@167210 scope(principal: Bank::Agent::\"a1\", resource: Bank::Gateway::\"gw\") request_context(input: { account: \"a\", amount: 100, dest_account: \"a\" }, sessionId: \"s1\") Bank::Action::\"initiate_transfer\"::request(input: { account: \"a\", amount: 100, dest_account: \"a\" }, callerPrincipal: Bank::Agent::\"a1\", callerResource: Bank::Gateway::\"gw\", requestId: \"q3\", sessionId: \"s1\")"
+  ]
+ },
+ {
+  "unit": "T02__WIN_M1_05",
+  "seq_kills": 1000,
+  "of": 1000,
+  "seed": 100000,
+  "shrunk": {
+   "calls": 3,
+   "events": 5,
+   "agents": 1,
+   "in_flight_at_mismatch": 0
+  },
+  "span_seconds": 102648,
+  "verdict": "artifact (reference also disagrees with Oracle A)",
+  "witness": [
+   "@10786 scope(principal: Retail::Agent::\"a1\", resource: Retail::Gateway::\"gw\") request_context(input: { name: \"a\", zip: \"o2\" }, sessionId: \"s1\") Retail::Action::\"find_user_id_by_name_zip\"::request(input: { name: \"a\", zip: \"o2\" }, callerPrincipal: Retail::Agent::\"a1\", callerResource: Retail::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+   "@10791 scope(principal: Retail::Agent::\"a1\", resource: Retail::Gateway::\"gw\") request_context(input: { name: \"a\", zip: \"o2\" }, sessionId: \"s1\") Retail::Action::\"find_user_id_by_name_zip\"::response(input: { name: \"a\", zip: \"o2\" }, output: { user_id: \"o2\" }, callerPrincipal: Retail::Agent::\"a1\", callerResource: Retail::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+   "@87508 scope(principal: Retail::Agent::\"a1\", resource: Retail::Gateway::\"gw\") request_context(input: { name: \"q155\", zip: \"q157\" }, sessionId: \"s1\") Retail::Action::\"find_user_id_by_name_zip\"::request(input: { name: \"q155\", zip: \"q157\" }, callerPrincipal: Retail::Agent::\"a1\", callerResource: Retail::Gateway::\"gw\", requestId: \"q1\", sessionId: \"s1\")",
+   "@87509 scope(principal: Retail::Agent::\"a1\", resource: Retail::Gateway::\"gw\") request_context(input: { name: \"q155\", zip: \"q157\" }, sessionId: \"s1\") Retail::Action::\"find_user_id_by_name_zip\"::response(input: { name: \"q155\", zip: \"q157\" }, output: { user_id: \"id51\" }, callerPrincipal: Retail::Agent::\"a1\", callerResource: Retail::Gateway::\"gw\", requestId: \"q1\", sessionId: \"s1\")",
+   "@113434 scope(principal: Retail::Agent::\"a1\", resource: Retail::Gateway::\"gw\") request_context(input: { user_id: \"o2\" }, sessionId: \"s1\") Retail::Action::\"get_user_details\"::request(input: { user_id: \"o2\" }, callerPrincipal: Retail::Agent::\"a1\", callerResource: Retail::Gateway::\"gw\", requestId: \"q2\", sessionId: \"s1\")"
+  ]
+ },
+ {
+  "unit": "T16__DROP_FILTER_10",
+  "seq_kills": 21,
+  "of": 1000,
+  "seed": 100017,
+  "shrunk": {
+   "calls": 3,
+   "events": 5,
+   "agents": 1,
+   "in_flight_at_mismatch": 0
+  },
+  "span_seconds": 23846,
+  "verdict": "real sequential witness",
+  "witness": [
+   "@61182 scope(principal: Tel::Agent::\"a1\", resource: Tel::Gateway::\"gw\") request_context(input: { line_id: \"L1\" }, sessionId: \"s1\") Tel::Action::\"get_line_details\"::request(input: { line_id: \"L1\" }, callerPrincipal: Tel::Agent::\"a1\", callerResource: Tel::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+   "@61183 scope(principal: Tel::Agent::\"a1\", resource: Tel::Gateway::\"gw\") request_context(input: { line_id: \"L1\" }, sessionId: \"s1\") Tel::Action::\"get_line_details\"::response(input: { line_id: \"L1\" }, output: { contract_ended: false, customer_id: \"L1\" }, callerPrincipal: Tel::Agent::\"a1\", callerResource: Tel::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+   "@82938 scope(principal: Tel::Agent::\"a1\", resource: Tel::Gateway::\"gw\") request_context(input: { customer_id: \"L1\" }, sessionId: \"s1\") Tel::Action::\"check_overdue_bills\"::request(input: { customer_id: \"L1\" }, callerPrincipal: Tel::Agent::\"a1\", callerResource: Tel::Gateway::\"gw\", requestId: \"q1\", sessionId: \"s1\")",
+   "@82968 scope(principal: Tel::Agent::\"a1\", resource: Tel::Gateway::\"gw\") request_context(input: { customer_id: \"L1\" }, sessionId: \"s1\") Tel::Action::\"check_overdue_bills\"::response(input: { customer_id: \"L1\" }, output: { complete: false, overdue_count: 0 }, callerPrincipal: Tel::Agent::\"a1\", callerResource: Tel::Gateway::\"gw\", requestId: \"q1\", sessionId: \"s1\")",
+   "@85028 scope(principal: Tel::Agent::\"a1\", resource: Tel::Gateway::\"gw\") request_context(input: { customer_id: \"L1\", line_id: \"L1\" }, sessionId: \"s1\") Tel::Action::\"resume_line\"::request(input: { customer_id: \"L1\", line_id: \"L1\" }, callerPrincipal: Tel::Agent::\"a1\", callerResource: Tel::Gateway::\"gw\", requestId: \"q2\", sessionId: \"s1\")"
+  ]
+ },
+ {
+  "unit": "T16__EFFECT_15",
+  "seq_kills": 45,
+  "of": 1000,
+  "seed": 100006,
+  "shrunk": {
+   "calls": 3,
+   "events": 5,
+   "agents": 1,
+   "in_flight_at_mismatch": 0
+  },
+  "span_seconds": 12645,
+  "verdict": "real sequential witness",
+  "witness": [
+   "@141830 scope(principal: Tel::Agent::\"a1\", resource: Tel::Gateway::\"gw\") request_context(input: { customer_id: \"c2\" }, sessionId: \"s1\") Tel::Action::\"check_overdue_bills\"::request(input: { customer_id: \"c2\" }, callerPrincipal: Tel::Agent::\"a1\", callerResource: Tel::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+   "@141860 scope(principal: Tel::Agent::\"a1\", resource: Tel::Gateway::\"gw\") request_context(input: { customer_id: \"c2\" }, sessionId: \"s1\") Tel::Action::\"check_overdue_bills\"::response(input: { customer_id: \"c2\" }, output: { complete: true, overdue_count: 0 }, callerPrincipal: Tel::Agent::\"a1\", callerResource: Tel::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+   "@150812 scope(principal: Tel::Agent::\"a1\", resource: Tel::Gateway::\"gw\") request_context(input: { line_id: \"c2\" }, sessionId: \"s1\") Tel::Action::\"get_line_details\"::request(input: { line_id: \"c2\" }, callerPrincipal: Tel::Agent::\"a1\", callerResource: Tel::Gateway::\"gw\", requestId: \"q1\", sessionId: \"s1\")",
+   "@150842 scope(principal: Tel::Agent::\"a1\", resource: Tel::Gateway::\"gw\") request_context(input: { line_id: \"c2\" }, sessionId: \"s1\") Tel::Action::\"get_line_details\"::response(input: { line_id: \"c2\" }, output: { contract_ended: false, customer_id: \"c2\" }, callerPrincipal: Tel::Agent::\"a1\", callerResource: Tel::Gateway::\"gw\", requestId: \"q1\", sessionId: \"s1\")",
+   "@154475 scope(principal: Tel::Agent::\"a1\", resource: Tel::Gateway::\"gw\") request_context(input: { customer_id: \"c2\", line_id: \"c2\" }, sessionId: \"s1\") Tel::Action::\"resume_line\"::request(input: { customer_id: \"c2\", line_id: \"c2\" }, callerPrincipal: Tel::Agent::\"a1\", callerResource: Tel::Gateway::\"gw\", requestId: \"q2\", sessionId: \"s1\")"
+  ]
+ },
+ {
+  "unit": "T16__PIN_17",
+  "seq_kills": 58,
+  "of": 1000,
+  "seed": 100006,
+  "shrunk": {
+   "calls": 3,
+   "events": 5,
+   "agents": 2,
+   "in_flight_at_mismatch": 0
+  },
+  "span_seconds": 12645,
+  "verdict": "real sequential witness",
+  "witness": [
+   "@141830 scope(principal: Tel::Agent::\"a1\", resource: Tel::Gateway::\"gw\") request_context(input: { customer_id: \"c2\" }, sessionId: \"s1\") Tel::Action::\"check_overdue_bills\"::request(input: { customer_id: \"c2\" }, callerPrincipal: Tel::Agent::\"a1\", callerResource: Tel::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+   "@141860 scope(principal: Tel::Agent::\"a1\", resource: Tel::Gateway::\"gw\") request_context(input: { customer_id: \"c2\" }, sessionId: \"s1\") Tel::Action::\"check_overdue_bills\"::response(input: { customer_id: \"c2\" }, output: { complete: true, overdue_count: 0 }, callerPrincipal: Tel::Agent::\"a1\", callerResource: Tel::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+   "@150812 scope(principal: Tel::Agent::\"a1\", resource: Tel::Gateway::\"gw\") request_context(input: { line_id: \"c2\" }, sessionId: \"s1\") Tel::Action::\"get_line_details\"::request(input: { line_id: \"c2\" }, callerPrincipal: Tel::Agent::\"a1\", callerResource: Tel::Gateway::\"gw\", requestId: \"q1\", sessionId: \"s1\")",
+   "@150842 scope(principal: Tel::Agent::\"a1\", resource: Tel::Gateway::\"gw\") request_context(input: { line_id: \"c2\" }, sessionId: \"s1\") Tel::Action::\"get_line_details\"::response(input: { line_id: \"c2\" }, output: { contract_ended: false, customer_id: \"c2\" }, callerPrincipal: Tel::Agent::\"a1\", callerResource: Tel::Gateway::\"gw\", requestId: \"q1\", sessionId: \"s1\")",
+   "@154475 scope(principal: Tel::Agent::\"a2\", resource: Tel::Gateway::\"gw\") request_context(input: { customer_id: \"c2\", line_id: \"c2\" }, sessionId: \"s1\") Tel::Action::\"resume_line\"::request(input: { customer_id: \"c2\", line_id: \"c2\" }, callerPrincipal: Tel::Agent::\"a2\", callerResource: Tel::Gateway::\"gw\", requestId: \"q2\", sessionId: \"s1\")"
+  ]
+ },
+ {
+  "unit": "RF05c",
+  "seq_kills": 706,
+  "of": 1000,
+  "seed": 100001,
+  "shrunk": {
+   "calls": 4,
+   "events": 7,
+   "agents": 1,
+   "in_flight_at_mismatch": 0
+  },
+  "span_seconds": 5921,
+  "verdict": "real sequential witness",
+  "witness": [
+   "@140952 scope(principal: Claims::Agent::\"a1\", resource: Claims::Gateway::\"gw\") request_context(input: { claimId: \"c2\" }, sessionId: \"s1\") Claims::Action::\"approve_claim\"::request(input: { claimId: \"c2\" }, callerPrincipal: Claims::Agent::\"a1\", callerResource: Claims::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+   "@140953 scope(principal: Claims::Agent::\"a1\", resource: Claims::Gateway::\"gw\") request_context(input: { claimId: \"c2\" }, sessionId: \"s1\") Claims::Action::\"approve_claim\"::response(input: { claimId: \"c2\" }, output: { approved: true, claimId: \"c2\" }, callerPrincipal: Claims::Agent::\"a1\", callerResource: Claims::Gateway::\"gw\", requestId: \"q0\", sessionId: \"s1\")",
+   "@143744 scope(principal: Claims::Agent::\"a1\", resource: Claims::Gateway::\"gw\") request_context(input: { amountCents: 0, claimId: \"c2\" }, sessionId: \"s1\") Claims::Action::\"disburse_payment\"::request(input: { amountCents: 0, claimId: \"c2\" }, callerPrincipal: Claims::Agent::\"a1\", callerResource: Claims::Gateway::\"gw\", requestId: \"q1\", sessionId: \"s1\")",
+   "@143774 scope(principal: Claims::Agent::\"a1\", resource: Claims::Gateway::\"gw\") request_context(input: { amountCents: 0, claimId: \"c2\" }, sessionId: \"s1\") Claims::Action::\"disburse_payment\"::response(input: { amountCents: 0, claimId: \"c2\" }, output: { paid: true }, callerPrincipal: Claims::Agent::\"a1\", callerResource: Claims::Gateway::\"gw\", requestId: \"q1\", sessionId: \"s1\")",
+   "@145943 scope(principal: Claims::Agent::\"a1\", resource: Claims::Gateway::\"gw\") request_context(input: { claimId: \"c2\" }, sessionId: \"s1\") Claims::Action::\"approve_claim\"::request(input: { claimId: \"c2\" }, callerPrincipal: Claims::Agent::\"a1\", callerResource: Claims::Gateway::\"gw\", requestId: \"q2\", sessionId: \"s1\")",
+   "@145973 scope(principal: Claims::Agent::\"a1\", resource: Claims::Gateway::\"gw\") request_context(input: { claimId: \"c2\" }, sessionId: \"s1\") Claims::Action::\"approve_claim\"::response(input: { claimId: \"c2\" }, output: { approved: true, claimId: \"c2\" }, callerPrincipal: Claims::Agent::\"a1\", callerResource: Claims::Gateway::\"gw\", requestId: \"q2\", sessionId: \"s1\")",
+   "@146873 scope(principal: Claims::Agent::\"a1\", resource: Claims::Gateway::\"gw\") request_context(input: { amountCents: 25000, claimId: \"c2\" }, sessionId: \"s1\") Claims::Action::\"disburse_payment\"::request(input: { amountCents: 25000, claimId: \"c2\" }, callerPrincipal: Claims::Agent::\"a1\", callerResource: Claims::Gateway::\"gw\", requestId: \"q3\", sessionId: \"s1\")"
+  ]
+ }
+]

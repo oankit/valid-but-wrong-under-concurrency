@@ -1,0 +1,12 @@
+{
+ "host": "deepgpu3",
+ "python": "3.12.3",
+ "started": "2026-11-27T15:06:48-0500",
+ "engine": {
+  "binary": "/home/oankit/ece750/bin/dw-serve",
+  "sha256": "11662349e60ca400670d3307a1f6e48ddd10b72f25603b95baa13d3c10035d39"
+ },
+ "git_commit": "unknown (copied tree; see SOURCE_COMMIT)",
+ "source_commit": "a1a4498e4408a53d5c3aca3324a248ae5d287344",
+ "units_sha256": "d700aed52a3a07cf4749520f731a02ff460a9ede023b5a123cfca845a8ff761d"
+}

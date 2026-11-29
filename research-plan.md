@@ -379,6 +379,8 @@ Goal: estimate effect sizes so the main study is sized properly.
 
 ## 11. Phase 6: Main experiment
 
+**Run 2026-11-27/28 on DeepGPU3 (`phase6/README.md`).** 234,400 runs. H2 supported against SEQ and EXH at every budget (Holm p ≤ 0.016, pre-registered set of 13 concurrency-only mutants); against CONC, AWARE kills about twice as often but is significant only at B40 (p = 0.018; B80/B320 p ≈ 0.07). Negative controls: 0 counterexamples on 57 of 58 references; REF-T02's are a 24h-horizon approximation artifact (bin 2). Four Phase 3 "concurrency-only" mutants have sequential witnesses at B320 (search-bounded labels). *Deviations:* 160-mutant sequential subset at 200 seeds instead of all mutants × 1,000; T02 units excluded from H2; second engine not run.
+
 - [ ] All requirements (core and tau-bench) × all mutants and negative controls × all generators
 - [ ] At least 1,000 seeds per (generator, mutant, budget)
 - [ ] Several budget levels so results show as curves, not one point

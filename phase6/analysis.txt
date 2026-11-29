@@ -1,0 +1,146 @@
+Phase 6: 233 units, 234400 runs, generators ['SEQ', 'CONC', 'AWARE', 'EXH'], budgets [10, 20, 40, 80, 160, 320]
+
+1. Mean kill probability [95% CI, bootstrap clustered by requirement]
+  concurrency-only mutants (14 units, 10 requirements)
+    SEQ    B10: 0.000 [0.00,0.00]  B20: 0.000 [0.00,0.00]  B40: 0.000 [0.00,0.00]  B80: 0.001 [0.00,0.00]  B160: 0.038 [0.00,0.13]  B320: 0.082 [0.00,0.27]
+    CONC   B10: 0.002 [0.00,0.00]  B20: 0.009 [0.00,0.02]  B40: 0.025 [0.00,0.06]  B80: 0.069 [0.01,0.15]  B160: 0.177 [0.03,0.39]  B320: 0.242 [0.05,0.50]
+    AWARE  B10: 0.017 [0.00,0.04]  B20: 0.042 [0.01,0.10]  B40: 0.081 [0.03,0.17]  B80: 0.148 [0.06,0.29]  B160: 0.242 [0.11,0.43]  B320: 0.358 [0.17,0.58]
+    EXH    B10: 0.001 [0.00,0.01]  B20: 0.001 [0.00,0.01]  B40: 0.008 [0.00,0.02]  B80: 0.012 [0.00,0.03]  B160: 0.014 [0.00,0.03]  B320: 0.022 [0.00,0.06]
+  sequential-detectable mutants (160 units, 48 requirements)
+    SEQ    B10: 0.403 [0.34,0.48]  B20: 0.493 [0.42,0.57]  B40: 0.572 [0.50,0.65]  B80: 0.643 [0.57,0.72]  B160: 0.723 [0.65,0.80]  B320: 0.788 [0.71,0.86]
+    CONC   B10: 0.384 [0.32,0.46]  B20: 0.472 [0.40,0.55]  B40: 0.555 [0.48,0.63]  B80: 0.640 [0.56,0.72]  B160: 0.738 [0.65,0.82]  B320: 0.786 [0.71,0.86]
+    AWARE  B10: 0.362 [0.30,0.44]  B20: 0.445 [0.38,0.52]  B40: 0.532 [0.47,0.61]  B80: 0.615 [0.54,0.69]  B160: 0.686 [0.61,0.76]  B320: 0.740 [0.67,0.82]
+    EXH    B10: 0.263 [0.20,0.33]  B20: 0.263 [0.20,0.33]  B40: 0.280 [0.22,0.35]  B80: 0.291 [0.23,0.36]  B160: 0.302 [0.24,0.38]  B320: 0.350 [0.29,0.43]
+  negative controls (58 units, 58 requirements)
+    SEQ    B10: 0.000  B20: 0.000  B40: 0.000  B80: 0.000  B160: 0.009  B320: 0.017
+    CONC   B10: 0.000  B20: 0.000  B40: 0.000  B80: 0.003  B160: 0.017  B320: 0.017
+    AWARE  B10: 0.000  B20: 0.000  B40: 0.001  B80: 0.002  B160: 0.004  B320: 0.007
+    EXH    B10: 0.000  B20: 0.000  B40: 0.000  B80: 0.000  B160: 0.000  B320: 0.000
+
+2. Negative controls (58 reference policies): false alarms
+  SEQ    200 counterexamples in 11600 runs
+  CONC   200 counterexamples in 11600 runs
+  AWARE  77 counterexamples in 11600 runs
+  EXH    0 counterexamples in 11600 runs
+
+3a. Concurrency-only mutants: kill probability at B320 (and B80)
+    mutant                     op                    SEQ          CONC         AWARE           EXH
+    R06__WIN_M1_04             WIN_M1        0.000 (0.00)   0.000 (0.00)   0.298 (0.08)   0.000 (0.00)
+    R06__WIN_P1_07             WIN_P1        0.000 (0.00)   0.001 (0.00)   0.364 (0.09)   0.000 (0.00)
+    R09__WIN_M1_04             WIN_M1        0.000 (0.00)   0.000 (0.00)   0.078 (0.02)   0.000 (0.00)
+    R21__WIN_P1_05             WIN_P1        0.018 (0.00)   0.012 (0.00)   0.450 (0.09)   0.000 (0.00)
+    R27__REQ_RESP_01           REQ_RESP      0.000 (0.00)   0.071 (0.02)   0.372 (0.10)   0.010 (0.01)
+    T02__WIN_M1_05             WIN_M1        1.000 (0.00)   1.000 (0.17)   0.401 (0.13)   0.000 (0.00)
+    T11__REQ_RESP_02           REQ_RESP      0.000 (0.00)   0.848 (0.36)   0.921 (0.47)   0.034 (0.02)
+    T11__REQ_RESP_04           REQ_RESP      0.000 (0.00)   0.700 (0.20)   0.301 (0.08)   0.000 (0.00)
+    T14-ext__REQ_RESP_01       REQ_RESP      0.000 (0.00)   0.319 (0.10)   0.970 (0.64)   0.141 (0.07)
+    T14__REQ_RESP_01           REQ_RESP      0.000 (0.00)   0.316 (0.11)   0.814 (0.38)   0.122 (0.07)
+    T16-ext__DROP_FILTER_12    DROP_FILTER   0.000 (0.00)   0.000 (0.00)   0.004 (0.00)   0.000 (0.00)
+    T16__DROP_FILTER_10        DROP_FILTER   0.021 (0.00)   0.024 (0.00)   0.006 (0.00)   0.000 (0.00)
+    T16__EFFECT_15             EFFECT        0.045 (0.00)   0.035 (0.01)   0.017 (0.00)   0.000 (0.00)
+    T16__PIN_17                PIN           0.058 (0.00)   0.057 (0.01)   0.014 (0.00)   0.000 (0.00)
+
+3b. AWARE vs each generator: all 14 Phase 3 concurrency-only mutants (as labeled)
+  B10  AWARE vs SEQ  : mean diff +0.017; Wilcoxon p = 0.0029 (Holm 0.0059, n = 11); McNemar p < 0.05 favouring AWARE on 6/14 mutants
+  B10  AWARE vs CONC : mean diff +0.015; Wilcoxon p = 0.0020 (Holm 0.0059, n = 10); McNemar p < 0.05 favouring AWARE on 6/14 mutants
+  B10  AWARE vs EXH  : mean diff +0.015; Wilcoxon p = 0.0020 (Holm 0.0059, n = 10); McNemar p < 0.05 favouring AWARE on 6/14 mutants
+  B20  AWARE vs SEQ  : mean diff +0.042; Wilcoxon p = 0.0020 (Holm 0.0059, n = 11); McNemar p < 0.05 favouring AWARE on 9/14 mutants
+  B20  AWARE vs CONC : mean diff +0.033; Wilcoxon p = 0.0039 (Holm 0.0059, n = 9); McNemar p < 0.05 favouring AWARE on 8/14 mutants
+  B20  AWARE vs EXH  : mean diff +0.041; Wilcoxon p = 0.0020 (Holm 0.0059, n = 10); McNemar p < 0.05 favouring AWARE on 9/14 mutants
+  B40  AWARE vs SEQ  : mean diff +0.081; Wilcoxon p = 0.0004 (Holm 0.0007, n = 14); McNemar p < 0.05 favouring AWARE on 10/14 mutants
+  B40  AWARE vs CONC : mean diff +0.056; Wilcoxon p = 0.0088 (Holm 0.0088, n = 12); McNemar p < 0.05 favouring AWARE on 9/14 mutants
+  B40  AWARE vs EXH  : mean diff +0.073; Wilcoxon p = 0.0002 (Holm 0.0007, n = 13); McNemar p < 0.05 favouring AWARE on 10/14 mutants
+  B80  AWARE vs SEQ  : mean diff +0.148; Wilcoxon p = 0.0005 (Holm 0.0010, n = 12); McNemar p < 0.05 favouring AWARE on 10/14 mutants
+  B80  AWARE vs CONC : mean diff +0.079; Wilcoxon p = 0.1075 (Holm 0.1075, n = 14); McNemar p < 0.05 favouring AWARE on 8/14 mutants
+  B80  AWARE vs EXH  : mean diff +0.136; Wilcoxon p = 0.0001 (Holm 0.0004, n = 14); McNemar p < 0.05 favouring AWARE on 10/14 mutants
+  B160 AWARE vs SEQ  : mean diff +0.204; Wilcoxon p = 0.0419 (Holm 0.0837, n = 14); McNemar p < 0.05 favouring AWARE on 9/14 mutants
+  B160 AWARE vs CONC : mean diff +0.065; Wilcoxon p = 0.2676 (Holm 0.2676, n = 14); McNemar p < 0.05 favouring AWARE on 8/14 mutants
+  B160 AWARE vs EXH  : mean diff +0.228; Wilcoxon p = 0.0001 (Holm 0.0004, n = 14); McNemar p < 0.05 favouring AWARE on 12/14 mutants
+  B320 AWARE vs SEQ  : mean diff +0.276; Wilcoxon p = 0.0419 (Holm 0.0837, n = 14); McNemar p < 0.05 favouring AWARE on 9/14 mutants
+  B320 AWARE vs CONC : mean diff +0.116; Wilcoxon p = 0.2106 (Holm 0.2106, n = 14); McNemar p < 0.05 favouring AWARE on 8/14 mutants
+  B320 AWARE vs EXH  : mean diff +0.336; Wilcoxon p = 0.0001 (Holm 0.0004, n = 14); McNemar p < 0.05 favouring AWARE on 13/14 mutants
+
+3b. AWARE vs each generator: pre-registered set: Phase 3 labels without T02 (artifact), 13 mutants
+  B10  AWARE vs SEQ  : mean diff +0.018; Wilcoxon p = 0.0059 (Holm 0.0117, n = 10); McNemar p < 0.05 favouring AWARE on 6/13 mutants
+  B10  AWARE vs CONC : mean diff +0.015; Wilcoxon p = 0.0039 (Holm 0.0117, n = 9); McNemar p < 0.05 favouring AWARE on 6/13 mutants
+  B10  AWARE vs EXH  : mean diff +0.016; Wilcoxon p = 0.0039 (Holm 0.0117, n = 9); McNemar p < 0.05 favouring AWARE on 6/13 mutants
+  B20  AWARE vs SEQ  : mean diff +0.044; Wilcoxon p = 0.0039 (Holm 0.0117, n = 10); McNemar p < 0.05 favouring AWARE on 8/13 mutants
+  B20  AWARE vs CONC : mean diff +0.034; Wilcoxon p = 0.0078 (Holm 0.0117, n = 8); McNemar p < 0.05 favouring AWARE on 7/13 mutants
+  B20  AWARE vs EXH  : mean diff +0.042; Wilcoxon p = 0.0039 (Holm 0.0117, n = 9); McNemar p < 0.05 favouring AWARE on 8/13 mutants
+  B40  AWARE vs SEQ  : mean diff +0.083; Wilcoxon p = 0.0007 (Holm 0.0015, n = 13); McNemar p < 0.05 favouring AWARE on 9/13 mutants
+  B40  AWARE vs CONC : mean diff +0.057; Wilcoxon p = 0.0176 (Holm 0.0176, n = 11); McNemar p < 0.05 favouring AWARE on 8/13 mutants
+  B40  AWARE vs EXH  : mean diff +0.074; Wilcoxon p = 0.0005 (Holm 0.0015, n = 12); McNemar p < 0.05 favouring AWARE on 9/13 mutants
+  B80  AWARE vs SEQ  : mean diff +0.149; Wilcoxon p = 0.0010 (Holm 0.0020, n = 11); McNemar p < 0.05 favouring AWARE on 9/13 mutants
+  B80  AWARE vs CONC : mean diff +0.088; Wilcoxon p = 0.0710 (Holm 0.0710, n = 13); McNemar p < 0.05 favouring AWARE on 8/13 mutants
+  B80  AWARE vs EXH  : mean diff +0.137; Wilcoxon p = 0.0002 (Holm 0.0007, n = 13); McNemar p < 0.05 favouring AWARE on 9/13 mutants
+  B160 AWARE vs SEQ  : mean diff +0.238; Wilcoxon p = 0.0081 (Holm 0.0161, n = 13); McNemar p < 0.05 favouring AWARE on 9/13 mutants
+  B160 AWARE vs CONC : mean diff +0.128; Wilcoxon p = 0.0803 (Holm 0.0803, n = 13); McNemar p < 0.05 favouring AWARE on 8/13 mutants
+  B160 AWARE vs EXH  : mean diff +0.228; Wilcoxon p = 0.0002 (Holm 0.0007, n = 13); McNemar p < 0.05 favouring AWARE on 11/13 mutants
+  B320 AWARE vs SEQ  : mean diff +0.344; Wilcoxon p = 0.0081 (Holm 0.0161, n = 13); McNemar p < 0.05 favouring AWARE on 9/13 mutants
+  B320 AWARE vs CONC : mean diff +0.171; Wilcoxon p = 0.0652 (Holm 0.0652, n = 13); McNemar p < 0.05 favouring AWARE on 8/13 mutants
+  B320 AWARE vs EXH  : mean diff +0.331; Wilcoxon p = 0.0002 (Holm 0.0007, n = 13); McNemar p < 0.05 favouring AWARE on 12/13 mutants
+
+3b. AWARE vs each generator: post-hoc confirmed set: no sequential witness in 1,000 SEQ seeds at B320, 9 mutants
+  B10  AWARE vs SEQ  : mean diff +0.025; Wilcoxon p = 0.0078 (Holm 0.0234, n = 8); McNemar p < 0.05 favouring AWARE on 6/9 mutants
+  B10  AWARE vs CONC : mean diff +0.022; Wilcoxon p = 0.0078 (Holm 0.0234, n = 8); McNemar p < 0.05 favouring AWARE on 6/9 mutants
+  B10  AWARE vs EXH  : mean diff +0.023; Wilcoxon p = 0.0078 (Holm 0.0234, n = 8); McNemar p < 0.05 favouring AWARE on 6/9 mutants
+  B20  AWARE vs SEQ  : mean diff +0.062; Wilcoxon p = 0.0078 (Holm 0.0234, n = 8); McNemar p < 0.05 favouring AWARE on 7/9 mutants
+  B20  AWARE vs CONC : mean diff +0.048; Wilcoxon p = 0.0156 (Holm 0.0234, n = 7); McNemar p < 0.05 favouring AWARE on 6/9 mutants
+  B20  AWARE vs EXH  : mean diff +0.060; Wilcoxon p = 0.0078 (Holm 0.0234, n = 8); McNemar p < 0.05 favouring AWARE on 7/9 mutants
+  B40  AWARE vs SEQ  : mean diff +0.117; Wilcoxon p = 0.0039 (Holm 0.0117, n = 9); McNemar p < 0.05 favouring AWARE on 8/9 mutants
+  B40  AWARE vs CONC : mean diff +0.079; Wilcoxon p = 0.0391 (Holm 0.0391, n = 9); McNemar p < 0.05 favouring AWARE on 7/9 mutants
+  B40  AWARE vs EXH  : mean diff +0.104; Wilcoxon p = 0.0039 (Holm 0.0117, n = 9); McNemar p < 0.05 favouring AWARE on 8/9 mutants
+  B80  AWARE vs SEQ  : mean diff +0.206; Wilcoxon p = 0.0039 (Holm 0.0117, n = 9); McNemar p < 0.05 favouring AWARE on 8/9 mutants
+  B80  AWARE vs CONC : mean diff +0.119; Wilcoxon p = 0.0742 (Holm 0.0742, n = 9); McNemar p < 0.05 favouring AWARE on 7/9 mutants
+  B80  AWARE vs EXH  : mean diff +0.188; Wilcoxon p = 0.0039 (Holm 0.0117, n = 9); McNemar p < 0.05 favouring AWARE on 8/9 mutants
+  B160 AWARE vs SEQ  : mean diff +0.323; Wilcoxon p = 0.0039 (Holm 0.0117, n = 9); McNemar p < 0.05 favouring AWARE on 8/9 mutants
+  B160 AWARE vs CONC : mean diff +0.163; Wilcoxon p = 0.0742 (Holm 0.0742, n = 9); McNemar p < 0.05 favouring AWARE on 7/9 mutants
+  B160 AWARE vs EXH  : mean diff +0.301; Wilcoxon p = 0.0039 (Holm 0.0117, n = 9); McNemar p < 0.05 favouring AWARE on 8/9 mutants
+  B320 AWARE vs SEQ  : mean diff +0.458; Wilcoxon p = 0.0039 (Holm 0.0117, n = 9); McNemar p < 0.05 favouring AWARE on 8/9 mutants
+  B320 AWARE vs CONC : mean diff +0.207; Wilcoxon p = 0.0742 (Holm 0.0742, n = 9); McNemar p < 0.05 favouring AWARE on 7/9 mutants
+  B320 AWARE vs EXH  : mean diff +0.424; Wilcoxon p = 0.0039 (Holm 0.0117, n = 9); McNemar p < 0.05 favouring AWARE on 8/9 mutants
+
+3c. Kill probability on the two H2 sets (mean over mutants)
+  pre-registered set: Phase 3 labels without T02 (artifact), 13 mutants
+    SEQ    B10: 0.000  B20: 0.000  B40: 0.000  B80: 0.001  B160: 0.004  B320: 0.011
+    CONC   B10: 0.002  B20: 0.010  B40: 0.027  B80: 0.062  B160: 0.115  B320: 0.183
+    AWARE  B10: 0.018  B20: 0.044  B40: 0.083  B80: 0.150  B160: 0.242  B320: 0.355
+    EXH    B10: 0.001  B20: 0.001  B40: 0.009  B80: 0.013  B160: 0.015  B320: 0.024
+  post-hoc confirmed set: no sequential witness in 1,000 SEQ seeds at B320, 9 mutants
+    SEQ    B10: 0.000  B20: 0.000  B40: 0.000  B80: 0.000  B160: 0.000  B320: 0.000
+    CONC   B10: 0.003  B20: 0.014  B40: 0.038  B80: 0.087  B160: 0.160  B320: 0.251
+    AWARE  B10: 0.025  B20: 0.062  B40: 0.117  B80: 0.206  B160: 0.323  B320: 0.458
+    EXH    B10: 0.002  B20: 0.002  B40: 0.013  B80: 0.018  B160: 0.021  B320: 0.034
+
+2b. Negative controls after triage: REF-T02's 477 counterexamples are the 24h-horizon artifact (bin 2); the other 57 reference policies: SEQ 0, CONC 0, AWARE 0, EXH 0 counterexamples
+
+4. Real fault RF05c (1,000 seeds): kill probability (sequential kills are the R06 window false block)
+  SEQ    B10: 0.007  B20: 0.039  B40: 0.098  B80: 0.233  B160: 0.463  B320: 0.706
+  CONC   B10: 0.015  B20: 0.042  B40: 0.095  B80: 0.213  B160: 0.384  B320: 0.633
+  AWARE  B10: 0.260  B20: 0.520  B40: 0.784  B80: 0.958  B160: 0.999  B320: 1.000
+  EXH    B10: 0.000  B20: 0.000  B40: 0.061  B80: 0.087  B160: 0.087  B320: 0.138
+
+5. Time to first violation, pre-registered concurrency-only set (13 mutants, B320)
+  SEQ    median  190.5 decisions; censored 0.989
+  CONC   median  124.0 decisions; censored 0.817
+  AWARE  median  101.0 decisions; censored 0.645
+  EXH    median   72.0 decisions; censored 0.976
+  A12 AWARE vs SEQ  : median over mutants 0.650 (0.5 = no difference, 1 = AWARE always sooner)
+  A12 AWARE vs CONC : median over mutants 0.586 (0.5 = no difference, 1 = AWARE always sooner)
+  A12 AWARE vs EXH  : median over mutants 0.650 (0.5 = no difference, 1 = AWARE always sooner)
+
+6. Sequential-detectable subset (160 mutants): kill probability at B320 by operator
+    operator       n     SEQ    CONC   AWARE     EXH
+    BOUND         15   0.808   0.783   0.840   0.470
+    CLAUSE_T      15   0.990   0.998   0.987   0.975
+    DROP_ERR      15   0.826   0.796   0.058   0.088
+    DROP_FILTER   15   0.831   0.787   0.761   0.079
+    DROP_GUARD     5   0.820   0.803   0.807   0.055
+    DROP_KEY      15   0.935   0.892   0.815   0.188
+    EFFECT        15   0.879   0.854   0.886   0.300
+    PIN           15   0.805   0.780   0.399   0.109
+    POLARITY      15   1.000   1.000   1.000   0.960
+    REQ_RESP      14   0.857   0.935   1.000   0.585
+    WIN_M1        14   0.175   0.177   0.575   0.000
+    WIN_P1         7   0.197   0.396   0.871   0.000
+  never killed in oracle mode by any generator at B320: 1 ['T07-ext__WIN_M1_23']
