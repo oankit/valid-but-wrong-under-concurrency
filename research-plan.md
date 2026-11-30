@@ -403,6 +403,8 @@ Goal: estimate effect sizes so the main study is sized properly.
 
 **Status change (2026-11-26): required.** The real-fault set (Phase 3b) has 11 entries; every published policy fails sequentially first, and only one fault is concurrency-only (RF05c, derived). Without this arm H3 has almost no power, and the project has no AI in the loop.
 
+**Pilot 1 (2026-11-29, `phase7/README.md`):** templates frozen (`phase7/FREEZE.json`). Qwen3.5-9B on DeepGPU3, 5 requirements × 3 templates × 5 samples: only 5 of 75 policies pass `dogwood validate` (most errors are base Cedar syntax, e.g. a `namespace` wrapper); 2 of the 5 valid ones have a sequential fault. Open decision before the main run: how to raise validity (validator-feedback repair turns, a larger model, thinking mode).
+
 ---
 
 ## 12b. Phase 8 (exploratory): Real-agent traces
