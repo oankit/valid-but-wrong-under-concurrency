@@ -1,4 +1,4 @@
-"""Phase 7 prompt templates (DRAFT for review; frozen before the main generation).
+"""Phase 7 prompt templates. FROZEN 2026-11-29 (hashes in phase7/FREEZE.json); do not edit.
 
 Every prompt has the same parts, in this order (the shared reference comes first so the
 serving engine can reuse it across prompts):
