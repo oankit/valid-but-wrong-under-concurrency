@@ -379,7 +379,7 @@ Goal: estimate effect sizes so the main study is sized properly.
 
 ## 11. Phase 6: Main experiment
 
-**Run 2026-11-27/28 on DeepGPU3 (`phase6/README.md`).** 234,400 runs. H2 supported against SEQ and EXH at every budget (Holm p ≤ 0.016, pre-registered set of 13 concurrency-only mutants); against CONC, AWARE kills about twice as often but is significant only at B40 (p = 0.018; B80/B320 p ≈ 0.07). Negative controls: 0 counterexamples on 57 of 58 references; REF-T02's are a 24h-horizon approximation artifact (bin 2). Four Phase 3 "concurrency-only" mutants have sequential witnesses at B320 (search-bounded labels). *Deviations:* 160-mutant sequential subset at 200 seeds instead of all mutants × 1,000; T02 units excluded from H2; second engine not run.
+**Run 2026-11-27/28 on DeepGPU3 (`phase6/README.md`).** 234,400 runs. H2 supported against SEQ and EXH at every budget (Holm p ≤ 0.016, pre-registered set of 13 concurrency-only mutants); against CONC, AWARE kills about twice as often but is significant only at B40 (p = 0.018; B80/B320 p ≈ 0.07). Negative controls: 0 counterexamples on 57 of 58 references; REF-T02's are a 24h-horizon approximation artifact (bin 2). Four Phase 3 "concurrency-only" mutants have sequential witnesses at B320 (search-bounded labels). *Deviations:* 160-mutant sequential subset at 200 seeds instead of all mutants × 1,000; T02 units excluded from H2; second engine not run. **R06 reading defect (decided 2026-11-29: keep the frozen reading).** The R06 reading counts approvals and payouts in a sliding 1h window, so after approval → payout → fresh approval, a second payout is refused once the first approval leaves the window while its payout has not (a false block by the reading). This causes RF05c's SEQ kills (0.71 at B320); they are reported as reading false blocks, not faults in RF05c. RF05c's concurrency defect (two payouts in flight on one approval) is unaffected. The reading is not amended, because readings are pre-registered.
 
 - [ ] All requirements (core and tau-bench) × all mutants and negative controls × all generators
 - [ ] At least 1,000 seeds per (generator, mutant, budget)
@@ -472,6 +472,7 @@ Threat: an agent that never overlaps calls would show low exposure; report that 
 | "Where is the AI?" (no AI in the loop) | LLMs author policies (Phase 7, required); real LLM-agent traces (Phase 8, exploratory). Phases 2-6 are the calibrated instrument that judges them |
 | Model drift (hosted models change) | Record exact model IDs and dates; include one open-weight model with pinned weights |
 | Mocked tools differ from production | State it; Phase 8 is exploratory and measures exposure, not incident rates |
+| A frozen reading is itself wrong (found: R06 sliding-window false block) | Keep pre-registered readings unchanged; report each defect found, with its witness, and which results it affects |
 | Search-based classification | "Concurrency-only" means no sequential witness found within stated bounds; heavier sequential recheck of that class; shrunk witnesses reported |
 
 ---

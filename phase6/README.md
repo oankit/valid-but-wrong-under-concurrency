@@ -94,8 +94,11 @@ more concurrency-only faults (Phase 7) are what would raise its power, not more 
   sliding 1h window, so after approval → payout → fresh approval, a second payout is refused
   once the first approval leaves the window while its payout has not (a false block by the
   reading; RF05c allows it, as the English rule does). RF05c's own concurrency defect (two
-  payouts in flight on one approval) is still real. **Open decision:** keep the frozen reading
-  and report this, or amend R06.
+  payouts in flight on one approval) is still real. **Decision (2026-11-29): the frozen R06
+  reading is kept** (readings are pre-registered; amending one after seeing results would be
+  tuning). RF05c's SEQ kills are reported as reading false blocks, not as faults in RF05c, and
+  the defect is reported as a finding: a pre-registered reading can itself be valid but wrong
+  (two counts that leave a sliding window independently), and no validator catches it.
 - **Budget matters:** concurrency-only kill rates rise steadily to B320 and 64-99% of runs are
   still censored there; B80 (Phase 5) understated every generator.
 - Never killed by any generator at B320 among the 160 sequential mutants: 1

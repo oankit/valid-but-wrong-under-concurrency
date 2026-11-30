@@ -117,6 +117,7 @@ Findings:
   approval, the R06 reading (approvals and payouts counted in a sliding 1h window) refuses the
   second payout once the first approval leaves the window while its payout has not. That is a
   false block by our reading, not a fault in RF05c. The concurrency defect below is still real.
+  Decision (2026-11-29): the frozen reading is kept and the defect is reported.
   See `../phase6/README.md`.
 - **RF05c is concurrency-only (10 seeds, B40; superseded above).** With the sequential defects fixed, single-use consumption that
   is recorded on the response still lets two disbursements for the same claim through when the
