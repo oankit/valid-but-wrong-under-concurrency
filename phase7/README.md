@@ -65,6 +65,6 @@ the 59 never-valid generations, 13 kept the same first error in all 4 rounds.
 **Reading:** repair turns triple validity (5 → 16) but the harder requirements (R15 sum cap,
 T01, T03) stay at or near 0 with a 9B model. Among the policies that pass the validator,
 **7 of 16 (44%) are valid but wrong** already in sequential runs; no concurrency-only fault was
-found in this small sample. To do: check the R12 "no fault found" policies that count per
-session against the per-agent reading (the search may not put two agents on one session often
-enough).
+found in this small sample. Checked: the R12 "no fault found" policies that have no principal
+filter are correct, because R12 uses the pinned event schema (`pin callerPrincipal`), which makes
+every count per agent already.
