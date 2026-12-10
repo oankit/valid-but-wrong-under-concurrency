@@ -1,0 +1,14 @@
+unit,gen,seed,first_kill,replay_kill,same,action,engine,oracle,direction,in_flight
+R22__DROP_ERR_07,AWARE,100006,242,242,True,initiate_transfer,DENY,ALLOW,false-block,206
+R22__DROP_ERR_07,AWARE,100007,27,27,True,initiate_transfer,DENY,ALLOW,false-block,21
+R22__DROP_ERR_07,AWARE,100018,30,30,True,initiate_transfer,DENY,ALLOW,false-block,23
+R22__DROP_ERR_07,AWARE,100040,175,175,True,initiate_transfer,DENY,ALLOW,false-block,150
+R22__DROP_ERR_07,AWARE,100065,23,23,True,initiate_transfer,DENY,ALLOW,false-block,17
+R22__DROP_ERR_07,AWARE,100088,201,201,True,initiate_transfer,DENY,ALLOW,false-block,163
+R22__DROP_ERR_07,AWARE,100102,11,11,True,initiate_transfer,DENY,ALLOW,false-block,8
+R22__DROP_ERR_07,AWARE,100127,8,8,True,initiate_transfer,DENY,ALLOW,false-block,4
+R22__DROP_ERR_07,AWARE,100144,192,192,True,initiate_transfer,DENY,ALLOW,false-block,143
+R22__DROP_ERR_07,AWARE,100162,21,21,True,initiate_transfer,DENY,ALLOW,false-block,15
+R22__DROP_ERR_07,AWARE,100187,73,73,True,initiate_transfer,DENY,ALLOW,false-block,57
+R22__DROP_ERR_07,AWARE,100196,69,69,True,initiate_transfer,DENY,ALLOW,false-block,56
+R22__DROP_ERR_07,AWARE,100197,286,286,True,initiate_transfer,DENY,ALLOW,false-block,247

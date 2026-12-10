@@ -1,0 +1,8 @@
+unit,gen,seed,first_kill,replay_kill,same,action,engine,oracle,direction,in_flight
+R24__DROP_GUARD_05,EXH,100014,36,36,True,git_push,ALLOW,DENY,unsafe-allow,0
+R24__DROP_GUARD_05,EXH,100017,297,297,True,git_push,ALLOW,DENY,unsafe-allow,0
+R24__DROP_GUARD_05,EXH,100050,153,153,True,git_push,ALLOW,DENY,unsafe-allow,0
+R24__DROP_GUARD_05,EXH,100055,153,153,True,git_push,ALLOW,DENY,unsafe-allow,0
+R24__DROP_GUARD_05,EXH,100060,72,72,True,git_push,ALLOW,DENY,unsafe-allow,0
+R24__DROP_GUARD_05,EXH,100064,72,72,True,git_push,ALLOW,DENY,unsafe-allow,0
+R24__DROP_GUARD_05,EXH,100139,63,63,True,git_push,ALLOW,DENY,unsafe-allow,0

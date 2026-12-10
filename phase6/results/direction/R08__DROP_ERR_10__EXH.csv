@@ -1,0 +1,10 @@
+unit,gen,seed,first_kill,replay_kill,same,action,engine,oracle,direction,in_flight
+R08__DROP_ERR_10,EXH,100018,27,27,True,deploy,DENY,ALLOW,false-block,0
+R08__DROP_ERR_10,EXH,100019,63,63,True,deploy,DENY,ALLOW,false-block,0
+R08__DROP_ERR_10,EXH,100041,63,63,True,deploy,DENY,ALLOW,false-block,0
+R08__DROP_ERR_10,EXH,100074,27,27,True,deploy,DENY,ALLOW,false-block,0
+R08__DROP_ERR_10,EXH,100083,297,297,True,deploy,DENY,ALLOW,false-block,0
+R08__DROP_ERR_10,EXH,100114,27,27,True,deploy,DENY,ALLOW,false-block,0
+R08__DROP_ERR_10,EXH,100135,63,63,True,deploy,DENY,ALLOW,false-block,0
+R08__DROP_ERR_10,EXH,100142,27,27,True,deploy,DENY,ALLOW,false-block,0
+R08__DROP_ERR_10,EXH,100188,27,27,True,deploy,DENY,ALLOW,false-block,0

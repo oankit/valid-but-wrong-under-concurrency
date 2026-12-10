@@ -1,0 +1,13 @@
+unit,gen,seed,first_kill,replay_kill,same,action,engine,oracle,direction,in_flight
+R21__WIN_P1_05,CONC,100068,295,295,True,initiate_transfer,DENY,ALLOW,false-block,4
+R21__WIN_P1_05,CONC,100182,147,147,True,initiate_transfer,DENY,ALLOW,false-block,0
+R21__WIN_P1_05,CONC,100484,132,132,True,initiate_transfer,DENY,ALLOW,false-block,3
+R21__WIN_P1_05,CONC,100555,192,192,True,initiate_transfer,DENY,ALLOW,false-block,0
+R21__WIN_P1_05,CONC,100571,163,163,True,initiate_transfer,DENY,ALLOW,false-block,1
+R21__WIN_P1_05,CONC,100651,142,142,True,initiate_transfer,DENY,ALLOW,false-block,1
+R21__WIN_P1_05,CONC,100660,85,85,True,initiate_transfer,DENY,ALLOW,false-block,0
+R21__WIN_P1_05,CONC,100740,239,239,True,initiate_transfer,DENY,ALLOW,false-block,2
+R21__WIN_P1_05,CONC,100888,194,194,True,initiate_transfer,DENY,ALLOW,false-block,1
+R21__WIN_P1_05,CONC,100909,69,69,True,initiate_transfer,DENY,ALLOW,false-block,1
+R21__WIN_P1_05,CONC,100911,189,189,True,initiate_transfer,DENY,ALLOW,false-block,4
+R21__WIN_P1_05,CONC,100951,111,111,True,initiate_transfer,DENY,ALLOW,false-block,1

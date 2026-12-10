@@ -1,0 +1,9 @@
+unit,gen,seed,first_kill,replay_kill,same,action,engine,oracle,direction,in_flight
+T07__DROP_FILTER_16,EXH,100031,63,63,True,book_reservation,ALLOW,DENY,unsafe-allow,0
+T07__DROP_FILTER_16,EXH,100034,291,291,True,book_reservation,ALLOW,DENY,unsafe-allow,1
+T07__DROP_FILTER_16,EXH,100069,27,27,True,book_reservation,ALLOW,DENY,unsafe-allow,0
+T07__DROP_FILTER_16,EXH,100087,27,27,True,book_reservation,ALLOW,DENY,unsafe-allow,0
+T07__DROP_FILTER_16,EXH,100125,21,21,True,book_reservation,ALLOW,DENY,unsafe-allow,1
+T07__DROP_FILTER_16,EXH,100186,63,63,True,book_reservation,ALLOW,DENY,unsafe-allow,0
+T07__DROP_FILTER_16,EXH,100187,297,297,True,book_reservation,ALLOW,DENY,unsafe-allow,0
+T07__DROP_FILTER_16,EXH,100189,156,156,True,book_reservation,ALLOW,DENY,unsafe-allow,1

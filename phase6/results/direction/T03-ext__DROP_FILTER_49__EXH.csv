@@ -1,0 +1,3 @@
+unit,gen,seed,first_kill,replay_kill,same,action,engine,oracle,direction,in_flight
+T03-ext__DROP_FILTER_49,EXH,100029,153,153,True,cancel_pending_order,ALLOW,DENY,unsafe-allow,0
+T03-ext__DROP_FILTER_49,EXH,100034,291,291,True,cancel_pending_order,ALLOW,DENY,unsafe-allow,1

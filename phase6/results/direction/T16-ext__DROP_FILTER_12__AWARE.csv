@@ -1,0 +1,5 @@
+unit,gen,seed,first_kill,replay_kill,same,action,engine,oracle,direction,in_flight
+T16-ext__DROP_FILTER_12,AWARE,100406,107,107,True,resume_line,ALLOW,DENY,unsafe-allow,81
+T16-ext__DROP_FILTER_12,AWARE,100459,240,240,True,resume_line,ALLOW,DENY,unsafe-allow,177
+T16-ext__DROP_FILTER_12,AWARE,100598,285,285,True,resume_line,ALLOW,DENY,unsafe-allow,208
+T16-ext__DROP_FILTER_12,AWARE,100892,27,27,True,resume_line,ALLOW,DENY,unsafe-allow,19

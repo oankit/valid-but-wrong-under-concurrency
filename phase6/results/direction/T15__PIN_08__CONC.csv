@@ -1,0 +1,9 @@
+unit,gen,seed,first_kill,replay_kill,same,action,engine,oracle,direction,in_flight
+T15__PIN_08,CONC,100028,306,306,True,make_payment,ALLOW,DENY,unsafe-allow,0
+T15__PIN_08,CONC,100058,236,236,True,make_payment,ALLOW,DENY,unsafe-allow,0
+T15__PIN_08,CONC,100059,284,284,True,make_payment,ALLOW,DENY,unsafe-allow,1
+T15__PIN_08,CONC,100070,124,124,True,make_payment,ALLOW,DENY,unsafe-allow,0
+T15__PIN_08,CONC,100089,34,34,True,make_payment,ALLOW,DENY,unsafe-allow,0
+T15__PIN_08,CONC,100110,9,9,True,make_payment,ALLOW,DENY,unsafe-allow,1
+T15__PIN_08,CONC,100126,320,320,True,make_payment,ALLOW,DENY,unsafe-allow,0
+T15__PIN_08,CONC,100196,113,113,True,make_payment,ALLOW,DENY,unsafe-allow,1

@@ -1,0 +1,17 @@
+unit,gen,seed,first_kill,replay_kill,same,action,engine,oracle,direction,in_flight
+T07-ext__PIN_66,SEQ,100002,155,155,True,cancel_reservation,ALLOW,DENY,unsafe-allow,0
+T07-ext__PIN_66,SEQ,100007,75,75,True,cancel_reservation,ALLOW,DENY,unsafe-allow,0
+T07-ext__PIN_66,SEQ,100009,312,312,True,update_reservation_flights,ALLOW,DENY,unsafe-allow,0
+T07-ext__PIN_66,SEQ,100013,72,72,True,cancel_reservation,ALLOW,DENY,unsafe-allow,0
+T07-ext__PIN_66,SEQ,100041,192,192,True,cancel_reservation,ALLOW,DENY,unsafe-allow,0
+T07-ext__PIN_66,SEQ,100060,60,60,True,cancel_reservation,ALLOW,DENY,unsafe-allow,0
+T07-ext__PIN_66,SEQ,100068,244,244,True,book_reservation,ALLOW,DENY,unsafe-allow,0
+T07-ext__PIN_66,SEQ,100070,172,172,True,book_reservation,ALLOW,DENY,unsafe-allow,0
+T07-ext__PIN_66,SEQ,100104,268,268,True,cancel_reservation,ALLOW,DENY,unsafe-allow,0
+T07-ext__PIN_66,SEQ,100107,307,307,True,book_reservation,ALLOW,DENY,unsafe-allow,0
+T07-ext__PIN_66,SEQ,100125,180,180,True,cancel_reservation,ALLOW,DENY,unsafe-allow,0
+T07-ext__PIN_66,SEQ,100158,120,120,True,book_reservation,ALLOW,DENY,unsafe-allow,0
+T07-ext__PIN_66,SEQ,100168,98,98,True,update_reservation_flights,ALLOW,DENY,unsafe-allow,0
+T07-ext__PIN_66,SEQ,100172,203,203,True,book_reservation,ALLOW,DENY,unsafe-allow,0
+T07-ext__PIN_66,SEQ,100177,87,87,True,cancel_reservation,ALLOW,DENY,unsafe-allow,0
+T07-ext__PIN_66,SEQ,100196,68,68,True,update_reservation_flights,ALLOW,DENY,unsafe-allow,0

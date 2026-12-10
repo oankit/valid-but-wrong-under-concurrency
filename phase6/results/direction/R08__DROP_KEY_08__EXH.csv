@@ -1,0 +1,7 @@
+unit,gen,seed,first_kill,replay_kill,same,action,engine,oracle,direction,in_flight
+R08__DROP_KEY_08,EXH,100011,66,66,True,deploy,DENY,ALLOW,false-block,1
+R08__DROP_KEY_08,EXH,100033,30,30,True,deploy,DENY,ALLOW,false-block,1
+R08__DROP_KEY_08,EXH,100069,291,291,True,deploy,DENY,ALLOW,false-block,1
+R08__DROP_KEY_08,EXH,100151,291,291,True,deploy,DENY,ALLOW,false-block,1
+R08__DROP_KEY_08,EXH,100169,57,57,True,deploy,DENY,ALLOW,false-block,1
+R08__DROP_KEY_08,EXH,100179,30,30,True,deploy,DENY,ALLOW,false-block,1

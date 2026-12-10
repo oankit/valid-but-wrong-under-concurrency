@@ -1,0 +1,11 @@
+unit,gen,seed,first_kill,replay_kill,same,action,engine,oracle,direction,in_flight
+R27__REQ_RESP_01,EXH,100141,72,72,True,disburse_payment,ALLOW,DENY,unsafe-allow,0
+R27__REQ_RESP_01,EXH,100149,162,162,True,disburse_payment,ALLOW,DENY,unsafe-allow,0
+R27__REQ_RESP_01,EXH,100261,72,72,True,disburse_payment,ALLOW,DENY,unsafe-allow,0
+R27__REQ_RESP_01,EXH,100478,297,297,True,disburse_payment,ALLOW,DENY,unsafe-allow,0
+R27__REQ_RESP_01,EXH,100486,306,306,True,disburse_payment,ALLOW,DENY,unsafe-allow,0
+R27__REQ_RESP_01,EXH,100608,36,36,True,disburse_payment,ALLOW,DENY,unsafe-allow,0
+R27__REQ_RESP_01,EXH,100743,36,36,True,disburse_payment,ALLOW,DENY,unsafe-allow,0
+R27__REQ_RESP_01,EXH,100776,63,63,True,disburse_payment,ALLOW,DENY,unsafe-allow,0
+R27__REQ_RESP_01,EXH,100865,27,27,True,disburse_payment,ALLOW,DENY,unsafe-allow,0
+R27__REQ_RESP_01,EXH,100901,63,63,True,disburse_payment,ALLOW,DENY,unsafe-allow,0

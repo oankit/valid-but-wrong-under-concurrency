@@ -1,0 +1,2 @@
+unit,gen,seed,first_kill,replay_kill,same,action,engine,oracle,direction,in_flight
+R20__WIN_M1_03,SEQ,100121,182,182,True,execute_trade,ALLOW,DENY,unsafe-allow,0

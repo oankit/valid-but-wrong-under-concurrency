@@ -1,0 +1,17 @@
+unit,gen,seed,first_kill,replay_kill,same,action,engine,oracle,direction,in_flight
+R27__DROP_GUARD_07,CONC,100008,152,152,True,disburse_payment,ALLOW,DENY,unsafe-allow,1
+R27__DROP_GUARD_07,CONC,100021,312,312,True,disburse_payment,ALLOW,DENY,unsafe-allow,0
+R27__DROP_GUARD_07,CONC,100037,52,52,True,disburse_payment,ALLOW,DENY,unsafe-allow,2
+R27__DROP_GUARD_07,CONC,100061,265,265,True,disburse_payment,ALLOW,DENY,unsafe-allow,2
+R27__DROP_GUARD_07,CONC,100062,64,64,True,disburse_payment,ALLOW,DENY,unsafe-allow,3
+R27__DROP_GUARD_07,CONC,100072,17,17,True,disburse_payment,ALLOW,DENY,unsafe-allow,0
+R27__DROP_GUARD_07,CONC,100090,295,295,True,disburse_payment,ALLOW,DENY,unsafe-allow,0
+R27__DROP_GUARD_07,CONC,100092,140,140,True,disburse_payment,ALLOW,DENY,unsafe-allow,0
+R27__DROP_GUARD_07,CONC,100095,27,27,True,disburse_payment,ALLOW,DENY,unsafe-allow,1
+R27__DROP_GUARD_07,CONC,100098,144,144,True,disburse_payment,ALLOW,DENY,unsafe-allow,0
+R27__DROP_GUARD_07,CONC,100147,228,228,True,disburse_payment,ALLOW,DENY,unsafe-allow,1
+R27__DROP_GUARD_07,CONC,100158,99,99,True,disburse_payment,ALLOW,DENY,unsafe-allow,2
+R27__DROP_GUARD_07,CONC,100159,6,6,True,disburse_payment,ALLOW,DENY,unsafe-allow,0
+R27__DROP_GUARD_07,CONC,100167,53,53,True,disburse_payment,ALLOW,DENY,unsafe-allow,0
+R27__DROP_GUARD_07,CONC,100170,221,221,True,disburse_payment,ALLOW,DENY,unsafe-allow,1
+R27__DROP_GUARD_07,CONC,100177,117,117,True,disburse_payment,ALLOW,DENY,unsafe-allow,0

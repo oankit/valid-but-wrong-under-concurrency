@@ -1,0 +1,9 @@
+unit,gen,seed,first_kill,replay_kill,same,action,engine,oracle,direction,in_flight
+R09__DROP_FILTER_09,EXH,100003,63,63,True,delete_claim,ALLOW,DENY,unsafe-allow,0
+R09__DROP_FILTER_09,EXH,100069,297,297,True,delete_claim,ALLOW,DENY,unsafe-allow,0
+R09__DROP_FILTER_09,EXH,100079,21,21,True,delete_claim,ALLOW,DENY,unsafe-allow,1
+R09__DROP_FILTER_09,EXH,100094,297,297,True,delete_claim,ALLOW,DENY,unsafe-allow,0
+R09__DROP_FILTER_09,EXH,100128,21,21,True,delete_claim,ALLOW,DENY,unsafe-allow,1
+R09__DROP_FILTER_09,EXH,100132,147,147,True,delete_claim,ALLOW,DENY,unsafe-allow,1
+R09__DROP_FILTER_09,EXH,100147,153,153,True,delete_claim,ALLOW,DENY,unsafe-allow,0
+R09__DROP_FILTER_09,EXH,100195,63,63,True,delete_claim,ALLOW,DENY,unsafe-allow,0

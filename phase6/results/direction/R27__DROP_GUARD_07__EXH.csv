@@ -1,0 +1,3 @@
+unit,gen,seed,first_kill,replay_kill,same,action,engine,oracle,direction,in_flight
+R27__DROP_GUARD_07,EXH,100141,72,72,True,disburse_payment,ALLOW,DENY,unsafe-allow,0
+R27__DROP_GUARD_07,EXH,100149,162,162,True,disburse_payment,ALLOW,DENY,unsafe-allow,0

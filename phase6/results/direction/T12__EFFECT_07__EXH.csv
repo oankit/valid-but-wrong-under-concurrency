@@ -1,0 +1,12 @@
+unit,gen,seed,first_kill,replay_kill,same,action,engine,oracle,direction,in_flight
+T12__EFFECT_07,EXH,100009,57,57,True,get_data_usage,DENY,ALLOW,false-block,1
+T12__EFFECT_07,EXH,100012,27,27,True,enable_roaming,DENY,ALLOW,false-block,0
+T12__EFFECT_07,EXH,100019,57,57,True,get_data_usage,DENY,ALLOW,false-block,1
+T12__EFFECT_07,EXH,100032,57,57,True,disable_roaming,DENY,ALLOW,false-block,1
+T12__EFFECT_07,EXH,100064,63,63,True,enable_roaming,DENY,ALLOW,false-block,0
+T12__EFFECT_07,EXH,100122,21,21,True,disable_roaming,DENY,ALLOW,false-block,1
+T12__EFFECT_07,EXH,100156,147,147,True,enable_roaming,DENY,ALLOW,false-block,1
+T12__EFFECT_07,EXH,100160,297,297,True,disable_roaming,DENY,ALLOW,false-block,0
+T12__EFFECT_07,EXH,100165,63,63,True,get_data_usage,DENY,ALLOW,false-block,0
+T12__EFFECT_07,EXH,100166,57,57,True,disable_roaming,DENY,ALLOW,false-block,1
+T12__EFFECT_07,EXH,100195,63,63,True,get_data_usage,DENY,ALLOW,false-block,0

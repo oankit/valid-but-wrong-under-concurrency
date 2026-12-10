@@ -1,0 +1,15 @@
+unit,gen,seed,first_kill,replay_kill,same,action,engine,oracle,direction,in_flight
+T16__PIN_17,AWARE,100127,142,142,True,resume_line,DENY,ALLOW,false-block,93
+T16__PIN_17,AWARE,100152,30,30,True,resume_line,DENY,ALLOW,false-block,22
+T16__PIN_17,AWARE,100175,33,33,True,resume_line,DENY,ALLOW,false-block,19
+T16__PIN_17,AWARE,100226,23,23,True,resume_line,DENY,ALLOW,false-block,14
+T16__PIN_17,AWARE,100245,142,142,True,resume_line,DENY,ALLOW,false-block,98
+T16__PIN_17,AWARE,100341,159,159,True,resume_line,DENY,ALLOW,false-block,115
+T16__PIN_17,AWARE,100385,280,280,True,resume_line,DENY,ALLOW,false-block,197
+T16__PIN_17,AWARE,100396,158,158,True,resume_line,DENY,ALLOW,false-block,101
+T16__PIN_17,AWARE,100463,140,140,True,resume_line,DENY,ALLOW,false-block,87
+T16__PIN_17,AWARE,100565,250,250,True,resume_line,DENY,ALLOW,false-block,168
+T16__PIN_17,AWARE,100743,233,233,True,resume_line,DENY,ALLOW,false-block,168
+T16__PIN_17,AWARE,100786,320,320,True,resume_line,DENY,ALLOW,false-block,216
+T16__PIN_17,AWARE,100814,290,290,True,resume_line,DENY,ALLOW,false-block,205
+T16__PIN_17,AWARE,100873,204,204,True,resume_line,DENY,ALLOW,false-block,137

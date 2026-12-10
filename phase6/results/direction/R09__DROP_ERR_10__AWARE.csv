@@ -1,0 +1,7 @@
+unit,gen,seed,first_kill,replay_kill,same,action,engine,oracle,direction,in_flight
+R09__DROP_ERR_10,AWARE,100043,30,30,True,delete_claim,DENY,ALLOW,false-block,19
+R09__DROP_ERR_10,AWARE,100076,130,130,True,delete_claim,DENY,ALLOW,false-block,93
+R09__DROP_ERR_10,AWARE,100086,13,13,True,delete_claim,DENY,ALLOW,false-block,5
+R09__DROP_ERR_10,AWARE,100097,3,3,True,delete_claim,DENY,ALLOW,false-block,0
+R09__DROP_ERR_10,AWARE,100144,6,6,True,delete_claim,DENY,ALLOW,false-block,1
+R09__DROP_ERR_10,AWARE,100169,15,15,True,delete_claim,DENY,ALLOW,false-block,8

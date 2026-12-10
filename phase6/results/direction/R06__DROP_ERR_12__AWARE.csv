@@ -1,0 +1,7 @@
+unit,gen,seed,first_kill,replay_kill,same,action,engine,oracle,direction,in_flight
+R06__DROP_ERR_12,AWARE,100056,4,4,True,disburse_payment,DENY,ALLOW,false-block,0
+R06__DROP_ERR_12,AWARE,100093,123,123,True,disburse_payment,DENY,ALLOW,false-block,85
+R06__DROP_ERR_12,AWARE,100094,41,41,True,disburse_payment,DENY,ALLOW,false-block,23
+R06__DROP_ERR_12,AWARE,100100,10,10,True,disburse_payment,DENY,ALLOW,false-block,1
+R06__DROP_ERR_12,AWARE,100144,25,25,True,disburse_payment,DENY,ALLOW,false-block,8
+R06__DROP_ERR_12,AWARE,100154,4,4,True,disburse_payment,DENY,ALLOW,false-block,0

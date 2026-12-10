@@ -1,0 +1,14 @@
+unit,gen,seed,first_kill,replay_kill,same,action,engine,oracle,direction,in_flight
+T15__PIN_08,SEQ,100008,13,13,True,make_payment,ALLOW,DENY,unsafe-allow,0
+T15__PIN_08,SEQ,100010,235,235,True,make_payment,ALLOW,DENY,unsafe-allow,0
+T15__PIN_08,SEQ,100051,37,37,True,make_payment,ALLOW,DENY,unsafe-allow,0
+T15__PIN_08,SEQ,100058,230,230,True,make_payment,ALLOW,DENY,unsafe-allow,0
+T15__PIN_08,SEQ,100064,153,153,True,make_payment,ALLOW,DENY,unsafe-allow,0
+T15__PIN_08,SEQ,100071,288,288,True,make_payment,ALLOW,DENY,unsafe-allow,0
+T15__PIN_08,SEQ,100072,54,54,True,make_payment,ALLOW,DENY,unsafe-allow,0
+T15__PIN_08,SEQ,100079,308,308,True,make_payment,ALLOW,DENY,unsafe-allow,0
+T15__PIN_08,SEQ,100081,216,216,True,make_payment,ALLOW,DENY,unsafe-allow,0
+T15__PIN_08,SEQ,100086,217,217,True,make_payment,ALLOW,DENY,unsafe-allow,0
+T15__PIN_08,SEQ,100088,317,317,True,make_payment,ALLOW,DENY,unsafe-allow,0
+T15__PIN_08,SEQ,100135,24,24,True,make_payment,ALLOW,DENY,unsafe-allow,0
+T15__PIN_08,SEQ,100154,232,232,True,make_payment,ALLOW,DENY,unsafe-allow,0

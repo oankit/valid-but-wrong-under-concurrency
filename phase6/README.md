@@ -120,7 +120,7 @@ The rows store only the first-kill decision, so `replay_direction.py` replayed a
 runs (same unit, generator, seed, budget) on DeepGPU3 and recorded the verdicts at the first
 counterexample: **unsafe allow** = policy ALLOW, Oracle A DENY; **false block** = policy DENY,
 Oracle A ALLOW. All 98,020 replays killed at the recorded decision. Full table:
-`direction.txt`; per run: `results/direction/` (not in git, like `results/`).
+`direction.txt`; per run: `results/direction/`.
 
 | Group | Generator | Kills | Unsafe allow | False block |
 |---|---|---|---|---|

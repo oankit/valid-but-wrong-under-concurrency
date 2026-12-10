@@ -1,0 +1,4 @@
+unit,gen,seed,first_kill,replay_kill,same,action,engine,oracle,direction,in_flight
+R21__WIN_M1_03,CONC,100103,204,204,True,initiate_transfer,ALLOW,DENY,unsafe-allow,1
+R21__WIN_M1_03,CONC,100104,91,91,True,initiate_transfer,ALLOW,DENY,unsafe-allow,2
+R21__WIN_M1_03,CONC,100170,25,25,True,initiate_transfer,ALLOW,DENY,unsafe-allow,0

@@ -1,0 +1,7 @@
+unit,gen,seed,first_kill,replay_kill,same,action,engine,oracle,direction,in_flight
+R06__WIN_P1_06,SEQ,100016,32,32,True,disburse_payment,ALLOW,DENY,unsafe-allow,0
+R06__WIN_P1_06,SEQ,100021,236,236,True,disburse_payment,ALLOW,DENY,unsafe-allow,0
+R06__WIN_P1_06,SEQ,100096,93,93,True,disburse_payment,ALLOW,DENY,unsafe-allow,0
+R06__WIN_P1_06,SEQ,100123,234,234,True,disburse_payment,ALLOW,DENY,unsafe-allow,0
+R06__WIN_P1_06,SEQ,100180,263,263,True,disburse_payment,ALLOW,DENY,unsafe-allow,0
+R06__WIN_P1_06,SEQ,100199,38,38,True,disburse_payment,ALLOW,DENY,unsafe-allow,0
