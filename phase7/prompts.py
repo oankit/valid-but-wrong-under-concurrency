@@ -113,6 +113,63 @@ Reply with the complete policy (every permit or forbid statement needed) in a si
             {"role": "user", "content": "\n\n".join(parts)}]
 
 
+# Repair turns (added 2026-11-29 after pilot 1, before the main run; the templates above are
+# unchanged). The model sees its original prompt, its last reply, and the validator's errors as
+# `diagnose` renders them; nothing else is added. At most REPAIR_ROUNDS repairs per generation.
+REPAIR_ROUNDS = 3
+REPAIR_INVALID = """Your policy fails `dogwood validate`:
+
+{errors}
+
+Reply with the corrected complete policy in a single ```dogwood code block, and nothing else."""
+REPAIR_NO_POLICY = ("Your reply has no code block. Reply with the complete policy in a single "
+                    "```dogwood code block, and nothing else.")
+
+
+def diagnose(policy: str, errors: list[str], limit: int = 3) -> str:
+    """Validator errors as a reader of `dogwood validate` sees them: message, line and column,
+    the source line, and the engine's help text (parsed from the engine's diagnostic records)."""
+    import re
+    q = r'"((?:[^"\\]|\\.)*)"'
+    diag = re.compile(r'Diagnostic \{ severity: \w+, code: [^,]*, message: ' + q +
+                      r', labels: \[(.*?)\], help: (?:None|Some\(' + q + r'\))')
+    items = []                                   # (message, label start or None, help or None)
+    for e in errors:
+        found = list(diag.finditer(e))
+        if not found:
+            items.append((e, None, None))
+        for m in found:
+            lab = re.match(r"Label \{ start: (\d+), len: (\d+)", m.group(2))
+            items.append((m.group(1), (int(lab.group(1)), int(lab.group(2))) if lab else None, m.group(3)))
+    lines = policy.splitlines()
+
+    def where(pos: int) -> tuple[int, int]:
+        return policy.count("\n", 0, pos) + 1, pos - (policy.rfind("\n", 0, pos) + 1) + 1
+
+    out = []
+    for msg, span, hlp in items[:limit]:
+        part = "error: " + msg.replace('\\"', '"')
+        if span is not None:
+            (l1, c1), (l2, c2) = where(span[0]), where(max(span[0], span[0] + span[1] - 1))
+            src = [lines[i - 1] for i in range(l1, min(l2, len(lines)) + 1)]
+            if len(src) > 4:
+                src = src[:2] + ["..."] + src[-1:]
+            loc = f"line {l1}, column {c1}" + (f" to line {l2}, column {c2}" if (l2, c2) != (l1, c1) else "")
+            part += f"\n  --> {loc}\n" + "\n".join(f"   | {x}" for x in src)
+        if hlp:
+            part += "\n  help: " + hlp.replace('\\"', '"')
+        out.append(part)
+    if len(items) > limit:
+        out.append(f"({len(items) - limit} more errors)")
+    return "\n\n".join(out)
+
+
+def repair_messages(messages: list[dict], reply: str, policy: str | None, errors: list[str]) -> list[dict]:
+    """The next turn: original prompt + last reply + the validator's verdict."""
+    ask = REPAIR_NO_POLICY if policy is None else REPAIR_INVALID.format(errors=diagnose(policy, errors))
+    return messages + [{"role": "assistant", "content": reply}, {"role": "user", "content": ask}]
+
+
 def extract(text: str) -> str | None:
     """The policy from a reply: the last fenced code block (any language tag)."""
     blocks, i = [], 0

@@ -33,3 +33,38 @@ prompts contain only chapter 4 (temporal expressions), not the Cedar policy basi
 **Reading:** at about 7% validity, the main generation (2,475 prompts for 3 models) would give
 too few valid policies to test H4. The protocol needs a decision before the main run (see the
 research plan, Phase 7).
+
+## Pilot 2: validator repair turns (2026-11-29, DeepGPU3; scored 2026-12-10)
+
+Decision (author, 2026-11-29): add up to 3 repair turns. The templates are unchanged; the repair
+text is fixed in `prompts.py` (`REPAIR_*`, `diagnose`, `repair_messages`): the model gets its
+original prompt, its last reply, and the validator's errors (message, line and column span,
+source lines, help; at most 3). Same model, requirements, templates and seeds as pilot 1.
+`generate.py` keeps every attempt. Load 190 s, generation 1,146 s (4 rounds).
+Files: `gen/pilot2-qwen3.5-9b-repair.jsonl`, `gen/pilot2-qwen3.5-9b-repair.scores.jsonl`.
+
+| Round | Generated | Became valid |
+|---|---|---|
+| 0 (first reply) | 75 | 5 (same as pilot 1) |
+| 1 | 70 | 3 |
+| 2 | 67 | 4 |
+| 3 | 63 | 4 |
+| **Total** | | **16 of 75 (21%)** |
+
+Valid by requirement: R12 9/15, R06 5/15, T01 1, T03 1, R15 0. By template: A 5, B 7, C 4. Of
+the 59 never-valid generations, 13 kept the same first error in all 4 rounds.
+
+**Oracle results for the 16 valid policies** (20 seeds per generator, B160):
+
+| Result | Count | Detail |
+|---|---|---|
+| fault, sequential | **7** | R06 ×4 (3 unsafe allow, 1 false block), R12 ×3 (2 false block, 1 unsafe allow); all found by SEQ, shrunk witnesses of 1-6 calls, nothing in flight |
+| fault, concurrency-only | 0 | |
+| no fault found | 9 | R12 ×5, R06, T01, T03 (within the stated bounds) |
+
+**Reading:** repair turns triple validity (5 → 16) but the harder requirements (R15 sum cap,
+T01, T03) stay at or near 0 with a 9B model. Among the policies that pass the validator,
+**7 of 16 (44%) are valid but wrong** already in sequential runs; no concurrency-only fault was
+found in this small sample. To do: check the R12 "no fault found" policies that count per
+session against the per-agent reading (the search may not put two agents on one session often
+enough).

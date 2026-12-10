@@ -405,6 +405,8 @@ Goal: estimate effect sizes so the main study is sized properly.
 
 **Pilot 1 (2026-11-29, `phase7/README.md`):** templates frozen (`phase7/FREEZE.json`). Qwen3.5-9B on DeepGPU3, 5 requirements × 3 templates × 5 samples: only 5 of 75 policies pass `dogwood validate` (most errors are base Cedar syntax, e.g. a `namespace` wrapper); 2 of the 5 valid ones have a sequential fault. Open decision before the main run: how to raise validity (validator-feedback repair turns, a larger model, thinking mode).
 
+**Pilot 2 (repair turns, decided 2026-11-29):** up to 3 validator-feedback turns (fixed text, templates unchanged). Validity 5 → 16 of 75 (21%); R15, T01 and T03 stay at or near 0. 7 of the 16 valid policies have a sequential fault (valid but wrong); none concurrency-only in this sample. *Deviation:* repair turns added after pilot 1, before the main run; validity is reported both at the first reply and after repair. Next decision: a larger model (Qwen3.5-27B, 4-bit).
+
 ---
 
 ## 12b. Phase 8 (exploratory): Real-agent traces
