@@ -89,23 +89,57 @@ more concurrency-only faults (Phase 7) are what would raise its power, not more 
   edges. The generators are complementary.
 - **EXH is weak at equal budget** (0.35 on sequential, 0.02 on concurrency-only at B320): running
   all 90 orders of each 3-call set spends the budget on very few call sets.
-- **RF05c** (1,000 seeds): AWARE 1.000 at B160, CONC 0.63, SEQ 0.71, EXH 0.14 at B320. Its SEQ
-  kills come from a defect in our frozen **R06 reading**: it counts approvals and payouts in a
-  sliding 1h window, so after approval → payout → fresh approval, a second payout is refused
-  once the first approval leaves the window while its payout has not (a false block by the
-  reading; RF05c allows it, as the English rule does). RF05c's own concurrency defect (two
-  payouts in flight on one approval) is still real. **Decision (2026-11-29): the frozen R06
-  reading is kept** (readings are pre-registered; amending one after seeing results would be
-  tuning). RF05c's SEQ kills are reported as reading false blocks, not as faults in RF05c, and
-  the defect is reported as a finding: a pre-registered reading can itself be valid but wrong
-  (two counts that leave a sliding window independently), and no validator catches it.
+- **RF05c** (1,000 seeds): AWARE 1.000 at B160, CONC 0.63, SEQ 0.71, EXH 0.14 at B320. Its 706
+  SEQ kills have **two causes** (direction replay, below; corrected 2026-12-10, the first version
+  of this note gave only the first):
+  1. **R06 reading defect (200 kills; RF05c allows, Oracle A denies).** The reading counts
+     approvals and payouts in a sliding 1h window, so after approval → payout → fresh approval, a
+     second payout is refused once the first approval leaves the window while its payout has
+     not. The English rule allows it, as RF05c does: the oracle is wrong here. **Decision
+     (2026-11-29): the frozen R06 reading is kept** (readings are pre-registered; amending one
+     after seeing results would be tuning); these kills are reported as reading artifacts, and
+     the defect as a finding: a pre-registered reading can itself be valid but wrong (two counts
+     that leave a sliding window independently), and no validator catches it.
+  2. **Accumulated approvals (506 kills; RF05c denies, Oracle A allows).** Witness: two
+     approvals of the claim, one payout, then a second payout. The frozen reading (each approval
+     allows one payout) allows it; RF05c's `since` keeps only the latest approval, so it
+     refuses. This is the same reading difference as RF02c in Phase 3 (a sequential false block
+     by the frozen reading, not a race).
+
+  So RF05c is **sequential-detectable** under the frozen R06 reading; its Phase 3
+  "concurrency-only" label came from a 10-seed, B40 search. Its concurrency defect (two payouts
+  in flight on one approval: AWARE's kills, 998 of 1,000 unsafe allows) is still real.
 - **Budget matters:** concurrency-only kill rates rise steadily to B320 and 64-99% of runs are
   still censored there; B80 (Phase 5) understated every generator.
 - Never killed by any generator at B320 among the 160 sequential mutants: 1
   (T07-ext__WIN_M1_23).
 
-## Not measured in this run
+## Kill direction (replay, 2026-12-10)
 
-- Unsafe-allow vs false-block direction of each kill (the rows store the first-kill decision
-  only). It can be recovered by replaying the recorded seeds; not done yet.
+The rows store only the first-kill decision, so `replay_direction.py` replayed all 98,020 killed
+runs (same unit, generator, seed, budget) on DeepGPU3 and recorded the verdicts at the first
+counterexample: **unsafe allow** = policy ALLOW, Oracle A DENY; **false block** = policy DENY,
+Oracle A ALLOW. All 98,020 replays killed at the recorded decision. Full table:
+`direction.txt`; per run: `results/direction/` (not in git, like `results/`).
+
+| Group | Generator | Kills | Unsafe allow | False block |
+|---|---|---|---|---|
+| Pre-registered concurrency-only (13) | AWARE | 4,609 | 2,790 (61%) | 1,819 |
+| | CONC | 2,383 | 1,739 (73%) | 644 |
+| RF05c | AWARE | 1,000 | 998 | 2 |
+| | SEQ | 706 | 200 (R06 window defect) | 506 (accumulated approvals) |
+| Sequential BOUND mutants | all | 8,705 | 0 | 8,705 |
+| Sequential DROP_ERR | all | 5,302 | 0 | 5,302 |
+| Sequential DROP_FILTER | all | 7,374 | 7,374 | 0 |
+| REF-T02 (artifact) | all | 477 | 477 | 0 |
+
+Per concurrency-only mutant the direction is fixed by the mutation: the R06/R09 WIN_M1 mutants
+(shorter window) give only unsafe allows; R06__WIN_P1_07 and R21__WIN_P1_05 (longer window) give
+only false blocks; the REQ_RESP mutants (counting on the response instead of the request) give
+both: mostly unsafe allows on T11 and T14 (66-86% with AWARE and CONC), the classic double use
+while a call is in flight, but only 34-48% on R27. **61% (AWARE) to 73% (CONC) of the
+concurrency-only kills are unsafe allows**, the safety-relevant direction; the rest are
+availability failures (false blocks).
+
+## Not measured in this run
 - A second engine (plan item); Oracle B (MonPoly) was validated in Phase 2 only.

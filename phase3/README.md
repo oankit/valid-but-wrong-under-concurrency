@@ -112,12 +112,14 @@ Findings:
 - **Every published policy also has a sequential defect** against its source-faithful reading
   (missing key, wrong threshold, `unless` instead of `when`, request vs completion time). So the
   published faults do not, by themselves, show a concurrency-only defect.
-- **Update (Phase 6, 2026-11-29): RF05c is not concurrency-only under the frozen R06 reading.**
-  With 1,000 seeds at B320, SEQ kills it 71% of the time: after approval → payout → fresh
-  approval, the R06 reading (approvals and payouts counted in a sliding 1h window) refuses the
-  second payout once the first approval leaves the window while its payout has not. That is a
-  false block by our reading, not a fault in RF05c. The concurrency defect below is still real.
-  Decision (2026-11-29): the frozen reading is kept and the defect is reported.
+- **Update (Phase 6; corrected 2026-12-10): RF05c is not concurrency-only under the frozen R06
+  reading.** With 1,000 seeds at B320, SEQ kills it 71% of the time, for two reasons: (1, 200
+  kills) the R06 reading's sliding-window defect: after approval → payout → fresh approval, the
+  reading refuses a second payout once the first approval leaves the window while its payout has
+  not (the oracle is wrong; the frozen reading is kept and the defect reported, decision
+  2026-11-29); (2, 506 kills) accumulated approvals: two approvals, one payout, a second payout
+  is allowed by the reading but refused by RF05c, whose `since` keeps only the latest approval
+  (the same reading difference as RF02c). The concurrency defect below is still real.
   See `../phase6/README.md`.
 - **RF05c is concurrency-only (10 seeds, B40; superseded above).** With the sequential defects fixed, single-use consumption that
   is recorded on the response still lets two disbursements for the same claim through when the

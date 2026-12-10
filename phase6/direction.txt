@@ -1,0 +1,58 @@
+Kill direction by group and generator (replayed; 0 replays did not match the recorded first kill)
+  REF-T02                            AWARE      77 kills: unsafe-allow     77 (1.00)  false-block      0
+  REF-T02                            CONC      200 kills: unsafe-allow    200 (1.00)  false-block      0
+  REF-T02                            SEQ       200 kills: unsafe-allow    200 (1.00)  false-block      0
+  RF05c                              AWARE    1000 kills: unsafe-allow    998 (1.00)  false-block      2
+  RF05c                              CONC      633 kills: unsafe-allow    476 (0.75)  false-block    157
+  RF05c                              EXH       138 kills: unsafe-allow    138 (1.00)  false-block      0
+  RF05c                              SEQ       706 kills: unsafe-allow    200 (0.28)  false-block    506
+  concurrency-only                   AWARE    5010 kills: unsafe-allow   3191 (0.64)  false-block   1819
+  concurrency-only                   CONC     3383 kills: unsafe-allow   2739 (0.81)  false-block    644
+  concurrency-only                   EXH       307 kills: unsafe-allow    106 (0.35)  false-block    201
+  concurrency-only                   SEQ      1142 kills: unsafe-allow   1046 (0.92)  false-block     96
+  sequential BOUND                   AWARE    2520 kills: unsafe-allow      0 (0.00)  false-block   2520
+  sequential BOUND                   CONC     2350 kills: unsafe-allow      0 (0.00)  false-block   2350
+  sequential BOUND                   EXH      1411 kills: unsafe-allow      0 (0.00)  false-block   1411
+  sequential BOUND                   SEQ      2424 kills: unsafe-allow      0 (0.00)  false-block   2424
+  sequential CLAUSE_T                AWARE    2962 kills: unsafe-allow   1400 (0.47)  false-block   1562
+  sequential CLAUSE_T                CONC     2993 kills: unsafe-allow   1407 (0.47)  false-block   1586
+  sequential CLAUSE_T                EXH      2924 kills: unsafe-allow   1370 (0.47)  false-block   1554
+  sequential CLAUSE_T                SEQ      2969 kills: unsafe-allow   1387 (0.47)  false-block   1582
+  sequential DROP_ERR                AWARE     174 kills: unsafe-allow      0 (0.00)  false-block    174
+  sequential DROP_ERR                CONC     2387 kills: unsafe-allow      0 (0.00)  false-block   2387
+  sequential DROP_ERR                EXH       263 kills: unsafe-allow      0 (0.00)  false-block    263
+  sequential DROP_ERR                SEQ      2478 kills: unsafe-allow      0 (0.00)  false-block   2478
+  sequential DROP_FILTER             AWARE    2283 kills: unsafe-allow   2283 (1.00)  false-block      0
+  sequential DROP_FILTER             CONC     2362 kills: unsafe-allow   2362 (1.00)  false-block      0
+  sequential DROP_FILTER             EXH       236 kills: unsafe-allow    236 (1.00)  false-block      0
+  sequential DROP_FILTER             SEQ      2493 kills: unsafe-allow   2493 (1.00)  false-block      0
+  sequential DROP_GUARD              AWARE     807 kills: unsafe-allow    441 (0.55)  false-block    366
+  sequential DROP_GUARD              CONC      803 kills: unsafe-allow    410 (0.51)  false-block    393
+  sequential DROP_GUARD              EXH        55 kills: unsafe-allow     17 (0.31)  false-block     38
+  sequential DROP_GUARD              SEQ       820 kills: unsafe-allow    430 (0.52)  false-block    390
+  sequential DROP_KEY                AWARE    2445 kills: unsafe-allow   1564 (0.64)  false-block    881
+  sequential DROP_KEY                CONC     2677 kills: unsafe-allow   1687 (0.63)  false-block    990
+  sequential DROP_KEY                EXH       564 kills: unsafe-allow    340 (0.60)  false-block    224
+  sequential DROP_KEY                SEQ      2804 kills: unsafe-allow   1806 (0.64)  false-block    998
+  sequential EFFECT                  AWARE    2657 kills: unsafe-allow    962 (0.36)  false-block   1695
+  sequential EFFECT                  CONC     2561 kills: unsafe-allow   1000 (0.39)  false-block   1561
+  sequential EFFECT                  EXH       901 kills: unsafe-allow    186 (0.21)  false-block    715
+  sequential EFFECT                  SEQ      2636 kills: unsafe-allow   1000 (0.38)  false-block   1636
+  sequential PIN                     AWARE    1198 kills: unsafe-allow    496 (0.41)  false-block    702
+  sequential PIN                     CONC     2341 kills: unsafe-allow   1241 (0.53)  false-block   1100
+  sequential PIN                     EXH       328 kills: unsafe-allow    198 (0.60)  false-block    130
+  sequential PIN                     SEQ      2416 kills: unsafe-allow   1321 (0.55)  false-block   1095
+  sequential POLARITY                AWARE    3000 kills: unsafe-allow   1792 (0.60)  false-block   1208
+  sequential POLARITY                CONC     3000 kills: unsafe-allow   1985 (0.66)  false-block   1015
+  sequential POLARITY                EXH      2879 kills: unsafe-allow   1829 (0.64)  false-block   1050
+  sequential POLARITY                SEQ      3000 kills: unsafe-allow   1961 (0.65)  false-block   1039
+  sequential REQ_RESP                AWARE    2800 kills: unsafe-allow   2331 (0.83)  false-block    469
+  sequential REQ_RESP                CONC     2617 kills: unsafe-allow   2133 (0.82)  false-block    484
+  sequential REQ_RESP                EXH      1638 kills: unsafe-allow   1238 (0.76)  false-block    400
+  sequential REQ_RESP                SEQ      2399 kills: unsafe-allow   1999 (0.83)  false-block    400
+  sequential WIN_M1                  AWARE    1611 kills: unsafe-allow   1159 (0.72)  false-block    452
+  sequential WIN_M1                  CONC      497 kills: unsafe-allow    405 (0.81)  false-block     92
+  sequential WIN_M1                  SEQ       490 kills: unsafe-allow    408 (0.83)  false-block     82
+  sequential WIN_P1                  AWARE    1220 kills: unsafe-allow   1020 (0.84)  false-block    200
+  sequential WIN_P1                  CONC      555 kills: unsafe-allow    355 (0.64)  false-block    200
+  sequential WIN_P1                  SEQ       276 kills: unsafe-allow     76 (0.28)  false-block    200
