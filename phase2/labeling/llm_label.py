@@ -65,8 +65,8 @@ def main() -> None:
     ap.add_argument("--name", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--tp", type=int, default=2)
-    ap.add_argument("--max-tokens", type=int, default=8192)
-    ap.add_argument("--max-model-len", type=int, default=16384)
+    ap.add_argument("--max-tokens", type=int, default=24576)
+    ap.add_argument("--max-model-len", type=int, default=28672)
     a = ap.parse_args()
     items = json.loads((HERE / "items.json").read_text(encoding="utf-8"))
     from vllm import LLM, SamplingParams
@@ -74,19 +74,23 @@ def main() -> None:
     llm = LLM(model=a.model, tensor_parallel_size=a.tp, dtype="half", max_model_len=a.max_model_len,
               gpu_memory_utilization=0.90, enforce_eager=True, seed=0, limit_mm_per_prompt={"image": 0, "video": 0})
     msgs = [[{"role": "user", "content": render(it)}] for it in items]
-    sp = SamplingParams(temperature=0.0, max_tokens=a.max_tokens, seed=0)
+    # Qwen's recommended thinking-mode sampling (greedy decoding loops in thinking mode; a first
+    # run with greedy and 8,192 tokens left 24 of 56 items unfinished). Fixed seed per item.
+    sps = [SamplingParams(temperature=0.6, top_p=0.95, top_k=20, max_tokens=a.max_tokens, seed=i) for i in range(len(items))]
     t0 = time.time()
-    outs = llm.chat(msgs, sp, chat_template_kwargs={"enable_thinking": True}, use_tqdm=False)
+    outs = llm.chat(msgs, sps, chat_template_kwargs={"enable_thinking": True}, use_tqdm=False)
     labels = {}
     for it, o in zip(items, outs):
         text = o.outputs[0].text
-        answer = text.split("</think>")[-1]
+        # Only a finished answer counts: the label must come after the end of the thinking.
+        answer = text.split("</think>", 1)[1] if "</think>" in text else ""
         m = re.findall(r"LABEL:\s*(ALLOW|DENY|ambiguous)", answer, flags=re.I)
         lab = {"allow": "ALLOW", "deny": "DENY", "ambiguous": "ambiguous"}[m[-1].lower()] if m else ""
-        labels[it["id"]] = {"label": lab, "comment": answer.strip()[-1500:],
+        labels[it["id"]] = {"label": lab, "comment": (answer or text).strip()[-1500:],
                             "finish_reason": o.outputs[0].finish_reason, "output_tokens": len(o.outputs[0].token_ids)}
     out = {"labeler": a.name, "kind": f"AI-generated annotation (not a human labeler); model {a.name} ({a.model}), "
-                                      f"vLLM {vllm.__version__}, thinking on, greedy; kit v2; one item per request",
+                                      f"vLLM {vllm.__version__}, thinking on, temperature 0.6 / top-p 0.95 / top-k 20, "
+                                      f"seed = item index; kit v2; one item per request",
            "exported": time.strftime("%Y-%m-%dT%H:%M:%S"), "kit": "labeling-kit-v2", "labels": labels}
     Path(a.out).write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     print(f"{len(items)} items labeled in {time.time() - t0:.0f}s; unlabeled: {sum(not v['label'] for v in labels.values())} -> {a.out}")
