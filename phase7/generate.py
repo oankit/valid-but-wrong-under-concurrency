@@ -42,6 +42,7 @@ def main() -> None:
     ap.add_argument("--max-tokens", type=int, default=2048)
     ap.add_argument("--seed0", type=int, default=0)
     ap.add_argument("--repair-rounds", type=int, default=None)
+    ap.add_argument("--gpu-mem-util", type=float, default=0.90)
     a = ap.parse_args()
     import prompts
     from vllm import LLM, SamplingParams
@@ -57,7 +58,7 @@ def main() -> None:
                              "seed": a.seed0 + len(jobs)})
     t0 = time.time()
     llm = LLM(model=a.model, tensor_parallel_size=a.tp, dtype="half", max_model_len=a.max_model_len,
-              gpu_memory_utilization=0.90, enforce_eager=True, enable_prefix_caching=True, seed=0,
+              gpu_memory_utilization=a.gpu_mem_util, enforce_eager=True, enable_prefix_caching=True, seed=0,
               limit_mm_per_prompt={"image": 0, "video": 0})
     load_s = time.time() - t0
     rounds = prompts.REPAIR_ROUNDS if a.repair_rounds is None else a.repair_rounds
