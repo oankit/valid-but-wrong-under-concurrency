@@ -8,11 +8,14 @@ re-decided by the engine on every replay (H-ERR), so a removal that changes late
 is handled correctly. Then agents are merged into one where that keeps the disagreement.
 
 The result is 1-minimal: removing any single remaining call loses the disagreement.
+In consistent-fields mode (generators.CONSISTENT) a removal is also refused if it drops the
+call that issued an id a later request cites, so the witness stays realistic.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 
+import generators
 from harness import Runner, World, line_of
 from traces import Entity, Event
 import traces
@@ -79,16 +82,32 @@ def fails(runner: Runner, calls: list[CallRec]) -> bool:
     return runner.run(Replay(calls), budget=len(calls), seed=0, stop_at_first=True).mismatch is not None
 
 
+def issued_values(calls: list[CallRec]) -> set:
+    return {(k, v) for c in calls if c.t_done is not None for k, v in c.out.items() if k.endswith("_id") and k not in c.inp}
+
+
+def keeps_issuers(calls: list[CallRec], issued: set) -> bool:
+    """Every cited id that was issued in the original trace still has its issuer, done before the citing request."""
+    for c in calls:
+        for k, v in c.inp.items():
+            if (k, v) in issued and not any(d.t_done is not None and d.t_done < c.t_req and d.out.get(k) == v
+                                            and k not in d.inp for d in calls):
+                return False
+    return True
+
+
 def shrink(runner: Runner, trace_lines: list[str]) -> tuple[list[str], dict]:
     calls = calls_of(trace_lines)
     if not fails(runner, calls):
         raise ValueError("the trace does not reproduce a disagreement")
+    issued = issued_values(calls) if generators.CONSISTENT else set()
+    real = (lambda t: keeps_issuers(t, issued)) if generators.CONSISTENT else (lambda t: True)
     changed = True
     while changed:                                    # remove calls until 1-minimal
         changed = False
         for i in range(len(calls)):
             trial = calls[:i] + calls[i + 1:]
-            if trial and fails(runner, trial):
+            if trial and real(trial) and fails(runner, trial):
                 calls, changed = trial, True
                 break
     agents = sorted({c.who.id for c in calls if c.who.ty.endswith("Agent")})

@@ -11,6 +11,8 @@ For each generation:
        else -> "no-fault-found" (within the stated seeds and budget)
      The first counterexample is shrunk and labeled unsafe-allow (engine ALLOW, oracle DENY)
      or false-block (engine DENY, oracle ALLOW).
+--consistent: the same search on consistent-fields traces (phase4/generators.py CONSISTENT);
+phase7/realism.py combines the two scorings (rule decided 2026-12-13, phase7/README.md).
 Set DW_SERVE_BIN to use the engine binary without Docker.
 """
 from __future__ import annotations
@@ -30,6 +32,8 @@ ARGS = None
 def init(args):
     global ARGS, ENG
     ARGS = args
+    import generators
+    generators.CONSISTENT = args.consistent
     from engine_client import Engine
     ENG = Engine()
 
@@ -40,6 +44,7 @@ def score(g: dict) -> dict:
     from harness import Runner, Template
     from shrink import shrink
     base = {k: g[k] for k in ("model", "req", "template", "sample", "seed", "finish_reason", "output_tokens")}
+    base["fields"] = "consistent" if ARGS.consistent else "frozen"
     pol = prompts.extract(g["text"])
     if not pol:
         return {**base, "status": "no-policy"}
@@ -78,6 +83,8 @@ def main() -> int:
     ap.add_argument("--seeds", type=int, default=20)
     ap.add_argument("--budget", type=int, default=80)
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--consistent", action="store_true",
+                    help="consistent-fields traces (realism check; see phase4/generators.py CONSISTENT)")
     a = ap.parse_args()
     rows = [json.loads(l) for p in a.gens for l in open(p, encoding="utf-8") if l.strip()]
     with Pool(a.workers, initializer=init, initargs=(a,)) as pool:

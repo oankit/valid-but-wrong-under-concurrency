@@ -173,6 +173,8 @@ class Runner:
                 self._feed(ev, w, res)
                 continue
             _, action, who, sess, inp, dt = mv
+            if hasattr(gen, "fix_inputs"):
+                inp = gen.fix_inputs(w, action, sess, inp)
             w.t += dt
             rid = f"q{w.n_req}"
             ev = Event(w.t, self.tpl.ns, action, "request", who,

@@ -120,11 +120,53 @@ Of the 16 never-valid policies, 11 are T01; most stop on an invented `|` binding
 The trace generator draws output fields independently of input fields, and draws the cited
 confirmation id at random (the T17 `mb` / `gb_amount` note in `phase2/labeling/results-llm-1.md`
 is the same class). A real system would not return a different claim id, and a real agent would
-cite the id it received. So 27 of the 44 are clear faults; 17 depend on traces a real system
-would not produce. Pilot 2 has 1 such witness (its R06 false block). Scoring stops at the first
-counterexample, so a policy in the 17 may still have a real fault that was not reached.
+cite the id it received. Scoring stops at the first counterexample, so a flagged policy may
+still have a real fault that was not reached.
 
-**Reading:** the 27B model passes the validator 79% of the time (9B: 21%), and about half of
-the valid policies (27 of 59, 46%) have a clear sequential fault. No concurrency-only fault was
-found in this sample. Before the main run, the protocol needs a rule for faults whose witness
-depends on inconsistent fields (open decision).
+## Realism rule (decided by the author 2026-12-13, before the main run)
+
+The primary scoring is unchanged (frozen generator, pre-registered). In addition, every valid
+policy is scored with the same search (same generators, seeds and budget) on
+**consistent-fields traces** (`score.py --consistent`; `phase4/generators.py` `CONSISTENT`):
+
+- a response field with the same name as a request field echoes the request's value;
+- a fresh id output (for example `confirmation_id`) is always fresh;
+- a request that cites such an id cites one issued earlier **in the same session**: the latest
+  one issued for this action and these fields, else any issued in the session;
+- the shrinker keeps the call that issued each cited id, so the witness stays realistic.
+
+`realism.py` combines the two scorings. Final labels:
+
+| Label | Meaning | Counted as an LLM fault |
+|---|---|---|
+| fault (confirmed) | fault in both scorings; class and witness from the consistent scoring | yes |
+| fault (realism-dependent) | fault only on frozen traces | no (reported apart) |
+| fault (consistent only) | fault only on consistent traces | reported apart |
+| no fault found | in both | no |
+
+Witness flags (`io-mismatch`, `unissued-id`) are descriptive only. With the mode off, the code
+gives the same results as before: a frozen rescoring of pilot 3 matches the stored scores on 75
+of 75 rows. Phases 4-6 do not use the mode.
+
+Building the mode took three corrections, each found by reading witnesses: (1) the first
+version let the agent cite any issued id, also one for another order; (2) the shrinker removed
+the call that issued the cited id; (3) the agent could cite an older confirmation outside the
+24h window, or one from another session. The rule above is the corrected version; it is now
+fixed for the main run.
+
+**Pilot results under the rule** (`gen/*.consistent.scores.jsonl`, `gen/*.realism.jsonl`):
+
+| | 9B (pilot 2) | 27B (pilot 3) |
+|---|---|---|
+| valid policies | 16 | 59 |
+| fault (confirmed) | 7 (all sequential) | **38** (all sequential: 21 false block, 17 unsafe allow) |
+| fault (realism-dependent) | 0 | 6 (all T03 false blocks: the policy requires the cited confirmation id) |
+| no fault found | 9 | 15 |
+
+All 38 confirmed witnesses have no realism flag. The 10 R06 policies whose frozen witness had
+an id mismatch are confirmed on consistent traces with other witnesses (for example two
+approvals, one payout, and a refused second payout; the reading allows it).
+
+**Reading:** the 27B model passes the validator 79% of the time (9B: 21%), and 64% of its
+valid policies (38 of 59) have a confirmed sequential fault. No concurrency-only fault was
+found in either pilot. Open decision before the main run: the main-run models.

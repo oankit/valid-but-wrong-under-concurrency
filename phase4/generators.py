@@ -31,6 +31,33 @@ BOOLS = {"approved", "verified", "passed", "clean", "complete", "contract_ended"
 ENUMS = {"status": ["pending", "delivered", "Overdue", "Paid", "approved"], "cabin": ["business", "economy"]}
 AMOUNTS = {"amount", "amountCents", "cost", "mb", "total_baggages"}
 
+# Consistent-fields mode (Phase 7 realism check, decided 2026-12-13; off by default, so Phases
+# 4-6 are unchanged). When on:
+#   - a response field with the same name as a request field echoes the request's value (a
+#     system does not approve claim A and report claim B);
+#   - a fresh id output (e.g. confirmation_id) is always fresh;
+#   - a request field with such a name cites an id issued earlier in the same session: the
+#     latest one issued for this action and these fields (an agent cites the confirmation it
+#     just got), else any issued in the session; with none, the drawn value stays.
+# Citing happens when the request is built (Gen.fix_inputs, called by the harness), so EXH
+# schedules also cite issued ids. The shrinker keeps every cited id's issuer (shrink.py).
+CONSISTENT = False
+
+
+def issuers(w: World, name: str, sess: str) -> list[Event]:
+    return [e for e in w.events
+            if e.kind == "response" and e.session == sess and name not in e.fields["input"]
+            and e.out(name) is not None]
+
+
+def cite(w: World, action: str, name: str, inp: dict, issued: list[Event]):
+    def fits(e):
+        ei = e.fields["input"]
+        return (ei.get("action", action) == action
+                and all(ei[k] == v for k, v in inp.items() if k in ei and k != name and k != "action"))
+    match = [e for e in issued if fits(e)]
+    return match[-1].out(name) if match else w.rng.choice(issued).out(name)   # the latest fitting one
+
 
 class Gen:
     name = "base"
@@ -58,10 +85,26 @@ class Gen:
                       else w.rng.random() < 0.7 if n in BOOLS else self.str_val(w, n))
         return out
 
+    def fix_inputs(self, w: World, action: str, sess: str, inp: dict) -> dict:
+        """Consistent mode only: cited ids refer to ids issued earlier in the session."""
+        if not CONSISTENT:
+            return inp
+        inp = dict(inp)
+        for n in [n for n in inp if n.endswith("_id")]:
+            issued = issuers(w, n, sess)
+            if issued:
+                inp[n] = cite(w, action, n, inp, issued)
+        return inp
+
     def outputs(self, w: World, req) -> dict:
         out = {}
         for n, ty in w.tpl.sigs[req.action].outputs:
-            if ty == "int":
+            if CONSISTENT and n in req.fields["input"]:
+                out[n] = req.fields["input"][n]
+            elif CONSISTENT and n.endswith("_id") and ty not in ("int", "float") and n not in BOOLS | set(ENUMS):
+                self.ids += 1
+                out[n] = f"id{self.ids}"
+            elif ty == "int":
                 out[n] = self.int_val(w, n)
             elif ty == "float":
                 out[n] = w.rng.choice(DECS)
