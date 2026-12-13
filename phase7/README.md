@@ -68,3 +68,63 @@ T01, T03) stay at or near 0 with a 9B model. Among the policies that pass the va
 found in this small sample. Checked: the R12 "no fault found" policies that have no principal
 filter are correct, because R12 uses the pinned event schema (`pin callerPrincipal`), which makes
 every count per agent already.
+
+## Pilot 3: Qwen3.5-27B, 4-bit, on Modal (2026-12-13)
+
+DeepGPU3 had no 4 free GPUs for two days and then rebooted, so this pilot ran on Modal
+(`modal_app.py`; one H100 80 GB; same `generate.py`, vLLM 0.34.0, prompts, seeds and repair
+text as pilot 2). Model: `Qwen/Qwen3.5-27B-GPTQ-Int4` at the revision pinned in `models.json`;
+every file was checked against the hashes of the DeepGPU3 copy (25 of 25 match). Scoring ran on
+DeepGPU3 (CPU), with the same settings as pilot 2 (20 seeds per generator, B160).
+Files: `gen/pilot3-qwen3.5-27b-modal.jsonl`, `gen/pilot3-qwen3.5-27b-modal.scores.jsonl`.
+
+*Platform differences from pilots 1-2* (recorded in every row): tensor parallel 1 instead of 4;
+CUDA graphs on; vLLM's PyTorch sampler instead of FlashInfer's (`VLLM_USE_FLASHINFER_SAMPLER=0`,
+because FlashInfer could not compile its kernel in the image); the Triton kernel for the
+linear-attention prefill; `max_num_seqs` 256. Sampling settings are unchanged. Prompt hashes
+and seeds are identical to pilot 2 (checked). Load 165 s, generation 149 s; about 6 H100
+minutes, about $0.45.
+
+| Round | Generated | Became valid |
+|---|---|---|
+| 0 (first reply) | 75 | 40 |
+| 1 | 35 | 13 |
+| 2 | 22 | 5 |
+| 3 | 17 | 1 |
+| **Total** | | **59 of 75 (79%)** (9B: 16) |
+
+Valid by requirement: R12 15/15, R06 15, T03 12, R15 13, T01 4. By template: A 19, B 20, C 20.
+Of the 16 never-valid policies, 11 are T01; most stop on an invented `|` binding syntax inside
+`exists` or a temporal block.
+
+**Oracle results for the 59 valid policies:**
+
+| Result | Count |
+|---|---|
+| fault, sequential | **44** (all found by SEQ; shrunk witnesses of 1-6 calls; nothing in flight) |
+| fault, concurrency-only | 0 |
+| no fault found | 15 (R12 8, T01 4, R15 2, R06 1) |
+
+**Check of the 44 witnesses (author's analysis, 2026-12-13).** We read one witness per class:
+
+| Class | Count | What the policy does | Verdict |
+|---|---|---|---|
+| R06 unsafe allow | 4 | counts approvals with `approved: false` | real fault |
+| R12 false block | 5 | `count < 5` includes the current request: the 5th transfer is refused (4); one adds an amount cap | real fault |
+| R12 unsafe allow | 2 | counts only transfers with the same account, destination and amount | real fault |
+| R15 false block | 9 | the sum already includes the current request and adds it again: a single 5,000 transfer is refused | real fault |
+| R15 / T03 unsafe allow | 2 / 5 | a blanket `permit(principal, action, resource)` allows everything | real fault |
+| **R06 false block** | **10** | matches the approval by `input.claimId`; Oracle A and the reference use `output.claimId`. Every witness has an approval response whose output id differs from its input id | **harness realism** |
+| **T03 false block** | **7** | requires the cited `confirmation_id` to equal the issued one; the frozen T03 key is action + order + details (the id binding is T03-ext). Every witness cites an id that no confirmation issued | **reading-dependent** |
+
+The trace generator draws output fields independently of input fields, and draws the cited
+confirmation id at random (the T17 `mb` / `gb_amount` note in `phase2/labeling/results-llm-1.md`
+is the same class). A real system would not return a different claim id, and a real agent would
+cite the id it received. So 27 of the 44 are clear faults; 17 depend on traces a real system
+would not produce. Pilot 2 has 1 such witness (its R06 false block). Scoring stops at the first
+counterexample, so a policy in the 17 may still have a real fault that was not reached.
+
+**Reading:** the 27B model passes the validator 79% of the time (9B: 21%), and about half of
+the valid policies (27 of 59, 46%) have a clear sequential fault. No concurrency-only fault was
+found in this sample. Before the main run, the protocol needs a rule for faults whose witness
+depends on inconsistent fields (open decision).

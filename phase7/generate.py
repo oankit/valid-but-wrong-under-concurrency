@@ -43,6 +43,9 @@ def main() -> None:
     ap.add_argument("--seed0", type=int, default=0)
     ap.add_argument("--repair-rounds", type=int, default=None)
     ap.add_argument("--gpu-mem-util", type=float, default=0.90)
+    ap.add_argument("--cuda-graphs", action="store_true", help="capture CUDA graphs (faster; default eager as in pilots 1-2)")
+    ap.add_argument("--max-num-seqs", type=int, default=None, help="vLLM max_num_seqs (default: vLLM's)")
+    ap.add_argument("--gdn-prefill-backend", default=None, help="e.g. triton (skips FlashInfer JIT on Hopper)")
     a = ap.parse_args()
     import prompts
     from vllm import LLM, SamplingParams
@@ -57,10 +60,15 @@ def main() -> None:
                 jobs.append({"req": r, "template": t, "sample": s, "messages": msgs, "prompt_sha256": ph,
                              "seed": a.seed0 + len(jobs)})
     t0 = time.time()
+    extra = {"gdn_prefill_backend": a.gdn_prefill_backend} if a.gdn_prefill_backend else {}
+    if a.max_num_seqs:
+        extra["max_num_seqs"] = a.max_num_seqs
     llm = LLM(model=a.model, tensor_parallel_size=a.tp, dtype="half", max_model_len=a.max_model_len,
-              gpu_memory_utilization=a.gpu_mem_util, enforce_eager=True, enable_prefix_caching=True, seed=0,
-              limit_mm_per_prompt={"image": 0, "video": 0})
+              gpu_memory_utilization=a.gpu_mem_util, enforce_eager=not a.cuda_graphs, enable_prefix_caching=True, seed=0,
+              limit_mm_per_prompt={"image": 0, "video": 0}, **extra)
     load_s = time.time() - t0
+    import torch
+    gpu_name = torch.cuda.get_device_name(0)
     rounds = prompts.REPAIR_ROUNDS if a.repair_rounds is None else a.repair_rounds
     sys.path.insert(0, str(ROOT / "phase4"))
     from engine_client import Engine
@@ -100,7 +108,8 @@ def main() -> None:
     with open(a.out, "w", encoding="utf-8") as f:
         for j in jobs:
             last = j["attempts"][-1]
-            f.write(json.dumps({"model": a.name, "model_dir": a.model, "vllm": vllm.__version__, "req": j["req"],
+            f.write(json.dumps({"model": a.name, "model_dir": a.model, "vllm": vllm.__version__, "gpu": gpu_name, "tp": a.tp,
+                                "cuda_graphs": a.cuda_graphs, "gpu_mem_util": a.gpu_mem_util, "gdn_prefill_backend": a.gdn_prefill_backend, "max_num_seqs": a.max_num_seqs, "req": j["req"],
                                 "template": j["template"], "sample": j["sample"], "seed": j["seed"],
                                 "prompt_sha256": j["prompt_sha256"], "prompt_tokens": j["attempts"][0]["prompt_tokens"],
                                 "temperature": a.temperature, "top_p": a.top_p, "max_tokens": a.max_tokens,
