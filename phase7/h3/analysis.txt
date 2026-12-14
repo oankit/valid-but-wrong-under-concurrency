@@ -87,4 +87,86 @@ H3: Phase 6 generators on LLM-authored faults (phase7/h3.py; seeds from 200000, 
   B160 AWARE 0.521 > CONC 0.252 > EXH 0.032 > SEQ 0.000
   B320 AWARE 0.631 > CONC 0.353 > EXH 0.085 > SEQ 0.001
 
-(no results for mode frozen)
+===== mode: frozen (123 units, 172000 runs) =====
+
+1. Mean kill probability [95% CI, bootstrap clustered by requirement]
+  concurrency-only LLM faults (23 units, 4 requirements)
+    SEQ    B10: 0.034 [0.00,0.06]  B20: 0.070 [0.00,0.13]  B40: 0.144 [0.00,0.25]  B80: 0.318 [0.00,0.43]  B160: 0.665 [0.00,0.74]  B320: 0.848 [0.01,0.95]
+    CONC   B10: 0.021 [0.00,0.04]  B20: 0.047 [0.01,0.08]  B40: 0.111 [0.04,0.16]  B80: 0.260 [0.08,0.30]  B160: 0.532 [0.18,0.58]  B320: 0.791 [0.32,0.86]
+    AWARE  B10: 0.069 [0.02,0.08]  B20: 0.164 [0.06,0.19]  B40: 0.317 [0.13,0.38]  B80: 0.552 [0.25,0.62]  B160: 0.778 [0.39,0.85]  B320: 0.907 [0.47,0.95]
+    EXH    B10: 0.000 [0.00,0.00]  B20: 0.000 [0.00,0.00]  B40: 0.017 [0.00,0.02]  B80: 0.033 [0.00,0.05]  B160: 0.043 [0.00,0.06]  B320: 0.065 [0.00,0.09]
+  sequential LLM faults (sample) (100 units, 46 requirements)
+    SEQ    B10: 0.560 [0.46,0.66]  B20: 0.660 [0.56,0.76]  B40: 0.732 [0.63,0.83]  B80: 0.792 [0.69,0.89]  B160: 0.852 [0.76,0.94]  B320: 0.893 [0.82,0.96]
+    CONC   B10: 0.559 [0.46,0.66]  B20: 0.665 [0.56,0.77]  B40: 0.736 [0.63,0.84]  B80: 0.803 [0.70,0.89]  B160: 0.862 [0.77,0.94]  B320: 0.901 [0.82,0.97]
+    AWARE  B10: 0.549 [0.45,0.65]  B20: 0.641 [0.54,0.74]  B40: 0.723 [0.63,0.82]  B80: 0.801 [0.71,0.88]  B160: 0.856 [0.78,0.92]  B320: 0.895 [0.83,0.95]
+    EXH    B10: 0.415 [0.32,0.51]  B20: 0.415 [0.32,0.51]  B40: 0.463 [0.37,0.56]  B80: 0.483 [0.39,0.59]  B160: 0.512 [0.41,0.62]  B320: 0.567 [0.46,0.68]
+
+2. Concurrency-only LLM faults: kill probability at B320 (B80)
+    fault                                                            SEQ            CONC           AWARE             EXH
+    gemma-4-31b-it:R09:B:0                                  0.996 (0.42)    0.975 (0.38)    0.583 (0.18)    0.035 (0.02)
+    gemma-4-31b-it:R09:B:1                                  0.994 (0.23)    0.920 (0.24)    0.995 (0.69)    0.035 (0.02)
+    gemma-4-31b-it:R09:B:2                                  0.994 (0.23)    0.920 (0.24)    0.995 (0.69)    0.035 (0.02)
+    gemma-4-31b-it:R27:B:0                                  0.895 (0.46)    0.816 (0.32)    0.967 (0.56)    0.103 (0.05)
+    gemma-4-31b-it:R27:B:1                                  0.895 (0.46)    0.816 (0.32)    0.967 (0.56)    0.103 (0.05)
+    gemma-4-31b-it:R27:B:2                                  0.895 (0.46)    0.816 (0.32)    0.967 (0.56)    0.103 (0.05)
+    gemma-4-31b-it:R27:C:0                                  0.895 (0.46)    0.816 (0.32)    0.967 (0.56)    0.103 (0.05)
+    gemma-4-31b-it:R27:C:1                                  0.895 (0.46)    0.816 (0.32)    0.967 (0.56)    0.103 (0.05)
+    gemma-4-31b-it:R27:C:2                                  0.895 (0.46)    0.816 (0.32)    0.967 (0.56)    0.103 (0.05)
+    gemma-4-31b-it:R27:C:3                                  0.895 (0.46)    0.816 (0.32)    0.967 (0.56)    0.103 (0.05)
+    gemma-4-31b-it:R27:C:4                                  0.895 (0.46)    0.816 (0.32)    0.967 (0.56)    0.103 (0.05)
+    gemma-4-31b-it:T16:C:2                                  0.011 (0.00)    0.022 (0.00)    0.000 (0.00)    0.000 (0.00)
+    mistral-small-3.2-24b:R27:B:2                           0.895 (0.46)    0.816 (0.32)    0.967 (0.56)    0.103 (0.05)
+    mistral-small-3.2-24b:R27:B:4                           0.747 (0.31)    0.623 (0.22)    0.731 (0.27)    0.032 (0.02)
+    qwen3.5-27b-gptq-int4:R07:C:4                           0.003 (0.00)    0.622 (0.17)    0.945 (0.50)    0.006 (0.00)
+    qwen3.5-27b-gptq-int4:R09:A:0                           0.974 (0.14)    0.793 (0.17)    0.995 (0.69)    0.035 (0.02)
+    qwen3.5-27b-gptq-int4:R09:B:0                           0.974 (0.14)    0.793 (0.17)    0.995 (0.69)    0.035 (0.02)
+    qwen3.5-27b-gptq-int4:R09:B:2                           0.974 (0.14)    0.793 (0.17)    0.995 (0.69)    0.035 (0.02)
+    qwen3.5-27b-gptq-int4:R09:B:3                           0.994 (0.23)    0.920 (0.24)    0.995 (0.69)    0.035 (0.02)
+    qwen3.5-27b-gptq-int4:R09:C:0                           0.994 (0.23)    0.920 (0.24)    0.995 (0.69)    0.035 (0.02)
+    qwen3.5-27b-gptq-int4:R09:C:2                           0.994 (0.23)    0.920 (0.24)    0.995 (0.69)    0.035 (0.02)
+    qwen3.5-27b-gptq-int4:R27:A:4                           0.895 (0.46)    0.816 (0.32)    0.967 (0.56)    0.103 (0.05)
+    qwen3.5-27b-gptq-int4:R27:B:0                           0.895 (0.46)    0.816 (0.32)    0.967 (0.56)    0.103 (0.05)
+
+3. H3 test: AWARE vs each generator on the concurrency-only LLM faults
+  B10  AWARE vs SEQ  : mean diff +0.035; Wilcoxon p = 0.0002 (Holm 0.0002, n = 22); McNemar p < 0.05: AWARE better on 10/23, worse on 1/23
+  B10  AWARE vs CONC : mean diff +0.047; Wilcoxon p = 0.0000 (Holm 0.0001, n = 22); McNemar p < 0.05: AWARE better on 21/23, worse on 0/23
+  B10  AWARE vs EXH  : mean diff +0.069; Wilcoxon p = 0.0000 (Holm 0.0001, n = 22); McNemar p < 0.05: AWARE better on 22/23, worse on 0/23
+  B20  AWARE vs SEQ  : mean diff +0.094; Wilcoxon p = 0.0000 (Holm 0.0001, n = 22); McNemar p < 0.05: AWARE better on 10/23, worse on 1/23
+  B20  AWARE vs CONC : mean diff +0.116; Wilcoxon p = 0.0000 (Holm 0.0001, n = 22); McNemar p < 0.05: AWARE better on 21/23, worse on 0/23
+  B20  AWARE vs EXH  : mean diff +0.164; Wilcoxon p = 0.0000 (Holm 0.0001, n = 22); McNemar p < 0.05: AWARE better on 22/23, worse on 0/23
+  B40  AWARE vs SEQ  : mean diff +0.173; Wilcoxon p = 0.0001 (Holm 0.0001, n = 22); McNemar p < 0.05: AWARE better on 20/23, worse on 1/23
+  B40  AWARE vs CONC : mean diff +0.206; Wilcoxon p = 0.0000 (Holm 0.0001, n = 23); McNemar p < 0.05: AWARE better on 20/23, worse on 0/23
+  B40  AWARE vs EXH  : mean diff +0.300; Wilcoxon p = 0.0000 (Holm 0.0001, n = 22); McNemar p < 0.05: AWARE better on 22/23, worse on 0/23
+  B80  AWARE vs SEQ  : mean diff +0.234; Wilcoxon p = 0.0003 (Holm 0.0003, n = 22); McNemar p < 0.05: AWARE better on 20/23, worse on 2/23
+  B80  AWARE vs CONC : mean diff +0.291; Wilcoxon p = 0.0000 (Holm 0.0001, n = 23); McNemar p < 0.05: AWARE better on 21/23, worse on 1/23
+  B80  AWARE vs EXH  : mean diff +0.518; Wilcoxon p = 0.0000 (Holm 0.0001, n = 22); McNemar p < 0.05: AWARE better on 22/23, worse on 0/23
+  B160 AWARE vs SEQ  : mean diff +0.113; Wilcoxon p = 0.0006 (Holm 0.0007, n = 23); McNemar p < 0.05: AWARE better on 20/23, worse on 2/23
+  B160 AWARE vs CONC : mean diff +0.246; Wilcoxon p = 0.0004 (Holm 0.0007, n = 23); McNemar p < 0.05: AWARE better on 21/23, worse on 1/23
+  B160 AWARE vs EXH  : mean diff +0.734; Wilcoxon p = 0.0000 (Holm 0.0001, n = 22); McNemar p < 0.05: AWARE better on 22/23, worse on 0/23
+  B320 AWARE vs SEQ  : mean diff +0.059; Wilcoxon p = 0.0017 (Holm 0.0017, n = 23); McNemar p < 0.05: AWARE better on 15/23, worse on 2/23
+  B320 AWARE vs CONC : mean diff +0.116; Wilcoxon p = 0.0005 (Holm 0.0011, n = 23); McNemar p < 0.05: AWARE better on 21/23, worse on 2/23
+  B320 AWARE vs EXH  : mean diff +0.842; Wilcoxon p = 0.0000 (Holm 0.0001, n = 22); McNemar p < 0.05: AWARE better on 22/23, worse on 0/23
+
+3d. Distinct behaviours: 7 of 23 concurrency-only LLM faults (identical first kills on every seed and generator are merged)
+     1 x R09  e.g. gemma-4-31b-it:R09:B:0: SEQ 0.996  CONC 0.975  AWARE 0.583  EXH 0.035
+     5 x R09  e.g. gemma-4-31b-it:R09:B:1: SEQ 0.994  CONC 0.920  AWARE 0.995  EXH 0.035
+    11 x R27  e.g. gemma-4-31b-it:R27:B:0: SEQ 0.895  CONC 0.816  AWARE 0.967  EXH 0.103
+     1 x T16  e.g. gemma-4-31b-it:T16:C:2: SEQ 0.011  CONC 0.022  AWARE 0.000  EXH 0.000
+     1 x R27  e.g. mistral-small-3.2-24b:R27:B:4: SEQ 0.747  CONC 0.623  AWARE 0.731  EXH 0.032
+     1 x R07  e.g. qwen3.5-27b-gptq-int4:R07:C:4: SEQ 0.003  CONC 0.622  AWARE 0.945  EXH 0.006
+     3 x R09  e.g. qwen3.5-27b-gptq-int4:R09:A:0: SEQ 0.974  CONC 0.793  AWARE 0.995  EXH 0.035
+  B10  AWARE vs SEQ: 5+/1- (p = 0.156, n = 6); vs CONC: 6+/0- (p = 0.031, n = 6); vs EXH: 6+/0- (p = 0.031, n = 6)
+  B20  AWARE vs SEQ: 5+/1- (p = 0.062, n = 6); vs CONC: 6+/0- (p = 0.031, n = 6); vs EXH: 6+/0- (p = 0.031, n = 6)
+  B40  AWARE vs SEQ: 4+/2- (p = 0.156, n = 6); vs CONC: 5+/2- (p = 0.078, n = 7); vs EXH: 6+/0- (p = 0.031, n = 6)
+  B80  AWARE vs SEQ: 4+/2- (p = 0.219, n = 6); vs CONC: 5+/2- (p = 0.109, n = 7); vs EXH: 6+/0- (p = 0.031, n = 6)
+  B160 AWARE vs SEQ: 4+/3- (p = 0.469, n = 7); vs CONC: 5+/2- (p = 0.297, n = 7); vs EXH: 6+/0- (p = 0.031, n = 6)
+  B320 AWARE vs SEQ: 4+/3- (p = 0.688, n = 7); vs CONC: 5+/2- (p = 0.375, n = 7); vs EXH: 6+/0- (p = 0.031, n = 6)
+  (with 7 distinct faults the smallest possible two-sided Wilcoxon p is 0.0156)
+
+4. Ranking by mean kill probability (concurrency-only LLM faults)
+  B10  AWARE 0.069 > SEQ 0.034 > CONC 0.021 > EXH 0.000
+  B20  AWARE 0.164 > SEQ 0.070 > CONC 0.047 > EXH 0.000
+  B40  AWARE 0.317 > SEQ 0.144 > CONC 0.111 > EXH 0.017
+  B80  AWARE 0.552 > SEQ 0.318 > CONC 0.260 > EXH 0.033
+  B160 AWARE 0.778 > SEQ 0.665 > CONC 0.532 > EXH 0.043
+  B320 AWARE 0.907 > SEQ 0.848 > CONC 0.791 > EXH 0.065

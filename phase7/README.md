@@ -295,3 +295,11 @@ same as on the seeded mutants (AWARE > CONC > EXH > SEQ), and the mutants couple
 real faults: the R09/R07 "used up on completion" and R27 "request vs completion" faults are
 the Phase 3 single-use and freshness mutation patterns. The evidence is thin in number: 23
 policies, 5 distinct behaviours, 4 requirements, and one fault class (T16) that AWARE misses.
+
+**Frozen mode (comparison).** On frozen traces 21 of the 23 faults are also sequential (their
+witnesses use output ids that differ from input ids, see the main-run section), so SEQ finds
+them too. Mean kill probability at B80 / B320: AWARE 0.55 / 0.91, SEQ 0.32 / 0.85, CONC 0.26 /
+0.79, EXH 0.03 / 0.07. AWARE is still first at every budget, by less; the faults form 7
+distinct behaviours here. The R07 fault stays concurrency-only (SEQ 0.003, AWARE 0.945) and
+AWARE still misses T16. On the 100 sequential faults the frozen results match the consistent
+ones (SEQ, CONC, AWARE 0.89-0.90 at B320; EXH 0.57).

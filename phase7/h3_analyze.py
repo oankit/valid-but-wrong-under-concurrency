@@ -125,7 +125,7 @@ def section(mode: str) -> None:
             pw, n = wilcoxon_exact(diffs)
             cells.append(f"vs {g}: {sum(d > 0 for d in diffs)}+/{sum(d < 0 for d in diffs)}- (p = {pw:.3f}, n = {n})")
         say(f"  B{b:<3} AWARE " + "; ".join(cells))
-    say("  (with 5 distinct faults the smallest possible two-sided Wilcoxon p is 0.0625)")
+    say(f"  (with {len(distinct)} distinct faults the smallest possible two-sided Wilcoxon p is {2 / 2 ** len(distinct):.4f})")
 
     say("\n4. Ranking by mean kill probability (concurrency-only LLM faults)")
     for b in BUDGETS:
