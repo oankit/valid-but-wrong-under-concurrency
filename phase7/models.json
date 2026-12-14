@@ -49,7 +49,12 @@
    "tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
    "video_preprocessor_config.json": "3ba673a5ad7d4d13f54155ecd38b2a94a6dac8fe",
    "vocab.json": "0aa0ce0658d60ac4a5d609f4eadb0e8e43514176"
-  }
+  },
+  "gpu": "H100",
+  "args": [
+   "--gdn-prefill-backend",
+   "triton"
+  ]
  },
  "qwen2.5-14b-instruct-awq": {
   "repo": "Qwen/Qwen2.5-14B-Instruct-AWQ",
@@ -68,5 +73,46 @@
    "tokenizer.json": "443909a61d429dff23010e5bddd28ff530edda00",
    "vocab.json": "4783fe10ac3adce15ac8f358ef5462739852c569"
   }
+ },
+ "gemma-4-31b-it": {
+  "repo": "google/gemma-4-31B-it",
+  "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+  "files": {
+   "README.md": "abf7c941ad9bb8d4fe2e350b6e6bf0e3ba05a28d",
+   "chat_template.jinja": "4741bf6e4132ba23a5537f9d6e74e9a6d613d7cd",
+   "config.json": "5f291aa9973fbb38982f9bade924989edc7b895d",
+   "generation_config.json": "e605bb4523b1462ea9d9a3810b9e3ecf7ab7b1f6",
+   "model-00001-of-00002.safetensors": "eeef8791537bc04f110967c513149e037d2a9ae97d49add7291ebfa62806bbfa",
+   "model-00002-of-00002.safetensors": "018912220f559f7025d60333e0996183cd538aa77ad6f4988a89ce47be681f10",
+   "model.safetensors.index.json": "17fcef4a0ceb639c8ad4e2f7719f70aaff7de63b",
+   "processor_config.json": "5465974d23e1eca2c46c2809b26c997946ce0d90",
+   "tokenizer.json": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+   "tokenizer_config.json": "6068e357379d36f823c377e30efb101fa2c67fe4"
+  },
+  "gpu": "H200",
+  "args": [
+   "--dtype",
+   "bfloat16"
+  ]
+ },
+ "mistral-small-3.2-24b": {
+  "repo": "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+  "revision": "95a6d26c4bfb886c58daf9d3f7332c857cb27b43",
+  "files": {
+   "README.md": "4f2c434dc5b906af54b9f600302d057e80cc2c24",
+   "SYSTEM_PROMPT.txt": "5be4721443042209880d7b84bd2df6f950354ace",
+   "config.json": "786d10ba172eb033ce576f199e13cd65c3a8d905",
+   "consolidated.safetensors": "2cc4cc283a4bf3820f77ddb73bef3128b7159057c240b94a72b663d97af86f89",
+   "generation_config.json": "5d14022fd56f8ef7a703afca06d5c74ecd9f8a3b",
+   "params.json": "ba80d5d1ebf33f2b8e7ad064f7a0c05057af7ab0",
+   "tekken.json": "6e2501687ccd0e1f30f36319eaf2b46958b897811e246cd8eb5d385b9e3de7d1"
+  },
+  "gpu": "H100",
+  "args": [
+   "--dtype",
+   "bfloat16",
+   "--tokenizer-mode",
+   "mistral"
+  ]
  }
 }

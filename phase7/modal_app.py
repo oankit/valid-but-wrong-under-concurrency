@@ -26,7 +26,6 @@ import modal
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = json.loads((ROOT / "phase7" / "models.json").read_text(encoding="utf-8")) if modal.is_local() else {}
 DW_SHA256 = "11662349e60ca400670d3307a1f6e48ddd10b72f25603b95baa13d3c10035d39"
-GPU = "H100"
 GEN_TIMEOUT = 2 * 3600  # hard cap per call (cost guard)
 
 app = modal.App("ece750-phase7")
@@ -76,8 +75,7 @@ def download_model(name: str, m: dict) -> list[str]:
     return report
 
 
-@app.function(image=gen_image, gpu=GPU, volumes={"/models": vol}, timeout=GEN_TIMEOUT, max_containers=1)
-def generate(model: str, args: list[str]) -> dict:
+def _generate(model: str, args: list[str]) -> dict:
     import shutil
     import subprocess
     shutil.copy("/opt/dw-serve", "/tmp/dw-serve")
@@ -87,11 +85,23 @@ def generate(model: str, args: list[str]) -> dict:
     env = dict(os.environ, DW_SERVE_BIN="/tmp/dw-serve", HF_HUB_OFFLINE="1", PYTHONUNBUFFERED="1",
                VLLM_USE_FLASHINFER_SAMPLER="0")
     cmd = ["python", "/proj/phase7/generate.py", "--model", f"/models/{model}", "--name", model,
-           "--tp", "1", "--gdn-prefill-backend", "triton", "--max-num-seqs", "256", "--out", "/tmp/out.jsonl", *args]
+           "--tp", "1", "--max-num-seqs", "256", "--out", "/tmp/out.jsonl", *args]
     print("+", shlex.join(cmd), flush=True)
     rc = subprocess.call(cmd, cwd="/proj", env=env)
     out = Path("/tmp/out.jsonl")
     return {"rc": rc, "jsonl": out.read_text(encoding="utf-8") if out.exists() else ""}
+
+
+# One function per GPU type (this Modal client has no per-call GPU option); models.json says
+# which GPU and which extra generate.py arguments each model uses.
+@app.function(image=gen_image, gpu="H100", volumes={"/models": vol}, timeout=GEN_TIMEOUT, max_containers=1)
+def generate(model: str, args: list[str]) -> dict:
+    return _generate(model, args)
+
+
+@app.function(image=gen_image, gpu="H200", volumes={"/models": vol}, timeout=GEN_TIMEOUT, max_containers=1)
+def generate_h200(model: str, args: list[str]) -> dict:
+    return _generate(model, args)
 
 
 @app.local_entrypoint()
@@ -103,9 +113,12 @@ def download(model: str):
 @app.local_entrypoint()
 def gen(model: str, reqs: str, out: str, templates: str = "A,B,C", samples: int = 5, seed0: int = 0,
         extra: str = ""):
+    m = MODELS[model]
     args = ["--reqs", reqs, "--templates", templates, "--samples", str(samples), "--seed0", str(seed0),
-            *shlex.split(extra)]
-    r = generate.remote(model, args)
+            *m.get("args", []), *shlex.split(extra)]
+    fn = {"H100": generate, "H200": generate_h200}[m.get("gpu", "H100")]
+    print(f"{model} on {m.get('gpu', 'H100')}: {shlex.join(args)}")
+    r = fn.remote(model, args)
     if r["jsonl"]:
         Path(out).parent.mkdir(parents=True, exist_ok=True)
         Path(out).write_text(r["jsonl"], encoding="utf-8")
