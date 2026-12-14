@@ -33,7 +33,7 @@ KEY = ("model", "req", "template", "sample")
 def load(d: Path) -> list[dict]:
     rows = []
     for gp in sorted(d.glob("*.jsonl")):
-        if gp.name.count(".") != 1:  # skip *.scores.jsonl, *.realism.jsonl
+        if gp.name.endswith((".scores.jsonl", ".realism.jsonl")):
             continue
         rp = gp.with_suffix(".realism.jsonl")
         if not rp.exists():

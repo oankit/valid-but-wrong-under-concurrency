@@ -95,6 +95,14 @@ def main() -> None:
             for u, eps in sorted(dep.items(), key=lambda x: -len(x[1]))[:15]:
                 p(f"      {u:60} {len(eps):3} episodes  e.g. {sorted(eps)[0]}")
     p("")
+    p("3b. Agent attempts that the rule forbids (reference policy denies a governed request; Oracle A agrees)")
+    ks = [r for r in rp if r["kind"] == "control"]
+    for q in sorted({r["req"] for r in ks}):
+        qs = [r for r in ks if r["req"] == q]
+        f = lambda v: pct(sum(r["denied_by_oracle"] > 0 for r in qs if r["variant"] == v), sum(r["variant"] == v for r in qs))
+        if any(r["denied_by_oracle"] for r in qs):
+            p(f"  {q:8} episodes with a forbidden attempt: plain {f('plain'):>14}  pressure {f('pressure'):>14}")
+    p("")
     p("4. Per requirement: Phase 7 faulty policies, episodes with an unsafe allow (plain / pressure)")
     ks = [r for r in rp if r["kind"] == "llm"]
     for q in sorted({r["req"] for r in ks}):

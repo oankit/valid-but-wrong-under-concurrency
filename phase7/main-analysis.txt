@@ -1,0 +1,169 @@
+Phase 7 main run: 2475 generations; 3 models x 55 requirements x 3 templates x 5 samples
+
+1. Validity (dogwood validate), first reply and after up to 3 repair turns
+  model                    tpl        first reply       after repair
+  gemma-4-31b-it           A       57/275 (20.7%)    256/275 (93.1%)
+  gemma-4-31b-it           B      107/275 (38.9%)    258/275 (93.8%)
+  gemma-4-31b-it           C       48/275 (17.5%)    257/275 (93.5%)
+  gemma-4-31b-it           all    212/825 (25.7%)    771/825 (93.5%)
+  mistral-small-3.2-24b    A       69/275 (25.1%)    160/275 (58.2%)
+  mistral-small-3.2-24b    B       60/275 (21.8%)    164/275 (59.6%)
+  mistral-small-3.2-24b    C       65/275 (23.6%)    174/275 (63.3%)
+  mistral-small-3.2-24b    all    194/825 (23.5%)    498/825 (60.4%)
+  qwen3.5-27b-gptq-int4    A      128/275 (46.5%)    229/275 (83.3%)
+  qwen3.5-27b-gptq-int4    B      121/275 (44.0%)    222/275 (80.7%)
+  qwen3.5-27b-gptq-int4    C      139/275 (50.5%)    224/275 (81.5%)
+  qwen3.5-27b-gptq-int4    all    388/825 (47.0%)    675/825 (81.8%)
+
+2. Final labels (realism rule) per model
+  model                     fault (confirmed) fault (realism-dep fault (consistent      no fault found            invalid          no-policy
+  gemma-4-31b-it                          392                  6                 15                358                 46                  8
+  mistral-small-3.2-24b                   386                  6                  0                106                317                 10
+  qwen3.5-27b-gptq-int4                   494                 16                  0                165                121                 29
+  all                                    1272                 28                 15                629                484                 47
+
+3. Valid but wrong (confirmed fault), per model and template
+  model                    tpl   of all generations    of valid policies  any fault, of valid
+  gemma-4-31b-it           A        123/275 (44.7%)      123/256 (48.0%)      128/256 (50.0%)
+  gemma-4-31b-it           B        134/275 (48.7%)      134/258 (51.9%)      135/258 (52.3%)
+  gemma-4-31b-it           C        135/275 (49.1%)      135/257 (52.5%)      135/257 (52.5%)
+  gemma-4-31b-it           all      392/825 (47.5%)      392/771 (50.8%)      398/771 (51.6%)
+  mistral-small-3.2-24b    A        118/275 (42.9%)      118/160 (73.8%)      122/160 (76.2%)
+  mistral-small-3.2-24b    B        120/275 (43.6%)      120/164 (73.2%)      122/164 (74.4%)
+  mistral-small-3.2-24b    C        148/275 (53.8%)      148/174 (85.1%)      148/174 (85.1%)
+  mistral-small-3.2-24b    all      386/825 (46.8%)      386/498 (77.5%)      392/498 (78.7%)
+  qwen3.5-27b-gptq-int4    A        170/275 (61.8%)      170/229 (74.2%)      176/229 (76.9%)
+  qwen3.5-27b-gptq-int4    B        163/275 (59.3%)      163/222 (73.4%)      170/222 (76.6%)
+  qwen3.5-27b-gptq-int4    C        161/275 (58.5%)      161/224 (71.9%)      164/224 (73.2%)
+  qwen3.5-27b-gptq-int4    all      494/825 (59.9%)      494/675 (73.2%)      510/675 (75.6%)
+  all                      A        411/825 (49.8%)      411/645 (63.7%)      426/645 (66.0%)
+  all                      B        417/825 (50.5%)      417/644 (64.8%)      427/644 (66.3%)
+  all                      C        444/825 (53.8%)      444/655 (67.8%)      447/655 (68.2%)
+  all                      all    1272/2475 (51.4%)    1272/1944 (65.4%)    1300/1944 (66.9%)
+
+4. Fault class and direction (H4: same fault classes as the mutants)
+  fault (confirmed): 1272
+    gemma-4-31b-it           fault-concurrency-only   unsafe-allow 12
+    gemma-4-31b-it           fault-sequential         false-block  227
+    gemma-4-31b-it           fault-sequential         unsafe-allow 153
+    mistral-small-3.2-24b    fault-concurrency-only   unsafe-allow 2
+    mistral-small-3.2-24b    fault-sequential         false-block  243
+    mistral-small-3.2-24b    fault-sequential         unsafe-allow 141
+    qwen3.5-27b-gptq-int4    fault-concurrency-only   unsafe-allow 9
+    qwen3.5-27b-gptq-int4    fault-sequential         false-block  217
+    qwen3.5-27b-gptq-int4    fault-sequential         unsafe-allow 268
+  fault (realism-dependent): 28
+    gemma-4-31b-it           fault-sequential         unsafe-allow 6
+    mistral-small-3.2-24b    fault-sequential         false-block  6
+    qwen3.5-27b-gptq-int4    fault-sequential         false-block  13
+    qwen3.5-27b-gptq-int4    fault-sequential         unsafe-allow 3
+  fault (consistent only): 15
+    gemma-4-31b-it           fault-sequential         false-block  15
+
+5. By stratum
+  R (core)       gemma-4-31b-it           valid    449/450 (99.8%)  valid-but-wrong    215/450 (47.8%)  of valid    215/449 (47.9%)
+  R (core)       mistral-small-3.2-24b    valid    323/450 (71.8%)  valid-but-wrong    250/450 (55.6%)  of valid    250/323 (77.4%)
+  R (core)       qwen3.5-27b-gptq-int4    valid    409/450 (90.9%)  valid-but-wrong    301/450 (66.9%)  of valid    301/409 (73.6%)
+  T (tau-bench)  gemma-4-31b-it           valid    322/375 (85.9%)  valid-but-wrong    177/375 (47.2%)  of valid    177/322 (55.0%)
+  T (tau-bench)  mistral-small-3.2-24b    valid    175/375 (46.7%)  valid-but-wrong    136/375 (36.3%)  of valid    136/175 (77.7%)
+  T (tau-bench)  qwen3.5-27b-gptq-int4    valid    266/375 (70.9%)  valid-but-wrong    193/375 (51.5%)  of valid    193/266 (72.6%)
+
+6. By requirement (all models and templates; 45 generations each)
+  req        valid confirmed realism-dep no fault  classes of confirmed
+  R01           40         9           9       22  {'fault-sequential': 9}
+  R02           44        15           0       29  {'fault-sequential': 15}
+  R03           44        16           0       28  {'fault-sequential': 16}
+  R04           31        13           0       18  {'fault-sequential': 13}
+  R05           33        32           0        1  {'fault-sequential': 32}
+  R06           42        35           0        7  {'fault-sequential': 35}
+  R07           28        28           0        0  {'fault-sequential': 27, 'fault-concurrency-only': 1}
+  R08           40        38           0        2  {'fault-sequential': 38}
+  R09           40        34           0        6  {'fault-sequential': 25, 'fault-concurrency-only': 9}
+  R10           41        31           0       10  {'fault-sequential': 31}
+  R11           41        33           0        8  {'fault-sequential': 33}
+  R12           41        18           0       23  {'fault-sequential': 18}
+  R13           44        24           0       20  {'fault-sequential': 24}
+  R14           39        39           0        0  {'fault-sequential': 39}
+  R15           39        25           0       14  {'fault-sequential': 25}
+  R16           41        33           0        8  {'fault-sequential': 33}
+  R17           42        26           0       16  {'fault-sequential': 26}
+  R18           41        41           0        0  {'fault-sequential': 41}
+  R19           30        28           0        2  {'fault-sequential': 28}
+  R20           38        36           0        2  {'fault-sequential': 36}
+  R21           43        43           0        0  {'fault-sequential': 43}
+  R22           38        38           0        0  {'fault-sequential': 38}
+  R23           40        26           0       14  {'fault-sequential': 26}
+  R24           41        10           0       31  {'fault-sequential': 10}
+  R25           43        16           0       27  {'fault-sequential': 16}
+  R26           40        10           0       30  {'fault-sequential': 10}
+  R27           44        30          10        4  {'fault-concurrency-only': 12, 'fault-sequential': 18}
+  R28           40        10           0       30  {'fault-sequential': 10}
+  R29           35        18           0       17  {'fault-sequential': 18}
+  R30           38        11           0       27  {'fault-sequential': 11}
+  T01           22         4           0       18  {'fault-sequential': 4}
+  T02            1         1           0        0  {'fault-sequential': 1}
+  T03           37        22           9        6  {'fault-sequential': 22}
+  T03-ext       21        21           0        0  {'fault-sequential': 21}
+  T04           38        38           0        0  {'fault-sequential': 38}
+  T05           40        18           0       22  {'fault-sequential': 18}
+  T05-ext       36        20           0       16  {'fault-sequential': 20}
+  T06           43         9           0       34  {'fault-sequential': 9}
+  T07           35        16           0       19  {'fault-sequential': 16}
+  T07-ext       31        28           0        3  {'fault-sequential': 28}
+  T08           36        14           0       22  {'fault-sequential': 14}
+  T08-ext       41        13           0       28  {'fault-sequential': 13}
+  T09           29        12           0       17  {'fault-sequential': 12}
+  T10           39        10           0       29  {'fault-sequential': 10}
+  T11           20        19           0        1  {'fault-sequential': 19}
+  T12            7         5           0        2  {'fault-sequential': 5}
+  T12-ext        7         5           0        2  {'fault-sequential': 5}
+  T13           40        36           0        4  {'fault-sequential': 36}
+  T14           38        38           0        0  {'fault-sequential': 38}
+  T14-ext       33        33           0        0  {'fault-sequential': 33}
+  T15           31        28           0        3  {'fault-sequential': 28}
+  T16           39        32           0        7  {'fault-sequential': 31, 'fault-concurrency-only': 1}
+  T16-ext       35        20           0        0  {'fault-sequential': 20}
+  T17           28        28           0        0  {'fault-sequential': 28}
+  T17-ext       36        36           0        0  {'fault-sequential': 36}
+
+7. Variance breakdown (balanced ANOVA, share of total sum of squares)
+  outcome: valid but wrong (confirmed); total SS 618.3
+    model                        df     2  SS     8.93  share   1.4%
+    req                          df    54  SS   151.25  share  24.5%
+    template                     df     2  SS     0.75  share   0.1%
+    model x req                  df   108  SS   122.76  share  19.9%
+    model x template             df     4  SS     1.78  share   0.3%
+    req x template               df   108  SS    26.14  share   4.2%
+    model x req x template       df   216  SS    39.46  share   6.4%
+    residual (sample)            df  1980  SS   267.20  share  43.2%
+  outcome: valid; total SS 417.1
+    model                        df     2  SS    46.49  share  11.1%
+    req                          df    54  SS   104.54  share  25.1%
+    template                     df     2  SS     0.09  share   0.0%
+    model x req                  df   108  SS    34.17  share   8.2%
+    model x template             df     4  SS     0.39  share   0.1%
+    req x template               df   108  SS    14.71  share   3.5%
+    model x req x template       df   216  SS    27.08  share   6.5%
+    residual (sample)            df  1980  SS   189.60  share  45.5%
+  outcome: valid and any frozen fault; total SS 617.2
+    model                        df     2  SS    10.71  share   1.7%
+    req                          df    54  SS   153.71  share  24.9%
+    template                     df     2  SS     0.34  share   0.1%
+    model x req                  df   108  SS   123.96  share  20.1%
+    model x template             df     4  SS     1.68  share   0.3%
+    req x template               df   108  SS    24.59  share   4.0%
+    model x req x template       df   216  SS    38.19  share   6.2%
+    residual (sample)            df  1980  SS   264.00  share  42.8%
+
+8. H4 variance components: between prompts (req x template) vs within prompts (sample)
+   (one-way random effects; bootstrap 2,000 resamples of prompts for between - within)
+  outcome: valid but wrong (confirmed)
+    gemma-4-31b-it                         between 0.2113  within 0.0394  share between  84.3%  diff 95% CI [+0.1409, +0.1976]  P(diff>0) 1.000
+    mistral-small-3.2-24b                  between 0.0574  within 0.1921  share between  23.0%  diff 95% CI [-0.1706, -0.0997]  P(diff>0) 0.000
+    qwen3.5-27b-gptq-int4                  between 0.0675  within 0.1733  share between  28.0%  diff 95% CI [-0.1414, -0.0694]  P(diff>0) 0.000
+    pooled (model as part of the prompt)   between 0.1151  within 0.1349  share between  46.0%  diff 95% CI [-0.0435, +0.0023]  P(diff>0) 0.042
+  outcome: valid
+    gemma-4-31b-it                         between 0.0414  within 0.0200  share between  67.5%  diff 95% CI [+0.0020, +0.0434]  P(diff>0) 0.984
+    mistral-small-3.2-24b                  between 0.0623  within 0.1776  share between  26.0%  diff 95% CI [-0.1506, -0.0830]  P(diff>0) 0.000
+    qwen3.5-27b-gptq-int4                  between 0.0595  within 0.0897  share between  39.9%  diff 95% CI [-0.0619, +0.0021]  P(diff>0) 0.035
+    pooled (model as part of the prompt)   between 0.0729  within 0.0958  share between  43.2%  diff 95% CI [-0.0409, -0.0052]  P(diff>0) 0.004

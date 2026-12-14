@@ -47,6 +47,8 @@ def _types(tpl: H.Template) -> dict:
 
 
 DOMAIN_OF = {rid: d for d, rs in REQS.items() for rid in rs}
+for _v in ("R13-src", "R17-alt", "R21-src"):  # alternative-reading bundles (Phase 1) used by Phase 6 units
+    DOMAIN_OF[_v] = DOMAIN_OF[_v.split("-")[0]]
 
 
 def events_of(ep: dict, tpl: H.Template, serial: bool = False) -> list[tuple[str, Event]]:
@@ -207,12 +209,13 @@ def main() -> int:
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--overlap-only", action="store_true")
     ap.add_argument("--units", default="", help="comma-separated unit ids (test)")
+    ap.add_argument("--kinds", default="", help="comma-separated unit kinds: control,mutant,real,llm (default all)")
     a = ap.parse_args()
     eps = [json.loads(l) for p in a.episodes for l in open(p, encoding="utf-8") if l.strip()]
     ov = [{"model": e["model"], "task": e["task"], "domain": e["domain"], "variant": e["variant"], "trial": e["trial"],
            "stop": e["stop"], "turns": e["turns"], "malformed": len(e["malformed"]), **overlap(e)} for e in eps]
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-    op = Path(a.out).with_name(Path(a.out).stem.replace("replay", "overlap") + ".jsonl")
+    op = Path(a.out).with_name("overlap.jsonl")
     with open(op, "w", encoding="utf-8", newline="\n") as f:
         for o in ov:
             f.write(json.dumps(o) + "\n")
@@ -222,6 +225,8 @@ def main() -> int:
     us = units(None if a.no_p7 else Path(a.p7))
     if a.units:
         us = [u for u in us if u["unit"] in set(a.units.split(","))]
+    if a.kinds:
+        us = [u for u in us if u["kind"] in set(a.kinds.split(","))]
     print(f"{len(eps)} episodes, {len(us)} policy units ({dict(Counter(u['kind'] for u in us))})", flush=True)
     n = 0
     with open(a.out, "w", encoding="utf-8", newline="\n") as f, \
