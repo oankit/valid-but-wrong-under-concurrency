@@ -170,3 +170,80 @@ approvals, one payout, and a refused second payout; the reading allows it).
 **Reading:** the 27B model passes the validator 79% of the time (9B: 21%), and 64% of its
 valid policies (38 of 59) have a confirmed sequential fault. No concurrency-only fault was
 found in either pilot. Open decision before the main run: the main-run models.
+
+## Main run (2026-12-13/14, Modal; scored on DeepGPU3)
+
+**Models (decided by the author 2026-12-13: open-weight only).** Three vendors, pinned by
+revision and per-file hash in `models.json`, all Apache-2.0 and ungated:
+
+| Model | Weights | GPU | Run settings |
+|---|---|---|---|
+| `qwen3.5-27b-gptq-int4` | Qwen/Qwen3.5-27B-GPTQ-Int4 @ 8f0c09f | H100 | fp16, GDN prefill triton |
+| `gemma-4-31b-it` | google/gemma-4-31B-it @ 842da37 | H200 | bf16 |
+| `mistral-small-3.2-24b` | mistralai/Mistral-Small-3.2-24B-Instruct-2506 @ 95a6d26 | H100 | bf16, Mistral tokenizer format |
+
+Design: 55 requirements (30 core, 25 tau-bench incl. `-ext`) × 3 templates × 5 samples × 3
+models = 2,475 generations, with the frozen prompts (all 2,475 prompt hashes match
+`FREEZE.json`), the pilot-2 repair turns (up to 3), thinking off, CUDA graphs on. Outputs:
+`gen/main/<model>-{R,T}.jsonl`; Modal cost about $7. Each valid policy is scored twice
+(`score.py`, 20 seeds, budget 160; frozen and `--consistent`), combined by `realism.py`
+(`gen/main/*.realism.jsonl`), and summarised by `analyze.py` (`main-analysis.txt`).
+
+*Deviations from the plan (section 12 of `research-plan.md`):* (1) three open-weight models
+instead of two hosted and one open-weight (author's decision); (2) repair turns in the main
+sample (decided after pilot 1); validity is reported at the first reply and after repair;
+(3) 55 requirements instead of 47 (the 8 `-ext` variants are included); (4) DeepGPU3 rebooted
+during scoring; `score.py` now saves each row and resumes (kill-and-resume test identical on
+75 of 75 pilot-3 rows).
+
+**Validity** (`dogwood validate`):
+
+| Model | First reply | After repair |
+|---|---|---|
+| Qwen3.5-27B | 388/825 (47%) | 675/825 (82%) |
+| Gemma 4 31B | 212/825 (26%) | 771/825 (93%) |
+| Mistral Small 3.2 | 194/825 (24%) | 498/825 (60%) |
+
+**Final labels** (realism rule):
+
+| Model | fault (confirmed) | realism-dependent | consistent only | no fault found | invalid / no policy |
+|---|---|---|---|---|---|
+| Qwen3.5-27B | 494 | 16 | 0 | 165 | 150 |
+| Gemma 4 31B | 392 | 6 | 15 | 358 | 54 |
+| Mistral Small 3.2 | 386 | 6 | 0 | 106 | 327 |
+| all | **1,272** | 28 | 15 | 629 | 531 |
+
+**Valid but wrong.** 1,272 of 1,944 valid policies (65.4%) have a confirmed fault: Qwen 73%,
+Mistral 78%, Gemma 51% of their valid policies. As a share of all generations: 51%.
+
+**Fault classes (H4, first part).** Of the 1,272 confirmed faults, 1,249 are
+sequential-detectable and **23 are concurrency-only** (all unsafe allows): R27 12, R09 9, R07 1,
+T16 1 (Gemma 12, Qwen 9, Mistral 2). They are the same classes as the Phase 3 mutants:
+- *Single use counted on completion* (R09, R07): the policy counts an approval as used only when
+  the delete or trade completes, so a second call started while the first is in flight passes
+  (the RF05c pattern).
+- *Order of completion* (R27, T16): two calls complete in the other order from their start, and
+  the policy takes "the latest" by completion where the reading takes it by request.
+21 of the 23 are sequential on frozen traces, but every such frozen witness uses a trace that a
+real system would not produce (12 have an output id that differs from the input id; in the
+others the deletion cites an approval id before that id was issued). Under the realism rule,
+the class comes from the consistent scoring.
+
+**Variance breakdown (H4, second part).** Outcome: valid but wrong (confirmed), per generation.
+Balanced ANOVA shares of the total sum of squares: requirement 24.5%, model × requirement 19.9%,
+model 1.4%, template 0.1%, requirement × template 4.2%, other interactions 6.7%, residual
+(sample) 43.2%. Variance components, between prompts (requirement × template) vs within
+(sample):
+
+| Model | Between | Within | Share between | Between − within, 95% bootstrap CI |
+|---|---|---|---|---|
+| Gemma 4 31B | 0.211 | 0.039 | 84% | [+0.141, +0.198] |
+| Qwen3.5-27B | 0.068 | 0.173 | 28% | [−0.141, −0.069] |
+| Mistral Small 3.2 | 0.057 | 0.192 | 23% | [−0.171, −0.100] |
+| pooled (model in the prompt) | 0.115 | 0.135 | 46% | [−0.044, +0.002] |
+
+**Reading.** H4 part 1 is supported: LLM-authored policies show both fault classes, and the
+concurrency-only ones follow the mutant patterns. H4 part 2 holds for Gemma only. For Qwen and
+Mistral most of the variation is between samples of the same prompt, and much of it is whether
+the sample passes the validator at all (for validity alone, the share between prompts is Qwen 40%, Mistral 26%). The
+template barely matters (0.1%); the requirement and the model-requirement pair dominate.

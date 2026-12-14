@@ -2,7 +2,7 @@
 
   python phase8/analyze.py [--results phase8/results] [--out phase8/analysis.txt]
 
-Reads overlap.jsonl and replay.jsonl (replay.py). Reports, per model and variant (plain /
+Reads overlap.jsonl and results/replay-*.jsonl (replay.py: replay-base, replay-llm). Reports, per model and variant (plain /
 pressure): how often governed calls overlap, and, per policy group, how often a policy's
 verdict differs from Oracle A on the agents' real traces (unsafe allows and false blocks),
 and how many of those differences need the overlap (absent on the serialized trace).
@@ -26,7 +26,7 @@ def main() -> None:
     a = ap.parse_args()
     R = Path(a.results)
     ov = [json.loads(l) for l in open(R / "overlap.jsonl", encoding="utf-8")]
-    rp = [json.loads(l) for l in open(R / "replay.jsonl", encoding="utf-8")]
+    rp = [json.loads(l) for p in sorted(R.glob("replay-*.jsonl")) for l in open(p, encoding="utf-8")]
     L = []
     p = L.append
     models = sorted({o["model"] for o in ov})

@@ -425,6 +425,8 @@ Question: do real LLM agents produce the overlap patterns that expose these faul
 
 Threat: an agent that never overlaps calls would show low exposure; report that as a finding (exposure depends on the agent framework), not as proof of safety.
 
+**Run 2026-12-14 (`phase8/README.md`).** Qwen3.5-27B and Gemma 4 31B on Modal (vLLM, parallel tool calls, mocked tools with random latency), 49 scenarios × 2 variants × 3 trials = 588 episodes, about $2. Overlap: 2+ governed calls in flight in 59% of episodes, 2+ on the same key in 28% (pressure raises Qwen from 49% to 88% of episodes with parallel calls). Replay: 0 mismatches on the 58 reference policies (4,833 pairs); RF05c never exposed; 73% of the 1,272 confirmed LLM-faulty policies disagree with the oracle on at least one episode, and 136 episodes contain overlap-dependent mismatches (1,085 unsafe allows that serial calls would not cause). The 23 concurrency-only LLM faults are exposed once: 12 R27 policies wrongly allow a payout in one Gemma episode in which the agent ran the status review and the approval in parallel. *Deviations:* 98 tasks written for our 7 domains (tau-bench tasks adapted, not reused); open-weight models only. *Limits:* open-loop replay, mocked tools, rules in the system prompt, single user turn.
+
 ---
 
 ## 13. Analysis plan
