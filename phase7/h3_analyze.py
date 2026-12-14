@@ -107,6 +107,26 @@ def section(mode: str) -> None:
         for (g, d, pw, n, win, lose), pa in zip(res, adj):
             say(f"  B{b:<3} AWARE vs {g:5}: mean diff {d:+.3f}; Wilcoxon p = {pw:.4f} (Holm {pa:.4f}, n = {n}); "
                 f"McNemar p < 0.05: AWARE better on {win}/{len(conc)}, worse on {lose}/{len(conc)}")
+    # Many LLM policies for one requirement behave identically (same first kill on every seed
+    # for every generator): they are the same fault written differently. Count each behaviour once.
+    groups = defaultdict(list)
+    for u in conc:
+        groups[tuple(tuple(sorted(kills[(u, g)].items())) for g in GENS)].append(u)
+    distinct = [us[0] for us in groups.values()]
+    say(f"\n3d. Distinct behaviours: {len(distinct)} of {len(conc)} concurrency-only LLM faults "
+        f"(identical first kills on every seed and generator are merged)")
+    for us in groups.values():
+        say(f"    {len(us):2} x {meta[us[0]]['req']:4} e.g. {us[0][3:]}: "
+            + "  ".join(f"{g} {p(us[0], g, 320):.3f}" for g in GENS))
+    for b in BUDGETS:
+        cells = []
+        for g in [g for g in GENS if g != "AWARE"]:
+            diffs = [p(u, "AWARE", b) - p(u, g, b) for u in distinct]
+            pw, n = wilcoxon_exact(diffs)
+            cells.append(f"vs {g}: {sum(d > 0 for d in diffs)}+/{sum(d < 0 for d in diffs)}- (p = {pw:.3f}, n = {n})")
+        say(f"  B{b:<3} AWARE " + "; ".join(cells))
+    say("  (with 5 distinct faults the smallest possible two-sided Wilcoxon p is 0.0625)")
+
     say("\n4. Ranking by mean kill probability (concurrency-only LLM faults)")
     for b in BUDGETS:
         order = sorted(GENS, key=lambda g: -st.mean(p(u, g, b) for u in conc))

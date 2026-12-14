@@ -247,3 +247,51 @@ concurrency-only ones follow the mutant patterns. H4 part 2 holds for Gemma only
 Mistral most of the variation is between samples of the same prompt, and much of it is whether
 the sample passes the validator at all (for validity alone, the share between prompts is Qwen 40%, Mistral 26%). The
 template barely matters (0.1%); the requirement and the model-requirement pair dominate.
+
+## H3: the generators on LLM-authored faults (2026-12-14, DeepGPU3)
+
+`h3.py` reuses the Phase 6 runner (`phase6/run_main.py`) unchanged: generators SEQ, CONC, AWARE
+and EXH, budget 320 (every lower budget read from the same runs), fresh seeds from 200,000.
+Units, fixed before running (`h3/units.json`): the 23 confirmed concurrency-only LLM faults
+(1,000 seeds each), 100 confirmed sequential LLM faults drawn at random (200 seeds), and RF05c
+(1,000 seeds). Primary mode: consistent-fields traces (where these faults are concurrency-only);
+the frozen mode is a comparison. Statistics as for H2 (`h3_analyze.py`, `h3/analysis.txt`).
+
+**Concurrency-only LLM faults (consistent mode), mean kill probability:**
+
+| Generator | B10 | B40 | B80 | B320 |
+|---|---|---|---|---|
+| AWARE | 0.107 | 0.327 | 0.433 | **0.631** |
+| CONC | 0.028 | 0.100 | 0.163 | 0.353 |
+| EXH | 0.000 | 0.005 | 0.026 | 0.085 |
+| SEQ | 0.000 | 0.000 | 0.000 | 0.001 |
+
+Over the 23 faults, AWARE beats each other generator at every budget (Wilcoxon, Holm
+p ≤ 0.0001; per-fault McNemar in favour of AWARE on 21-22 of 23).
+
+**But the 23 faults are only 5 distinct behaviours.** Policies for one requirement often
+behave identically: they give the same first kill on every seed for every generator. That is
+all 12 R27 policies and 8 of the 9 R09 policies. Counted once per behaviour:
+
+| Behaviour | Policies | SEQ | CONC | AWARE | EXH (B320) |
+|---|---|---|---|---|---|
+| R09, approval used up only on completion | 8 | 0.000 | 0.838 | **1.000** | 0.184 |
+| R09, variant | 1 | 0.000 | 0.174 | **0.316** | 0.090 |
+| R27, review counted by request, not completion | 12 | 0.000 | 0.049 | **0.437** | 0.033 |
+| R07, approval used up only on completion | 1 | 0.003 | 0.622 | **0.945** | 0.006 |
+| T16, two overdue-bill checks complete in reverse order | 1 | 0.021 | **0.025** | 0.000 | 0.000 |
+
+AWARE is best on 4 of the 5; on T16 it finds nothing. The fault there needs two *lookups*
+(not governed calls) on one key to complete in reverse order, and AWARE's moves target governed
+calls in flight. With 5 behaviours, no two-sided test can reach p < 0.0625 (AWARE vs SEQ and vs
+CONC: 4 wins, 1 loss, p = 0.125).
+
+**Sequential LLM faults (100, sample):** SEQ, CONC and AWARE are equal (B320: 0.94, 0.96, 0.94);
+EXH is lower (0.57). AWARE costs nothing on sequential faults. **RF05c** (consistent mode):
+AWARE 1.000 at B160, CONC 0.51, SEQ 0.54 (the R06 reading difference), EXH 0.18.
+
+**Reading.** H3 is supported in direction: on LLM-written faults the generator ranking is the
+same as on the seeded mutants (AWARE > CONC > EXH > SEQ), and the mutants coupled to the
+real faults: the R09/R07 "used up on completion" and R27 "request vs completion" faults are
+the Phase 3 single-use and freshness mutation patterns. The evidence is thin in number: 23
+policies, 5 distinct behaviours, 4 requirements, and one fault class (T16) that AWARE misses.
