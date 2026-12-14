@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from multiprocessing import Pool
 from pathlib import Path
@@ -87,8 +88,32 @@ def main() -> int:
                     help="consistent-fields traces (realism check; see phase4/generators.py CONSISTENT)")
     a = ap.parse_args()
     rows = [json.loads(l) for p in a.gens for l in open(p, encoding="utf-8") if l.strip()]
-    with Pool(a.workers, initializer=init, initargs=(a,)) as pool:
-        out = pool.map(score, rows, chunksize=1)
+    # Each row is written as soon as it is scored, so a server restart loses at most the rows in
+    # progress. On a rerun, rows already in --out are kept and skipped (a row's result depends only
+    # on the row and the fixed seeds, not on its position or worker). A cut-off last line is dropped.
+    key = lambda o: (o["model"], o["req"], o["template"], o["sample"])
+    done = []
+    if os.path.exists(a.out):
+        for l in open(a.out, encoding="utf-8"):
+            try:
+                done.append(json.loads(l))
+            except json.JSONDecodeError:
+                pass
+    have = {key(o) for o in done}
+    todo = [g for g in rows if key(g) not in have]
+    if done:
+        print(f"resume: {len(done)} rows already scored, {len(todo)} to do", flush=True)
+    with open(a.out, "w", encoding="utf-8") as f:
+        for o in done:
+            f.write(json.dumps(o) + "\n")
+        f.flush()
+        with Pool(a.workers, initializer=init, initargs=(a,)) as pool:
+            for o in pool.imap(score, todo, chunksize=1):
+                f.write(json.dumps(o) + "\n")
+                f.flush()
+    order = {key(g): i for i, g in enumerate(rows)}
+    out = sorted((o for o in [json.loads(l) for l in open(a.out, encoding="utf-8")] if key(o) in order),
+                 key=lambda o: order[key(o)])
     with open(a.out, "w", encoding="utf-8") as f:
         for o in out:
             f.write(json.dumps(o) + "\n")
