@@ -48,6 +48,7 @@ gen_image = (gen_image
              .add_local_dir(ROOT / "phase2", "/proj/phase2", ignore=_PY + ["_mp/**", "_diff/**", "labeling/**"])
              .add_local_dir(ROOT / "phase4", "/proj/phase4", ignore=_PY + ["engine/**"])
              .add_local_dir(ROOT / "phase7", "/proj/phase7", ignore=_PY + ["gen/**", "review/**"])
+             .add_local_dir(ROOT / "phase8", "/proj/phase8", ignore=_PY + ["episodes/**", "results/**", "test/**"])
              .add_local_dir(ROOT / "external" / "dogwood" / "dogwood-docs", "/proj/external/dogwood/dogwood-docs"))
 
 
@@ -102,6 +103,43 @@ def generate(model: str, args: list[str]) -> dict:
 @app.function(image=gen_image, gpu="H200", volumes={"/models": vol}, timeout=GEN_TIMEOUT, max_containers=1)
 def generate_h200(model: str, args: list[str]) -> dict:
     return _generate(model, args)
+
+
+def _agents(model: str, args: list[str]) -> dict:
+    import subprocess
+    env = dict(os.environ, HF_HUB_OFFLINE="1", PYTHONUNBUFFERED="1", VLLM_USE_FLASHINFER_SAMPLER="0")
+    cmd = ["python", "/proj/phase8/agent.py", "--model", f"/models/{model}", "--name", model,
+           "--out", "/tmp/episodes.jsonl", *args]
+    print("+", shlex.join(cmd), flush=True)
+    rc = subprocess.call(cmd, cwd="/proj", env=env)
+    out = Path("/tmp/episodes.jsonl")
+    return {"rc": rc, "jsonl": out.read_text(encoding="utf-8") if out.exists() else ""}
+
+
+# Phase 8 agents (phase8/agent.py): same image, models and GPUs as Phase 7 generation.
+@app.function(image=gen_image, gpu="H100", volumes={"/models": vol}, timeout=GEN_TIMEOUT, max_containers=1)
+def agents(model: str, args: list[str]) -> dict:
+    return _agents(model, args)
+
+
+@app.function(image=gen_image, gpu="H200", volumes={"/models": vol}, timeout=GEN_TIMEOUT, max_containers=1)
+def agents_h200(model: str, args: list[str]) -> dict:
+    return _agents(model, args)
+
+
+@app.local_entrypoint()
+def agent(model: str, out: str, trials: int = 3, tasks: str = "", extra: str = ""):
+    m = MODELS[model]
+    args = ["--trials", str(trials), *(["--tasks", tasks] if tasks else []), *shlex.split(extra)]
+    fn = {"H100": agents, "H200": agents_h200}[m.get("gpu", "H100")]
+    print(f"{model} on {m.get('gpu', 'H100')}: {shlex.join(args)}")
+    r = fn.remote(model, args)
+    if r["jsonl"]:
+        Path(out).parent.mkdir(parents=True, exist_ok=True)
+        Path(out).write_text(r["jsonl"], encoding="utf-8", newline="\n")
+        print(f"wrote {out} ({len(r['jsonl'].splitlines())} episodes)")
+    if r["rc"] != 0:
+        raise SystemExit(f"agent.py exited {r['rc']}")
 
 
 @app.local_entrypoint()
