@@ -1,0 +1,138 @@
+
+=== H2, overlap-only planted mutants (13 units) ===
+  mean kill rate at B320 (B40)
+    SEQ   0.012   (0.000)
+    CONC  0.184   (0.027)
+    AWARE 0.339   (0.088)
+    EXH   0.024   (0.009)
+  AWARE vs each generator: exact Wilcoxon, Holm over 3
+    B10  vs SEQ: p=0.0234 Holm 0.0469 (n=8); vs CONC: p=0.0156 Holm 0.0469 (n=7); vs EXH: p=0.0156 Holm 0.0469 (n=7)
+    B20  vs SEQ: p=0.0059 Holm 0.0117 (n=10); vs CONC: p=0.0117 Holm 0.0117 (n=9); vs EXH: p=0.0039 Holm 0.0117 (n=9)
+    B40  vs SEQ: p=0.0015 Holm 0.0029 (n=12); vs CONC: p=0.0254 Holm 0.0254 (n=10); vs EXH: p=0.0010 Holm 0.0029 (n=11)
+    B80  vs SEQ: p=0.0020 Holm 0.0039 (n=12); vs CONC: p=0.0938 Holm 0.0938 (n=13); vs EXH: p=0.0005 Holm 0.0015 (n=12)
+    B160 vs SEQ: p=0.0171 Holm 0.0342 (n=13); vs CONC: p=0.0977 Holm 0.0977 (n=13); vs EXH: p=0.0002 Holm 0.0007 (n=13)
+    B320 vs SEQ: p=0.0215 Holm 0.0430 (n=13); vs CONC: p=0.1272 Holm 0.1272 (n=13); vs EXH: p=0.0002 Holm 0.0007 (n=13)
+  per unit at B320: SEQ CONC AWARE EXH
+    R06__WIN_M1_04                                             0.00 0.00 0.04 0.00
+    R06__WIN_P1_07                                             0.00 0.00 0.64 0.00
+    R09__WIN_M1_04                                             0.00 0.00 0.01 0.00
+    R21__WIN_P1_05                                             0.03 0.02 0.35 0.00
+    R27__REQ_RESP_01                                           0.00 0.07 0.34 0.01
+    T11__REQ_RESP_02                                           0.00 0.85 0.92 0.03
+    T11__REQ_RESP_04                                           0.00 0.70 0.29 0.00
+    T14-ext__REQ_RESP_01                                       0.00 0.33 0.99 0.14
+    T14__REQ_RESP_01                                           0.00 0.32 0.81 0.12
+    T16-ext__DROP_FILTER_12                                    0.00 0.00 0.01 0.00
+    T16__DROP_FILTER_10                                        0.02 0.02 0.01 0.00
+    T16__EFFECT_15                                             0.04 0.04 0.01 0.00
+    T16__PIN_17                                                0.06 0.06 0.01 0.00
+
+=== H2 with the T02 mutant kept (14 units) ===
+  mean kill rate at B320 (B40)
+    SEQ   0.082   (0.000)
+    CONC  0.243   (0.025)
+    AWARE 0.343   (0.085)
+    EXH   0.022   (0.008)
+  AWARE vs each generator: exact Wilcoxon, Holm over 3
+    B10  vs SEQ: p=0.0117 Holm 0.0234 (n=9); vs CONC: p=0.0078 Holm 0.0234 (n=8); vs EXH: p=0.0078 Holm 0.0234 (n=8)
+    B20  vs SEQ: p=0.0029 Holm 0.0059 (n=11); vs CONC: p=0.0059 Holm 0.0059 (n=10); vs EXH: p=0.0020 Holm 0.0059 (n=10)
+    B40  vs SEQ: p=0.0007 Holm 0.0015 (n=13); vs CONC: p=0.0127 Holm 0.0127 (n=11); vs EXH: p=0.0005 Holm 0.0015 (n=12)
+    B80  vs SEQ: p=0.0010 Holm 0.0020 (n=13); vs CONC: p=0.1722 Holm 0.1722 (n=14); vs EXH: p=0.0002 Holm 0.0007 (n=13)
+    B160 vs SEQ: p=0.0580 Holm 0.1160 (n=14); vs CONC: p=0.3027 Holm 0.3027 (n=14); vs EXH: p=0.0001 Holm 0.0004 (n=14)
+    B320 vs SEQ: p=0.0676 Holm 0.1353 (n=14); vs CONC: p=0.2958 Holm 0.2958 (n=14); vs EXH: p=0.0001 Holm 0.0004 (n=14)
+  per unit at B320: SEQ CONC AWARE EXH
+    R06__WIN_M1_04                                             0.00 0.00 0.04 0.00
+    R06__WIN_P1_07                                             0.00 0.00 0.64 0.00
+    R09__WIN_M1_04                                             0.00 0.00 0.01 0.00
+    R21__WIN_P1_05                                             0.03 0.02 0.35 0.00
+    R27__REQ_RESP_01                                           0.00 0.07 0.34 0.01
+    T02__WIN_M1_05                                             1.00 1.00 0.39 0.00
+    T11__REQ_RESP_02                                           0.00 0.85 0.92 0.03
+    T11__REQ_RESP_04                                           0.00 0.70 0.29 0.00
+    T14-ext__REQ_RESP_01                                       0.00 0.33 0.99 0.14
+    T14__REQ_RESP_01                                           0.00 0.32 0.81 0.12
+    T16-ext__DROP_FILTER_12                                    0.00 0.00 0.01 0.00
+    T16__DROP_FILTER_10                                        0.02 0.02 0.01 0.00
+    T16__EFFECT_15                                             0.04 0.04 0.01 0.00
+    T16__PIN_17                                                0.06 0.06 0.01 0.00
+
+=== H2, mutants with no SEQ kill (9 units) ===
+  mean kill rate at B320 (B40)
+    SEQ   0.000   (0.000)
+    CONC  0.252   (0.039)
+    AWARE 0.448   (0.124)
+    EXH   0.034   (0.013)
+  AWARE vs each generator: exact Wilcoxon, Holm over 3
+    B10  vs SEQ: p=0.0312 Holm 0.0938 (n=6); vs CONC: p=0.0312 Holm 0.0938 (n=6); vs EXH: p=0.0312 Holm 0.0938 (n=6)
+    B20  vs SEQ: p=0.0078 Holm 0.0234 (n=8); vs CONC: p=0.0234 Holm 0.0234 (n=8); vs EXH: p=0.0078 Holm 0.0234 (n=8)
+    B40  vs SEQ: p=0.0078 Holm 0.0234 (n=8); vs CONC: p=0.0547 Holm 0.0547 (n=8); vs EXH: p=0.0078 Holm 0.0234 (n=8)
+    B80  vs SEQ: p=0.0039 Holm 0.0117 (n=9); vs CONC: p=0.0547 Holm 0.0547 (n=9); vs EXH: p=0.0039 Holm 0.0117 (n=9)
+    B160 vs SEQ: p=0.0039 Holm 0.0117 (n=9); vs CONC: p=0.0547 Holm 0.0547 (n=9); vs EXH: p=0.0039 Holm 0.0117 (n=9)
+    B320 vs SEQ: p=0.0039 Holm 0.0117 (n=9); vs CONC: p=0.0547 Holm 0.0547 (n=9); vs EXH: p=0.0039 Holm 0.0117 (n=9)
+  per unit at B320: SEQ CONC AWARE EXH
+    R06__WIN_M1_04                                             0.00 0.00 0.04 0.00
+    R06__WIN_P1_07                                             0.00 0.00 0.64 0.00
+    R09__WIN_M1_04                                             0.00 0.00 0.01 0.00
+    R27__REQ_RESP_01                                           0.00 0.07 0.34 0.01
+    T11__REQ_RESP_02                                           0.00 0.85 0.92 0.03
+    T11__REQ_RESP_04                                           0.00 0.70 0.29 0.00
+    T14-ext__REQ_RESP_01                                       0.00 0.33 0.99 0.14
+    T14__REQ_RESP_01                                           0.00 0.32 0.81 0.12
+    T16-ext__DROP_FILTER_12                                    0.00 0.00 0.01 0.00
+
+=== RF05c (1 units) ===
+  mean kill rate at B320 (B40)
+    SEQ   0.706   (0.098)
+    CONC  0.581   (0.079)
+    AWARE 1.000   (0.720)
+    EXH   0.087   (0.000)
+  AWARE vs each generator: exact Wilcoxon, Holm over 3
+    B10  vs SEQ: p=1.0000 Holm 1.0000 (n=1); vs CONC: p=1.0000 Holm 1.0000 (n=1); vs EXH: p=1.0000 Holm 1.0000 (n=1)
+    B20  vs SEQ: p=1.0000 Holm 1.0000 (n=1); vs CONC: p=1.0000 Holm 1.0000 (n=1); vs EXH: p=1.0000 Holm 1.0000 (n=1)
+    B40  vs SEQ: p=1.0000 Holm 1.0000 (n=1); vs CONC: p=1.0000 Holm 1.0000 (n=1); vs EXH: p=1.0000 Holm 1.0000 (n=1)
+    B80  vs SEQ: p=1.0000 Holm 1.0000 (n=1); vs CONC: p=1.0000 Holm 1.0000 (n=1); vs EXH: p=1.0000 Holm 1.0000 (n=1)
+    B160 vs SEQ: p=1.0000 Holm 1.0000 (n=1); vs CONC: p=1.0000 Holm 1.0000 (n=1); vs EXH: p=1.0000 Holm 1.0000 (n=1)
+    B320 vs SEQ: p=1.0000 Holm 1.0000 (n=1); vs CONC: p=1.0000 Holm 1.0000 (n=1); vs EXH: p=1.0000 Holm 1.0000 (n=1)
+  per unit at B320: SEQ CONC AWARE EXH
+    RF05c                                                      0.71 0.58 1.00 0.09
+
+=== negative controls: 58 reference policies ===
+  units with any false alarm: ['REF-T02']  (462 runs)
+
+=== H3, overlap-only LLM faults (consistent traces) (20 units) ===
+  mean kill rate at B320 (B40)
+    SEQ   0.000   (0.000)
+    CONC  0.347   (0.066)
+    AWARE 0.654   (0.338)
+    EXH   0.057   (0.005)
+  AWARE vs each generator: exact Wilcoxon, Holm over 3
+    B10  vs SEQ: p=0.0000 Holm 0.0000 (n=20); vs CONC: p=0.0000 Holm 0.0000 (n=20); vs EXH: p=0.0000 Holm 0.0000 (n=20)
+    B20  vs SEQ: p=0.0000 Holm 0.0000 (n=20); vs CONC: p=0.0000 Holm 0.0000 (n=20); vs EXH: p=0.0000 Holm 0.0000 (n=20)
+    B40  vs SEQ: p=0.0000 Holm 0.0000 (n=20); vs CONC: p=0.0000 Holm 0.0000 (n=20); vs EXH: p=0.0000 Holm 0.0000 (n=20)
+    B80  vs SEQ: p=0.0000 Holm 0.0000 (n=20); vs CONC: p=0.0000 Holm 0.0000 (n=20); vs EXH: p=0.0000 Holm 0.0000 (n=20)
+    B160 vs SEQ: p=0.0000 Holm 0.0000 (n=20); vs CONC: p=0.0000 Holm 0.0000 (n=20); vs EXH: p=0.0000 Holm 0.0000 (n=20)
+    B320 vs SEQ: p=0.0000 Holm 0.0000 (n=20); vs CONC: p=0.0000 Holm 0.0000 (n=20); vs EXH: p=0.0000 Holm 0.0000 (n=20)
+  distinct behaviours: 2
+     8 x e.g. P7:gemma-4-31b-it:R09:B:1: SEQ 0.000  CONC 0.793  AWARE 1.000  EXH 0.094
+    12 x e.g. P7:gemma-4-31b-it:R27:B:0: SEQ 0.000  CONC 0.049  AWARE 0.424  EXH 0.033
+  per unit at B320: SEQ CONC AWARE EXH
+    P7:gemma-4-31b-it:R09:B:1                                  0.00 0.79 1.00 0.09
+    P7:gemma-4-31b-it:R09:B:2                                  0.00 0.79 1.00 0.09
+    P7:gemma-4-31b-it:R27:B:0                                  0.00 0.05 0.42 0.03
+    P7:gemma-4-31b-it:R27:B:1                                  0.00 0.05 0.42 0.03
+    P7:gemma-4-31b-it:R27:B:2                                  0.00 0.05 0.42 0.03
+    P7:gemma-4-31b-it:R27:C:0                                  0.00 0.05 0.42 0.03
+    P7:gemma-4-31b-it:R27:C:1                                  0.00 0.05 0.42 0.03
+    P7:gemma-4-31b-it:R27:C:2                                  0.00 0.05 0.42 0.03
+    P7:gemma-4-31b-it:R27:C:3                                  0.00 0.05 0.42 0.03
+    P7:gemma-4-31b-it:R27:C:4                                  0.00 0.05 0.42 0.03
+    P7:mistral-small-3.2-24b:R27:B:2                           0.00 0.05 0.42 0.03
+    P7:mistral-small-3.2-24b:R27:B:4                           0.00 0.05 0.42 0.03
+    P7:qwen3.5-27b-gptq-int4:R09:A:0                           0.00 0.79 1.00 0.09
+    P7:qwen3.5-27b-gptq-int4:R09:B:0                           0.00 0.79 1.00 0.09
+    P7:qwen3.5-27b-gptq-int4:R09:B:2                           0.00 0.79 1.00 0.09
+    P7:qwen3.5-27b-gptq-int4:R09:B:3                           0.00 0.79 1.00 0.09
+    P7:qwen3.5-27b-gptq-int4:R09:C:0                           0.00 0.79 1.00 0.09
+    P7:qwen3.5-27b-gptq-int4:R09:C:2                           0.00 0.79 1.00 0.09
+    P7:qwen3.5-27b-gptq-int4:R27:A:4                           0.00 0.05 0.42 0.03
+    P7:qwen3.5-27b-gptq-int4:R27:B:0                           0.00 0.05 0.42 0.03

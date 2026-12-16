@@ -1,0 +1,39 @@
+{
+ "h2": [
+  "R06__WIN_M1_04",
+  "R06__WIN_P1_07",
+  "R09__WIN_M1_04",
+  "R21__WIN_P1_05",
+  "R27__REQ_RESP_01",
+  "T11__REQ_RESP_02",
+  "T11__REQ_RESP_04",
+  "T14-ext__REQ_RESP_01",
+  "T14__REQ_RESP_01",
+  "T16-ext__DROP_FILTER_12",
+  "T16__DROP_FILTER_10",
+  "T16__EFFECT_15",
+  "T16__PIN_17"
+ ],
+ "h3": [
+  "P7:gemma-4-31b-it:R09:B:1",
+  "P7:gemma-4-31b-it:R09:B:2",
+  "P7:gemma-4-31b-it:R27:B:0",
+  "P7:gemma-4-31b-it:R27:B:1",
+  "P7:gemma-4-31b-it:R27:B:2",
+  "P7:gemma-4-31b-it:R27:C:0",
+  "P7:gemma-4-31b-it:R27:C:1",
+  "P7:gemma-4-31b-it:R27:C:2",
+  "P7:gemma-4-31b-it:R27:C:3",
+  "P7:gemma-4-31b-it:R27:C:4",
+  "P7:mistral-small-3.2-24b:R27:B:2",
+  "P7:mistral-small-3.2-24b:R27:B:4",
+  "P7:qwen3.5-27b-gptq-int4:R09:A:0",
+  "P7:qwen3.5-27b-gptq-int4:R09:B:0",
+  "P7:qwen3.5-27b-gptq-int4:R09:B:2",
+  "P7:qwen3.5-27b-gptq-int4:R09:B:3",
+  "P7:qwen3.5-27b-gptq-int4:R09:C:0",
+  "P7:qwen3.5-27b-gptq-int4:R09:C:2",
+  "P7:qwen3.5-27b-gptq-int4:R27:A:4",
+  "P7:qwen3.5-27b-gptq-int4:R27:B:0"
+ ]
+}

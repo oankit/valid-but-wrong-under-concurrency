@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from pathlib import Path
 from typing import Optional
+import os
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "phase2"))
@@ -136,6 +137,11 @@ class Result:
     errors: list[str] = field(default_factory=list)
 
 
+# A denied request's error event is logged at request time, as a real gateway does; the call
+# stays pending so generators make the same moves, and its later "complete" move logs nothing.
+IMMEDIATE_DENY = True
+
+
 class Runner:
     """Feeds moves to one or two engines and checks verdicts.
 
@@ -163,6 +169,8 @@ class Runner:
                 _, i, dt = mv
                 call = w.pending.pop(i)
                 w.t += dt
+                if IMMEDIATE_DENY and call.verdict != "ALLOW":
+                    continue  # its error was logged at request time
                 kind = "response" if call.verdict == "ALLOW" else "error"
                 f = {**call.req.fields}
                 if kind == "response":
@@ -183,6 +191,11 @@ class Runner:
             w.n_req += 1
             res.decisions = w.n_req
             w.pending.append(Call(ev, verdicts[0]))
+            if IMMEDIATE_DENY and verdicts[0] != "ALLOW" and not (res.mismatch and stop_at_first):
+                # log the denial now; the call stays pending so generators make the same moves,
+                # and its later "complete" move logs nothing
+                err = Event(w.t, self.tpl.ns, action, "error", who, dict(ev.fields), len(w.events))
+                self._feed(err, w, res)
             if res.mismatch and stop_at_first:
                 break
         res.trace = [line_of(e) for e in w.events]

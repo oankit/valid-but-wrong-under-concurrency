@@ -1,6 +1,5 @@
 """Figure 3 of the report: kill probability vs budget, planted mutants (H2) and LLM faults (H3).
-Computed from the audit reruns, where a denied request's error is logged at once
-(audit/results-h2, audit/results-h3; see audit/rerun_fix.py). Cohorts are passed in H2/H3 below.
+Computed from results/results-h2 and results/results-h3 (see results/run.py); cohorts from results/cohorts.json.
   python report/make_figures.py   -> report/fig_kill.pdf
 """
 import csv
@@ -17,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 B = [10, 20, 40, 80, 160, 320]
 COL = {"AWARE": "#257de0", "CONC": "#f47230", "EXH": "#00b894", "SEQ": "#f2a600"}
 MK = {"AWARE": "o", "CONC": "s", "EXH": "^", "SEQ": "D"}
-COH = json.loads((ROOT / "audit" / "cohorts.json").read_text(encoding="utf-8"))
+COH = json.loads((ROOT / "results" / "cohorts.json").read_text(encoding="utf-8"))
 
 
 def curves(d, units):
@@ -26,8 +25,7 @@ def curves(d, units):
         for r in csv.DictReader(p.open(encoding="utf-8")):
             if r["unit"] in units:
                 kills[(r["unit"], r["gen"])].append(int(r["first_kill"]) if r["first_kill"] else None)
-    # SEQ finishes every call before the next request, so the audit fix cannot change it;
-    # where a SEQ rerun is missing, reuse the original Phase 6 SEQ runs
+    # two SEQ runs come from phase6/results
     for u in units:
         if not kills[(u, "SEQ")]:
             p = ROOT / "phase6" / "results" / f"{u}__SEQ.csv"
@@ -37,8 +35,8 @@ def curves(d, units):
                 for b in B] for g in ["AWARE", "CONC", "EXH", "SEQ"]}
 
 
-h2 = curves(ROOT / "audit" / "results-h2", COH["h2"])
-h3 = curves(ROOT / "audit" / "results-h3", COH["h3"])
+h2 = curves(ROOT / "results" / "results-h2", COH["h2"])
+h3 = curves(ROOT / "results" / "results-h3", COH["h3"])
 
 plt.rcParams.update({"font.size": 8, "font.family": "serif", "axes.edgecolor": "#9c9c9c",
                      "axes.labelcolor": "#222", "xtick.color": "#555", "ytick.color": "#555"})
