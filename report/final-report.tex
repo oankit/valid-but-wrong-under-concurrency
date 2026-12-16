@@ -13,6 +13,8 @@
 \usepackage{xcolor}
 \usepackage{natbib}
 \usepackage[T1]{fontenc}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,shapes.geometric}
 \usepackage{titlesec}
 \titleformat{\section}{\normalfont\normalsize\bfseries}{}{0pt}{}
 \titlespacing*{\section}{0pt}{10pt}{4pt}
@@ -34,6 +36,13 @@
 \setlength{\parskip}{6pt}
 
 \newcommand{\gen}[1]{\textsc{#1}}
+% worked examples: small blue sans-serif, set apart from the argument
+\newcommand{\ex}[1]{{\sffamily\small\color{forangetxt}#1}}
+% Figure colours, shared with the slides
+\definecolor{fblue}{HTML}{B5CBE6}\definecolor{fblueD}{HTML}{5B7DB1}\definecolor{fbluetxt}{HTML}{2F5597}
+\definecolor{forange}{HTML}{F0C9A6}\definecolor{forangetxt}{HTML}{A0522D}\definecolor{fshade}{HTML}{FBE3CF}
+\definecolor{fcream}{HTML}{FFF8E5}\definecolor{fgray}{HTML}{E6E6E6}\definecolor{fgold}{HTML}{F7C844}
+\definecolor{okbg}{HTML}{D7EDD9}\definecolor{oktx}{HTML}{1B5E20}\definecolor{badbg}{HTML}{F8D0CC}\definecolor{badtx}{HTML}{B71C1C}
 
 \begin{document}
 {\Large\textbf{ECE750T: Final Research Report}}\\[5pt]
@@ -43,89 +52,172 @@ University of Waterloo \quad | \quad Fall 2026
 \vspace{0.5em}\hrule\vspace{0.5em}
 
 \section*{Abstract}
-AI agents call tools that move money and delete records. Teams guard these tools with \emph{temporal policies}, such as ``one payout per approval.'' A validator checks that a policy is well formed, not that it means what its English rule says. I ask how often validator-passing policies break their rule when tool calls overlap, and which test generator finds such faults best at a fixed budget. I froze 55 rules, built two oracles, seeded 836 faulty policies, compared four generators over 234,400 runs, had three open-weight LLMs write 2,475 policies, and replayed 588 real agent episodes. A concurrency-aware generator finds overlap-only faults about twice as often as random concurrent search, and far more often than sequential or exhaustive search. 65\% of LLM policies that pass the validator still break their rule, and 23 fail only under overlap. The same generator ranks first on those too, but they are only 5 distinct behaviours. Real agents overlap calls in most episodes.
+AI agents act through tools that move money and delete records. Companies guard these tools with \emph{temporal policies}, rules that allow or block a call based on earlier calls, such as ``each approval covers one refund.'' AWS's Dogwood validator checks a policy's syntax and types; whether the policy matches its English rule is left to the author. Agents also run calls in parallel, so a second refund can start before the first finishes. I tested 836 planted faulty policies and 2,475 LLM-written ones with four test generators (programs that produce calls to try), and replayed 588 task attempts by LLM agents. Passing the validator says little: 65\% of valid LLM policies broke their rule. A few bugs (22 of 1,271 LLM faults) appear only when calls overlap; one-call-at-a-time tests almost never find them, and a concurrency-aware generator finds them most often. Simulated agents overlapped rule-governed calls in 49\% of attempts, and in 68\% when told they could work in parallel. An independent audit found a timing flaw in my test harness; after fixing it and rerunning, these results hold.
 
 \section{Introduction}
-LLM agents act through tools: they approve claims, pay invoices and run trades. AWS's Dogwood language guards these tools with \emph{temporal} policies, which allow or deny a call based on what happened before it \citep{dogwood2026}. AWS also drafts these policies from plain English with an LLM, and warns that validation does not confirm they say what the author meant \citep{awsauthoring2026}.
+LLM agents act through tools: they approve claims, pay invoices and place trades. AWS's Dogwood language guards these tools with \emph{temporal policies} \citep{dogwood2026}, rules that allow or block a call based on earlier calls. AWS drafts such policies from English with an LLM \citep{awsauthoring2026}. Its \emph{validator} checks syntax, action names and types before deployment; whether the policy enforces its rule is left to the author.
 
-This gap is a \textbf{construct validity} problem \citep{jacobs2021measurement}: a validator pass is a proxy for ``this policy enforces the rule,'' and I measure how far the proxy is from the target. \textbf{Concurrency} makes it worse. Agents make parallel tool calls, so a second call can start before the first finishes. If a policy marks an approval as used only when the payout \emph{completes}, two overlapping payouts both pass. The human approval step then exists on paper but not in effect. This is an \textbf{agentic harm} \citep{chan2023harms}, and testing for it \textbf{audits} a vendor guardrail.
+A validator pass is thus a proxy for ``this policy enforces the rule,'' a \textbf{construct validity} problem \citep{jacobs2021measurement}. \textbf{Concurrency} widens the gap. Agents make parallel calls, so a second payout can start while the first runs. If the policy marks the approval used only when a payout \emph{finishes}, both payouts pass (Figure~\ref{fig:overlap}) and the human approval loses its effect: an \textbf{agentic harm} \citep{chan2023harms}. This project \textbf{audits} a vendor guardrail, and steering tests toward overlap \textbf{red-teams} it.
 
-\textbf{Research question.} When tool calls overlap, how often do validator-passing temporal policies fail their English rule, and which test generator finds these faults most efficiently at an equal budget? I pre-registered four hypotheses. \textbf{H1:} a measurable share of validator-passing policies fail. \textbf{H2:} concurrency-aware generation kills more overlap-only faults than sequential, random concurrent or exhaustive generation. \textbf{H3:} that ranking also holds on real faults. \textbf{H4:} LLM-written policies show the same fault classes, and their error rate varies more by prompt than by sample. \emph{Concurrency-aware testing} means a generator that tracks which calls are in flight and steers toward orderings where the verdict can depend on order. In short: H1 and H2 hold, H3 only in direction, H4 in part.
+\textbf{Research question.} When tool calls overlap, how often do validator-passing temporal policies break their rule, and which \emph{test generator} (a program that produces call sequences to try) finds these faults best at equal effort? A \emph{concurrency-aware} generator starts new calls while others are still running. I fixed four hypotheses before testing. \textbf{H1:} many validator-passing policies still break their rule (holds). \textbf{H2:} on overlap-only bugs, the concurrency-aware generator finds the most (holds). \textbf{H3:} the same ranking holds on real bugs, beyond the planted ones (suggestive, on 2 distinct cases). \textbf{H4:} LLMs make both kinds of bug, and their errors depend more on the prompt than on chance (holds in part).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, x=0.56cm, y=0.5cm,
+  bar/.style={draw=fblueD, fill=fblue, line width=0.5pt, minimum height=0},
+  req/.style={circle, fill=black, inner sep=1.7pt},
+  rsp/.style={circle, draw=black, fill=white, line width=0.8pt, inner sep=1.4pt},
+  lab/.style={font=\scriptsize, text=black!65},
+  chip/.style={rounded corners=2pt, inner sep=2.5pt, font=\scriptsize\bfseries}]
+\foreach \ox/\title/\bs/\bt/\bad in {0/{(a) One call at a time}/5/8/0, 14.4/{(b) Overlapping calls}/2/5/1} {
+  \begin{scope}[xshift=\ox*0.56cm]
+    \node[anchor=west, font=\footnotesize\bfseries] at (-2.6,3.3) {\title};
+    \ifnum\bad=1
+      \fill[fshade] (2,0.5) rectangle (4,2.5);
+      \node[lab, text=forangetxt, anchor=north, font=\scriptsize\itshape] at (3,0.35) {both in flight};
+    \fi
+    \draw[black!45, -{Stealth[length=1.6mm]}] (-0.4,0.5) -- (10.6,0.5) node[right, lab] {time};
+    \node[anchor=east] at (-0.5,2) {Agent 1}; \node[anchor=east] at (-0.5,1) {Agent 2};
+    \node[diamond, fill=black!75, inner sep=1.5pt] at (0,0.5) {};
+    \node[lab, anchor=north] at (0,0.35) {approve};
+    \draw[bar] (1,1.8) rectangle (4,2.2); \node[req] at (1,2) {}; \node[rsp] at (4,2) {};
+    \draw[bar] (\bs,0.8) rectangle (\bt,1.2); \node[req] at (\bs,1) {}; \node[rsp] at (\bt,1) {};
+    \node[lab, anchor=south] at (1,2.3) {allow};
+    \node[lab, anchor=south] at (4,2.3) {approval used};
+    \ifnum\bad=1
+      \node[chip, fill=badbg, text=badtx, anchor=west] at (\bt+0.35,1) {allow $\times$};
+    \else
+      \node[chip, fill=okbg, text=oktx, anchor=west] at (\bt+0.35,1) {deny \checkmark};
+    \fi
+  \end{scope}}
+\end{tikzpicture}
+\caption{A faulty ``one payout per approval'' policy. Bars run from request ($\bullet$) to response ($\circ$); the policy marks the approval used at the response, the rule at the request. (a) One at a time, the second is denied; (b) overlapping, both are allowed.}
+\label{fig:overlap}
+\end{figure}
 
 \section{Background}
-\textbf{Temporal policies.} A Dogwood policy is a Cedar \texttt{permit} or \texttt{forbid} rule with a \texttt{when temporal} clause \citep{dogwood2026}. Each tool call makes a \emph{request} event and, if allowed, a later \emph{response} or \emph{error} event. Operators such as \texttt{formerly} and \texttt{since} look back over this history in a sliding window. The engine decides one request at a time, so under overlap it sees one interleaving of the events, and the policy must be right on every interleaving.
+\textbf{Temporal policies.} Dogwood adds a \texttt{when temporal} clause to Cedar, AWS's access-rule language \citep{dogwood2026}. Each tool call leaves a \emph{request} event when the agent asks and a \emph{response} or \emph{error} event when it ends. Operators such as \texttt{formerly} look back over them \ex{(``was this claim approved in the last 24 hours?'')}. Under overlap, a policy must handle every event order.
 
-\textbf{Prior work.} AutoCedar \citep{autocedar2026} and RAISE \citep{raise2026} synthesize Cedar policies with verifier feedback, but Cedar is stateless and its SMT analysis does not cover temporal clauses. A public issue lists faults in AWS's own example policies \citep{anchorissue2026}. Agent-C \citep{agentc2025}, AgentSpec \citep{agentspec2026}, ContrAgent \citep{contragent2026} and EnfFlash \citep{enfflash2026} enforce rules on agents but assume the rules are correct. AgentMandate \citep{agentmandate2026} lacks windows and overlap. PCT \citep{burckhardt2010pct}, Razzer \citep{razzer2019} and Elle \citep{elle2020} find races in programs, kernels and databases, and policy mutation testing \citep{martin2007xacml} covers only stateless rules. Whether seeded mutants stand in for real faults is the \emph{coupling} question \citep{just2014mutants}; H3 asks it for temporal policies.
+\textbf{Prior work.} LLMs already write access policies: AutoCedar \citep{autocedar2026} and RAISE \citep{raise2026} check each draft with Cedar's analyzer, which handles rules without history, and a public issue lists faults in AWS's own examples \citep{anchorissue2026}. Runtime monitors enforce rules on agents \citep{agentc2025,agentspec2026,contragent2026,enfflash2026,agentmandate2026} but assume the rules are correct; I test that assumption. Concurrency testers find ordering bugs in programs and databases \citep{burckhardt2010pct,razzer2019,elle2020}. \emph{Mutation testing} plants faults \citep{martin2007xacml}; whether catching them predicts catching real faults \citep{just2014mutants} is what H3 asks.
 
 \section{Method}
-\textbf{Terms.} A \emph{trace} is a timed list of request and response events from one or more agents; a call is \emph{in flight} between the two. A \emph{counterexample} is a trace where the engine and the oracle disagree. It is \emph{not} automatically a fault: I sort each into five bins (policy fault, spec ambiguity, engine deviation, bad trace, oracle bug), and only bin~1 counts. A fault is an \emph{unsafe allow} (the policy allows what the rule forbids) or a \emph{false block} (the reverse). It is \emph{concurrency-only} if search found no \emph{sequential} witness, where each call finishes before the next starts; this label is bounded by the search.
 
-\textbf{Rules.} I collected 55 English rules: 30 from AWS posts and docs \citep{awssecuring2026,agentcoretemporal2026}, Dogwood examples and Replit, and 25 from $\tau$-bench \citep{yao2024taubench}. English is ambiguous, so I fixed one \emph{reading} per rule: what counts (attempts, outcomes or allowed calls), who shares the limit, the window, and the boundary. All were frozen with git tags before any experiment.
+Figure~\ref{fig:system} (Appendix~\ref{app:details}) shows the pipeline. A \emph{trace} is one test input, a timed list of request and response events; a call is \emph{in flight} between the two. A \emph{counterexample} is a trace where the engine's verdict and the correct one differ; I triage each, and only policy faults count (other bins: rule ambiguity, engine bug, unrealistic trace, checker bug). A fault is \emph{sequential} if a one-call-at-a-time trace exposes it, and \emph{concurrency-only} if every exposing trace found needs overlap.
 
-\textbf{Oracles.} Oracle A is a Python monitor per rule, written from the reading, not the policy. Oracle B encodes 48 rules in metric first-order temporal logic for MonPoly \citep{basin2017monpoly}. On 7,486 random overlapping decisions, they never disagreed. Two AI annotators from different vendors labeled 56 hand-made traces ($\kappa = 0.96$ and $0.88$ against Oracle A); I checked every disagreement, and none was an oracle error.
+\textbf{Rules and oracles.} I collected 55 English rules: 30 from AWS, Dogwood and Replit documentation \citep{awssecuring2026,agentcoretemporal2026}, 25 from the $\tau$-bench benchmark \citep{yao2024taubench}. Before any experiment I fixed one \emph{reading} of each (what counts, who shares the limit, the window, the boundary). An \emph{oracle} gives the correct verdict under that reading: Oracle A is hand-written Python, and Oracle B encodes 48 rules in temporal logic for MonPoly \citep{basin2017monpoly}. They agreed on all 7,486 random overlapping decisions (Appendix~\ref{app:details}).
 
-\textbf{Faults.} Twelve mutation operators (e.g., count requests instead of responses, or drop a ``not yet used'' guard) gave 836 validator-passing mutants: 632 sequential-detectable, 14 concurrency-only, 190 presumed equivalent. Of nine published or derived real faults, only RF05c (an approval used up when the payout completes) is concurrency-only.
+\textbf{Planted faults.} To know the right answer in advance, I made small changes (\emph{mutation operators}) to each correct policy, each a plausible author mistake. \ex{For ``approve a claim only if it was looked up in the last 5 minutes,'' one change drops the same-claim check, so a lookup of claim~1 unlocks approval of claim~2.} I kept the 836 faulty copies that pass the validator. Most (632) show their bug in a test that makes one call at a time; fourteen only when calls overlap. \ex{For ``each approval covers one payout,'' one change marks the approval used when the payout finishes, so a second payout sent meanwhile also goes through (Figure~\ref{fig:overlap}).} For the other 190, no test found a wrong answer.
 
-\textbf{Generators.} All four share one harness and a budget counted in policy decisions. \gen{SEQ} finishes each call before the next. \gen{CONC} picks uniformly among all next moves, so calls overlap at random. \gen{AWARE} starts a second same-key call while one is in flight, shares approvals between agents, puts time steps on window edges, and picks amounts at the caps. \gen{EXH} enumerates every interleaving of small call sets. Counterexamples are shrunk \citep{claessen2000quickcheck}, mostly to 3--4 calls. A run \emph{kills} a fault if it finds a counterexample within its budget. For H2, each generator ran 1,000 seeds per concurrency-only mutant at budgets 10--320.
+\textbf{Real faults.} I also tested 11 real faults: 8 in AWS and Dogwood examples \ex{(AWS's look-up policy has the same-claim bug)} and 3 derived ones. All fail one call at a time; RF05c also has an overlap bug.
 
-\textbf{LLM arm.} Three open-weight models with pinned weights (Table~\ref{tab:llm}) wrote 5 policies per rule for each of 3 prompt templates: 2,475 generations, each with up to 3 validator-feedback repair turns. I scored each valid policy with all generators (20 seeds, budget 160). The generators draw response fields at random, so some witnesses were unrealistic (an approval for claim A that reports claim B). So, before the main run, I fixed a \emph{realism rule}: rescore on consistent traces (responses echo inputs, cited ids were really issued) and count a fault only if both scorings find one. For H3, the four generators reran on each confirmed concurrency-only LLM fault (1,000 seeds).
+\textbf{Test generators.} A generator writes test traces. All four get the same \emph{budget} of policy decisions per run. \gen{SEQ} sends one call at a time. \gen{CONC} lets calls overlap at random. \gen{EXH} tries every possible order of a few calls. \gen{AWARE} deliberately sends a second call on the same claim while the first is still running. \ex{On the payout rule, \gen{SEQ} sends approve, pay, pay, one after another; \gen{AWARE} sends approve, then two payouts at once.} Generators make random choices, so each runs many times with different \emph{seeds}; its \emph{kill rate} is the share of runs that expose the bug. For H2, each ran 1,000 times per overlap-only fault, at budgets of 10 to 320. Failing traces are shrunk to the fewest failing calls \citep{claessen2000quickcheck}.
 
-\textbf{Real agents (exploratory).} Qwen and Gemma ran as tool-calling agents (mocked tools, random latency) on 49 scenarios, plain and with a ``work in parallel'' nudge, 3 times each. I replayed all 588 episodes through every policy and Oracle A.
+\textbf{LLM-written policies.} Three open-weight models (Table~\ref{tab:llm}) each wrote policies for all 55 rules: 3 prompt wordings, 5 tries each, 2,475 policies in total. A model could fix a rejected policy up to 3 times after seeing the validator's error. I tested each valid policy, one-call-at-a-time generators first, stopping at the first bug. Random traces can contain impossible events, so a bug counts only if it also appears on realistic traces. \ex{A random trace might show a request to approve claim~A answered with ``claim~B approved.''} For H3, each overlap-only LLM bug was rerun 1,000 times per generator.
 
-\textbf{Statistics.} The unit is the fault, not the run. Per budget, I compare \gen{AWARE} with each other generator by an exact Wilcoxon signed-rank test across faults (Holm-corrected). H4 uses a balanced ANOVA and variance components with bootstrap intervals.
+\textbf{Real agents (exploratory).} To see whether agents overlap their calls, Qwen and Gemma acted as agents with simulated tools on 49 tasks, 6 runs each (3 with a hint to work in parallel). \ex{Asked to ``refund these two orders,'' an agent may send both refunds at once.} I fed all 588 recorded attempts (\emph{episodes}) to every policy and Oracle A; calls stay as recorded, even if a policy would block one.
+
+\textbf{Audit and rerun.} An independent audit found that my harness counted a denied call as allowed until the call finished, which only overlapping tests can hit. I fixed it and reran every overlap experiment; all numbers below are from the fixed runs.
 
 \section{Results}
-\textbf{H1: validator-passing policies do fail.} An official refund-budget example and a one-approval-per-trade policy from AWS \citep{awssecuring2026} pass \texttt{dogwood validate} yet break their rule, only under overlap. In the LLM arm, 79\% of generations pass the validator, but 65\% of those have a confirmed fault (Table~\ref{tab:llm}). The 58 negative controls gave no false alarms (T02's are a known 24-hour approximation, bin~2).
+\textbf{H1: validator-passing policies often break their rules.} All eight published example policies I tested \citep{awssecuring2026,agentcoretemporal2026} pass \texttt{dogwood validate} and still break their rule, through simple bugs such as a wrong threshold. Of LLM-written policies, 79\% pass the validator and 65\% of those break their rule (Table~\ref{tab:llm}). The 58 correct reference policies raised no false alarms, apart from one rule's 24-hour approximation (T02). \emph{What this means:} a validator pass is a weak signal; even vendor examples contain faults.
 
 \begin{table}[t]
 \centering
 \footnotesize
-\caption{LLM-written policies. \emph{Valid}: passes the validator (first reply; after repair). \emph{Wrong}: confirmed fault, share of valid. \emph{Conc.-only}: faults that need overlap. \emph{Between}: share of variance in ``valid but wrong'' between prompts rather than within.}
+\caption{LLM-written policies. \emph{Valid}: passes the validator. \emph{Wrong}: valid policies with a confirmed fault. \emph{Conc.-only}: faults that need overlap. \emph{Set by prompt}: share of the variation in ``valid but wrong'' due to the prompt (rule and wording); the rest is retry noise. \ex{At 84\%, Gemma's outcome rarely changes between retries; at 23\%, Mistral's often flips.}}
 \label{tab:llm}
 \setlength{\tabcolsep}{5pt}\begin{tabular}{lrrrrr}
 \toprule
-Model & Valid, first & Valid, repaired & Wrong (of valid) & Conc.-only & Between \\
+Model & Valid, first & Valid, repaired & Wrong (of valid) & Conc.-only & Set by prompt \\
 \midrule
 Qwen3.5-27B (4-bit) & 47\% & 82\% & 73\% & 9 & 28\% \\
-Gemma 4 31B & 26\% & 93\% & 51\% & 12 & 84\% \\
+Gemma 4 31B & 26\% & 93\% & 51\% & 11 & 84\% \\
 Mistral Small 3.2 24B & 24\% & 60\% & 78\% & 2 & 23\% \\
 \midrule
-All & 32\% & 79\% & 65\% & 23 & 46\% \\
+All & 32\% & 79\% & 65\% & 22 & 46\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{fig_kill.pdf}
-\caption{Mean kill probability (share of seeds that find the fault within the budget). (a) 13 pre-registered concurrency-only mutants. (b) 23 confirmed concurrency-only LLM faults on consistent traces (5 distinct behaviours). 1,000 seeds per fault and generator.}
+\includegraphics[width=0.66\linewidth]{fig_kill.pdf}
+\caption{Mean kill rate by budget for overlap-only faults: (a) 13 planted, (b) 20 LLM-written.}
 \label{fig:kill}
 \end{figure}
 
-\textbf{H2: concurrency-aware generation finds overlap faults best} (Figure~\ref{fig:kill}a). At 320 decisions, \gen{AWARE} kills 0.36, \gen{CONC} 0.18, \gen{EXH} 0.02 and \gen{SEQ} 0.01. \gen{AWARE} beats \gen{SEQ} and \gen{EXH} at every budget (Holm $p \le 0.016$). Against \gen{CONC} it kills about twice as often, but this is significant only up to budget 40 ($p \le 0.018$; $p = 0.07$--$0.08$ above). On the real fault RF05c it reaches 0.999 by 160 decisions; the others stay at or below 0.46.
+\textbf{H2: a concurrency-aware tester finds overlap bugs best} (Figure~\ref{fig:kill}a). I test 13 of the 14 planted overlap-only bugs, leaving out T02, whose correct policy also raises alarms (Appendix~\ref{app:details}). At 320 decisions, \gen{AWARE} found a given bug in 34\% of runs, \gen{CONC} in 18\%, \gen{EXH} in 2\% and \gen{SEQ} in 1\%. A Wilcoxon signed-rank test over faults, Holm-corrected for three comparisons, shows \gen{AWARE} beats \gen{SEQ} and \gen{EXH} at every budget ($p \le 0.047$); its lead over \gen{CONC} is significant up to budget 40 ($p \le 0.025$; $0.09$--$0.13$ above). \emph{What this means:} one-at-a-time tests almost never see these bugs; steering toward overlap finds the most.
 
-\textbf{H3: the ranking carries over, on few distinct cases} (Figure~\ref{fig:kill}b). The 23 concurrency-only LLM faults are all unsafe allows, for 4 rules, and repeat mutant patterns: nine policies use up an approval at the response, not the request, and twelve count a status review at its request, not its completion. \gen{AWARE} ranks first at every budget (0.63 vs.\ 0.35, 0.09 and 0.00 at 320; $p \le 0.0001$ over 23 faults). But many behave \emph{identically} (same first kill on every seed), leaving 5 distinct behaviours. \gen{AWARE} wins on 4; it misses a T16 fault that needs two \emph{lookups} to finish in reverse order. With 5 cases no two-sided test can reach $p < 0.0625$ (observed 0.125). On 100 sequential LLM faults, the random generators tie (0.94--0.96).
+\textbf{H3: the ranking holds on LLM bugs, on few distinct cases} (Figure~\ref{fig:kill}b). Of 23 LLM policies first labelled overlap-only, the fix removed one and longer runs caught two one call at a time. The other 20 repeat the planted mistakes in two distinct behaviours. Eight (rule R09) mark a deletion approval used only when the deletion finishes, so a second deletion started meanwhile passes. Twelve (R27) date a status review by its request, so a review overlapping an approval fails to withdraw it. At 320 decisions \gen{AWARE} ranks first on both (1.00 and 0.42; \gen{CONC} 0.79 and 0.05; \gen{SEQ} 0). \emph{What this means:} LLMs make the planted mistakes and the same tester fits; two distinct bugs are too few for a test.
 
-\textbf{H4: same classes; variance mostly not by prompt.} LLM policies show both classes: 1,249 sequential faults (687 false blocks, 562 unsafe allows) and the 23 above. In the ANOVA, the rule explains 24.5\% of the variation in ``valid but wrong,'' the model $\times$ rule pair 19.9\%, and the template 0.1\%. Variance lies mostly \emph{between} prompts for Gemma (84\%; CI of the difference $[+0.14, +0.20]$) but \emph{within} a prompt for Qwen and Mistral, mostly through validity. Pooled: 46\% (CI includes 0).
+\textbf{H4: both kinds of fault; the rule matters more than the wording.} LLM policies show 1,249 sequential and 22 overlap-only faults. In an analysis of variance, the rule explains 24.5\% of the variation in ``valid but wrong,'' model $\times$ rule 19.9\%, the wording little (0.1\% alone, 4--6\% with interactions). Gemma's outcome is set by the prompt (84\%); Qwen's and Mistral's vary more across retries. \emph{What this means:} some rules are hard for every model, so review effort belongs there.
 
-\textbf{Real agents (exploratory).} Agents overlap unasked. Two rule-governed calls were in flight in 59\% of episodes, on the same claim, order or account in 28\%. Reference policies never erred. In 71\% of episodes, some LLM-written faulty policy wrongly allows a call; in 136 episodes the harm comes \emph{only} from overlap (1,085 unsafe allows that vanish if the calls run one at a time). The concurrency-only faults fired once: a Gemma agent checked and approved a claim in parallel, and all 12 R27 policies then allowed the payout.
+\textbf{Real agents (exploratory).} Rule-governed calls overlapped in 49\% of episodes without the parallel hint and 68\% with it. Reference policies made no mistakes; some faulty LLM policy wrongly allowed a call in 418 episodes (71\%), and in 124 a wrong allow needed overlap (95 of these also had one that did not). The overlap-only faults fired once (Appendix~\ref{app:details}): a hinted Gemma agent checked and approved a claim in parallel, and all 12 R27 policies allowed the payout. \emph{What this means:} agents overlap calls often, so overlap-only bugs can fire; one firing shows the risk exists without estimating its rate in production.
 
 \section{Discussion}
-\textbf{What the evidence supports.} A validator pass is a weak signal: most validator-passing LLM policies are wrong, some only under overlap. A generator that tracks in-flight calls finds these faults best; sequential tests almost never do. So run one beside the validator, and count approvals and spend at the request.
+\textbf{What the evidence supports.} The main finding is \emph{false assurance}: a validator pass looks like a safety check, yet 65\% of passing LLM policies broke their rule. This is an \textbf{AI governance} gap: when an LLM drafts a policy and a vendor validator approves it, no step checks its meaning, so the deploying organization must own that check. Overlap-only bugs are few (22 of 1,271 LLM faults), but agents create the overlap that triggers them and ordinary tests miss them. My own harness showed the same problem in small: it passed my checks while miscounting denied calls, until an independent audit caught it. \textbf{Recommendations:} validators should state what they do not check; whoever deploys a policy should test it against its rule with a concurrency-aware tester; policies should count approvals at the request.
 
-\textbf{Limitations.} I test policy meaning under \emph{modeled} overlap, not engine races. ``Concurrency-only'' is search-bounded: four mutants first labeled so later showed sequential witnesses. One fixed reading (R06) blocks a fair case; I reported it instead of editing it. H3 rests on 5 behaviours from 4 rules. The agreement study used AI annotators, not a second human. The agent study is open-loop with mocked tools. There is one engine, Dogwood v1.2.0.
+\textbf{Limitations.} I create overlap by reordering call events, so timing bugs inside the engine are untested. ``Overlap-only'' means my tests never caught a bug one call at a time; longer searches caught four of the 14 planted ones. My reading of rule R06 blocks a fair sequence. H3 rests on two distinct mistakes. Agents used simulated tools, and the replay ignores what a denial would change. Other harness flaws may remain (Appendix~\ref{app:details}). All results come from Dogwood v1.2.0.
 
-\textbf{Changes from the proposal.} The feedback asked if 10--12 rules and about 30 variants were enough; I grew to 55 rules and 836 mutants. The LLM arm became required, as real faults gave one overlap case. I used open-weight models on Modal, not hosted APIs, for pinned weights, and added repair turns after a pilot with 5 of 75 valid policies. \gen{AWARE} is hand-written, not a Hypothesis state machine, so budgets match. I dropped the second engine and counterexample-guided repair, and added the agent study. Open: other engines, and agents that react to denials.
-
-\section*{Supporting Materials and AI-Tool Use}
-{\sloppy\textbf{Code and data:} \url{https://github.com/oankit/valid-but-wrong-under-concurrency}. To check results, run \texttt{analyze.py} in \texttt{phase6} (H2), \texttt{phase7} (H4) and \texttt{phase8}, and \texttt{phase7/h3\_analyze.py} (H3); they read committed results and need no GPU.\par}
-
-
-\textbf{AI tools:} Claude (Anthropic, via Claude Code) helped write code, run jobs and edit this report. GPT~6.2 and Qwen3.5-9B were annotators; the open-weight models are study \emph{subjects}. I checked all outputs and can explain them.
+\textbf{Changes from the proposal.} I used 55 rules (feedback asked whether 10--12 sufficed). The LLM arm became required, as real faults lacked a clean overlap-only case. I added validator repair and replaced the second engine and automatic repair with the agent study.
 
 % Everything above this point must fit within 4 pages.
 \clearpage
 \bibliographystyle{plainnat}
 \bibliography{references}
+
+\appendix
+\section{Supporting Materials and AI-Tool Use}
+{\sloppy\textbf{Code and data:} \url{https://github.com/oankit/valid-but-wrong-under-concurrency}. To check results, run \texttt{analyze.py} in \texttt{phase6} (H2), \texttt{phase7} (H4) and \texttt{phase8}, and \texttt{phase7/h3\_analyze.py} (H3); they read committed results and need no GPU. The audit fix and reruns are in \texttt{audit/} (\texttt{analyze\_fix.py}, \texttt{recount\_h1.py}). For a 30-second demo on one of the 20 LLM faults, run \texttt{python demo/demo.py} (recorded as \texttt{demo/demo.mp4}).\par}
+
+
+\textbf{AI tools:} Claude (Anthropic, via Claude Code) helped write code, run jobs and edit this report. GPT~6.2 and Qwen3.5-9B were annotators; the open-weight models are study \emph{subjects}. I checked all outputs and can explain them.
+
+
+
+\section{Method details}\label{app:details}
+\begin{figure}[h]
+\centering
+\resizebox{0.8\linewidth}{!}{%
+\begin{tikzpicture}[font=\footnotesize,
+  box/.style={draw=black, fill=#1, align=center, text width=31mm, minimum height=13mm, inner sep=2pt, line width=0.6pt},
+  arr/.style={-{Stealth[length=2.2mm]}, line width=0.7pt, draw=black!70},
+  lab/.style={font=\scriptsize, text=black!65, align=center}]
+\node[box=fcream, text width=21mm] (rule) at (0,0) {\textbf{English rule}\\{\scriptsize 55, frozen}};
+\node[box=fblue] (pol) at (3.9,1.6) {\textbf{Policy}\\{\scriptsize reference, mutant\\or LLM-written}};
+\node[box=fblue] (val) at (7.7,1.6) {\textbf{Validator}\\{\scriptsize\texttt{dogwood validate}}};
+\node[box=fblue] (eng) at (11.5,1.6) {\textbf{Dogwood engine}\\{\scriptsize allow / deny}};
+\node[box=fgray] (trc) at (7.7,0) {\textbf{Traces}\\{\scriptsize 4 generators,\\or real agent episodes}};
+\node[box=forange] (rd) at (3.9,-1.6) {\textbf{Fixed reading}\\{\scriptsize what counts, scope,\\window, boundary}};
+\node[box=forange] (orc) at (11.5,-1.6) {\textbf{Oracles A + B}\\{\scriptsize Python monitor,\\MonPoly formula}};
+\node[box=fgold, text width=29mm, minimum height=14mm] (cmp) at (15.6,0) {\textbf{Verdicts differ?}\\{\scriptsize counterexample,\\shrunk and triaged}};
+\draw[arr] ($(rule.east)+(0,0.2)$) -- (pol.west);
+\draw[arr] ($(rule.east)-(0,0.2)$) -- (rd.west);
+\draw[arr] (pol) -- (val);
+\draw[arr] (val) -- (eng);
+\draw[arr] (rd) -- (orc);
+\draw[arr] ($(trc.east)+(0,0.2)$) -- ($(eng.west)-(0,0.3)$);
+\draw[arr] ($(trc.east)-(0,0.2)$) -- ($(orc.west)+(0,0.3)$);
+\draw[arr] (eng.east) -- ($(cmp.north west)+(0.5,0)$);
+\draw[arr] (orc.east) -- ($(cmp.south west)+(0.5,0)$);
+\node[lab, anchor=north] at (pol.south) {LLM: $\le$3 repair turns};
+\node[lab, anchor=south west, text=fbluetxt, font=\scriptsize\itshape] at ($(eng.north east)+(0.1,0)$) {proxy: what is enforced};
+\node[lab, anchor=north west, text=forangetxt, font=\scriptsize\itshape] at ($(orc.south east)+(0.1,0)$) {target: what the rule means};
+\end{tikzpicture}}
+\caption{System design. Each rule becomes a validated policy run by the engine (the proxy) and a fixed reading coded as two oracles (the target). Every trace goes through both; disagreements are shrunk and triaged.}
+\label{fig:system}
+\end{figure}
+
+\textbf{Oracle checks.} Two AI annotators from different vendors (GPT~6.2 and Qwen3.5-9B) labeled 56 hand-made traces. On the 55 and 50 they answered clearly, agreement with Oracle A was $\kappa = 0.96$ and $0.88$ (0.67 for the second if missing answers count as disagreement), and Oracle A was right in every disagreement I reviewed. Because the second checker was an AI model, this check is weaker than one by a second human.
+
+\textbf{Realism rule.} Generators fill response fields at random, so some witnesses are traces no real system would produce, such as an approval for claim A that reports claim B. Before the main LLM run I fixed a rule: rescore on consistent traces (responses echo inputs, cited IDs were issued) and count a fault only if both scorings find one.
+
+\textbf{Why the overlap-only faults fired only once with agents.} Such a fault needs two things at the same moment: the agent must attempt the action the rule forbids, and it must overlap exactly the two calls involved. The agents mostly behaved well. On R27 only 3 of 84 episodes attempted a forbidden action, all with the parallel hint. The R09 fault needs two deletions citing one approval, and none of the 49 tasks asks for that. Overlap in general was common (49\% and 68\% of episodes), so the rare part is the forbidden attempt. More runs, tasks that tempt the forbidden action, or closed-loop agents that see the policy's real decisions would test this further. Tasks built to trigger a fault would show that it can happen without estimating how often it happens on ordinary tasks; the generators already show the first.
+
+\textbf{Further limitations.} In 166 of the 1,271 LLM faults, the failing trace cites a confirmation ID that was never issued; some rules test such invalid attempts, and I did not triage these traces one by one. The LLM search stopped at the first generator that found a bug, so the overlap-only group is what the one-at-a-time generators missed. An earlier version of this report measured same-claim overlap in the agent study with a test that also matched unrelated shared text; I dropped that measure.
+
+\textbf{Negative-control exception.} T02's reference policy approximates ``one conversation'' with a 24-hour window. Its alarms appear only when a conversation spans more than 24 hours, and triage put them in the rule-ambiguity bin. The T02 mutant is therefore left out of H2; with it, \gen{AWARE}'s lead over \gen{SEQ} has Holm $p = 0.135$ at 320 decisions. Four of the 13 remaining mutants later showed a one-at-a-time witness; on the other 9, \gen{AWARE} found 45\% and \gen{CONC} 25\%.
+
+\textbf{RF05c.} Its sequential kills come from a flaw in the frozen R06 reading (the reading blocks a fair case) and from how repeated approvals count. Before the fix, many of \gen{AWARE}'s 1,000 disagreements depended on a denied payout being counted as allowed. With the fix, \gen{AWARE} still finds a disagreement in all 1,000 runs (\gen{CONC} 58\%, \gen{SEQ} 71\%).
 
 \end{document}
